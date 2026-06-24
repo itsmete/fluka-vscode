@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { registerCompletion } from './providers/completion';
 import { registerDiagnostics } from './providers/diagnostics';
 import { registerHover } from './providers/hover';
 
@@ -26,6 +27,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   registerDiagnostics(context);
   registerHover(context, outputChannel);
+  registerCompletion(context, outputChannel);
 
   outputChannel.appendLine('FLUKA extension activated.');
 }

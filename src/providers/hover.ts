@@ -1,34 +1,15 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import * as vscode from 'vscode';
+import { loadCardDocs } from './cardDocsResource';
 import { CardDoc, indexCardDocs, lookupCardDoc } from './manualParser';
 
 /** The VS Code language id contributed for FLUKA input files. */
 const FLUKA_LANGUAGE_ID = 'fluka';
-
-/** Path, relative to the extension root, of the generated card documentation. */
-const CARD_DOCS_RESOURCE = path.join('resources', 'fluka-cards.json');
 
 /**
  * Matches a FLUKA command token: an upper/lower-case letter followed by letters,
  * digits or hyphens (hyphens are part of names such as `EMF-BIAS`).
  */
 const CARD_TOKEN_RE = /[A-Za-z][A-Za-z0-9-]*/;
-
-/**
- * Loads the generated card documentation that ships in the extension's
- * `resources` directory and indexes it for case-insensitive lookup.
- *
- * @param extensionPath - The absolute path to the extension root.
- * @returns A lookup map from upper-case alias to {@link CardDoc}; empty if the
- *   resource is missing or malformed.
- */
-function loadCardIndex(extensionPath: string): Map<string, CardDoc> {
-  const resourcePath = path.join(extensionPath, CARD_DOCS_RESOURCE);
-  const raw = fs.readFileSync(resourcePath, 'utf8');
-  const docs = JSON.parse(raw) as CardDoc[];
-  return indexCardDocs(docs);
-}
 
 /**
  * Renders a card's documentation as a Markdown hover.
@@ -95,7 +76,7 @@ export function registerHover(
 ): void {
   let index: Map<string, CardDoc>;
   try {
-    index = loadCardIndex(context.extensionPath);
+    index = indexCardDocs(loadCardDocs(context.extensionPath));
   } catch (err) {
     outputChannel.appendLine(`FLUKA: could not load card documentation: ${(err as Error).message}`);
     return;

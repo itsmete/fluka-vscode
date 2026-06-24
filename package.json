@@ -54,7 +54,8 @@
     "test:grammar": "npm run compile && node ./out/test/suite/grammar.test.js",
     "test:diagnostics": "npm run compile && node ./out/test/suite/diagnostics.test.js",
     "test:hover": "npm run compile && node ./out/test/suite/hover.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js"
+    "test:completion": "npm run compile && node ./out/test/suite/completion.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",
