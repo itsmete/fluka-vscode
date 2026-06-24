@@ -14,8 +14,8 @@
     ],
     "deny": [
       "Bash(git reset --hard:*)",
-      "Bash(rm -rf:*)",
-      "Read(./FLUKA_Manual.txt)"
+      "Bash(rm -rf:*)"
+    
     ]
   },
   "hooks": {
