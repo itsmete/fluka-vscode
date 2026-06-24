@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+src/**
+test/**
+out/test/**
+**/*.ts
+**/*.map
+.gitignore
+.gitattributes
+tsconfig.json
+.claude/**
+CLAUDE.md
+FLUKA_Manual.txt
+**/.eslintrc.json
+npm-debug.log*
