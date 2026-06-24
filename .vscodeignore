@@ -2,7 +2,9 @@
 .vscode-test/**
 src/**
 test/**
+scripts/**
 out/test/**
+out/scripts/**
 **/*.ts
 **/*.map
 .gitignore

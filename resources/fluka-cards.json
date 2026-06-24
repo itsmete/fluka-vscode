@@ -1,0 +1,803 @@
+[
+  {
+    "name": "ASSIGNMA",
+    "displayName": "ASSIGNMAt",
+    "aliases": [
+      "ASSIGNMA",
+      "ASSIGNMAT"
+    ],
+    "description": "Defines the correspondence between region indices (or names) and\nmaterial indices (or names). It defines also regions with magnetic\nand/or electric fields. There is the possibility of selectively\nchanging the region material to another material (and/or switching\non/off possible fields) when transporting radioactive decay products.\nRadioactive decay products originating from regions switched to a\ndifferent material are ignored. This is helpful for situations where\nthe emissions of an activated object in a complex environment have to\nbe evaluated standalone.\n\nSee also: MATERIAL, MGNFIELD"
+  },
+  {
+    "name": "AUTOIMBS",
+    "displayName": "AUTOIMBS",
+    "aliases": [
+      "AUTOIMBS"
+    ],
+    "description": "Activates the automatic creation and use of an importance biasing\nscheme. See Automatic importance biasing for a brief introduction to\nthis feature.\n\nWarning:\n\n  This is an **EXPERIMENTAL** feature. Please note:\n\n  * The functionality and interface will likely be subject to changes\n    in future releases.\n\n  * Only the following particles are biased:\n\n    * Photons\n\n    * Electrons\n\n    * Positrons\n\n    * Neutrons\n\n    * Protons\n\n    * Pions\n\n    * Kaons\n\n  * Other known limitations exist and issues can arise. Please read\n    the Caveats section below.\n\n  * Bug fixes and improvements may not be addressed with the same\n    priority as for other features.\n\n  * Results should be carefully validated against other established\n    methods where possible.\n\nSee also:\n\n  BIASING, EMF-BIAS, LOW-BIAS, LAM-BIAS, WW-FACTOr, WW-PROFIle, WW-\n  THRESh"
+  },
+  {
+    "name": "AUXSCORE",
+    "displayName": "AUXSCORE",
+    "aliases": [
+      "AUXSCORE"
+    ],
+    "description": "Allows to associate scoring detectors of given estimator types with\ndose (equivalent) conversion factors and to filter scoring detectors\naccording to auxiliary (generalised) particle distributions or ion\nisotopic ranges.\n\nSee also: EVENTBIN, USRBDX, USRBIN, USRTRACK, USRCOLL, USRYIELD"
+  },
+  {
+    "name": "BEAM",
+    "displayName": "BEAM",
+    "aliases": [
+      "BEAM"
+    ],
+    "description": "Defines several beam characteristics: type of particle, energy,\ndivergence and profile.\n\nSee also: BEAMAXES, BEAMPOSit, SOURCE, SPECSOUR"
+  },
+  {
+    "name": "BEAMAXES",
+    "displayName": "BEAMAXES",
+    "aliases": [
+      "BEAMAXES"
+    ],
+    "description": "Defines the axes used for a beam reference frame different from the\ngeometry frame.\n\nSee also: BEAM, BEAMPOSit, POLARIZAti, SOURCE, SPECSOUR"
+  },
+  {
+    "name": "BEAMPOSI",
+    "displayName": "BEAMPOSit",
+    "aliases": [
+      "BEAMPOS",
+      "BEAMPOSIT",
+      "BEAMPOSI"
+    ],
+    "description": "Defines the coordinates of the centre of the beam spot (i.e. the point\nfrom which transport starts) and the beam direction. Also allows to\ndefine some spatially extended sources.\n\nSee also: BEAM, BEAMAXES, SOURCE, SPECSOUR"
+  },
+  {
+    "name": "BIASING",
+    "displayName": "BIASING",
+    "aliases": [
+      "BIASING"
+    ],
+    "description": "Biases the multiplicity of secondaries (only for hadron, heavy ion, or\nmuon/photon nuclear interactions) on a region by region basis.  Sets\nimportance sampling (Russian Roulette/splitting) at boundary crossing\nby region and by particle.\n\nSee also:\n\n  AUTOIMBS, EMF-BIAS, LOW-BIAS, LAM-BIAS, WW-FACTOr, WW-PROFIle, WW-\n  THRESh"
+  },
+  {
+    "name": "COMPOUND",
+    "displayName": "COMPOUND",
+    "aliases": [
+      "COMPOUND"
+    ],
+    "description": "Defines a compound, alloy or mixture, made of several materials, or\neven a mixture of different isotopes.\n\nSee also: ASSIGNMAt, CORRFACT, LOW-MAT, MATERIAL, MAT-PROP"
+  },
+  {
+    "name": "CORRFACT",
+    "displayName": "CORRFACT",
+    "aliases": [
+      "CORRFACT"
+    ],
+    "description": "Allows to alter material density for \\dv*{E}{x} and nuclear processes\non a region-by-region basis.\n\nSee also: ASSIGNMAt, COMPOUND, LOW-MAT, MATERIAL, MAT-PROP"
+  },
+  {
+    "name": "CRYSTAL",
+    "displayName": "CRYSTAL",
+    "aliases": [
+      "CRYSTAL"
+    ],
+    "description": "Activates an extension of FLUKA's transport algorithm to simulate the\npassage of positively charged hadron and muons in crystals, requested\non a per-region basis.\n\nThe position and orientation of the possibly bent crystal are\nspecified by:\n\n   * a reference point r_{0} lying anywhere inside or at the boundary\n     of the crystal region,\n\n   * a vector (A_{x}, A_{y}, A_{z}) indicating the direction of the\n     crystal channel at r_{0},\n\n   * a vector (B_{x}, B_{y}, B_{z}) normal to the curvature plane,\n     such that the cross product (A_{x}, A_{y}, A_{z}) \\times (B_{x},\n     B_{y}, B_{z}) points towards the center of curvature of the\n     crystal channel (the user specifies the crystal bending angle\n     below)."
+  },
+  {
+    "name": "DCYSCORE",
+    "displayName": "DCYSCORE",
+    "aliases": [
+      "DCYSCORE"
+    ],
+    "description": "Associates selected scoring detectors of given estimator type with\nuser-defined decay times or with combined prompt-decay particle\nscoring. In the first case, see the warning in Note 1 below. Also\nneeded for scoring when the source is a radioactive isotope.\n\nSee also: DCYTIMES, IRRPROFIle, RADDECAY, RESNUCLEi"
+  },
+  {
+    "name": "DCYTIMES",
+    "displayName": "DCYTIMES",
+    "aliases": [
+      "DCYTIMES"
+    ],
+    "description": "Defines decay times for radioactive product scoring after the end of\nirradiation (EoI).\n\nSee also: DCYSCORE, IRRPROFIle, RADDECAY, RESNUCLEi\n\n*Options*\n\n   DCYTIMES defines the times with respect to the end of the\n   irradiation at which selected quantities (e.g. residual dose) are\n   scored.\n\n   **WHAT(1)**\n\n      Cooling time (in s) after the irradiation end, to be associated\n      to a scoring detector (see Note 1 below).\n\n      >, =, < 0.0: A new decay time is added with delay **WHAT(1)**\n\n      *Default* = scoring at end of irradiation is associated with\n      index 1\n\n   **WHAT(2)**\n\n      The same as **WHAT(1)** (one more cooling time).\n\n   **WHAT(3)**\n\n      The same as **WHAT(1)** (one more cooling time).\n\n   **WHAT(4)**\n\n      The same as **WHAT(1)** (one more cooling time).\n\n   **WHAT(5)**\n\n      The same as **WHAT(1)** (one more cooling time).\n\n   **WHAT(6)**\n\n      The same as **WHAT(1)** (one more cooling time).\n\n   **SDUM**\n\n      not used\n\n*Default* (option DCYTIMES not requested):\n\n   No decay times are defined.\n\n*Notes:*\n\n   1. Each cooling time is assigned an index, following the order in\n      which it has been input. This index can be used in option\n      DCYSCORE to assign that particular cooling time to one or more\n      scoring detectors.\n\n   2. Multiple cards can be given, up to the maximum number of decay\n      times allowed MXTRDC (MXTRDC = 1500).\n\n   3. All decay times are counted from the end of the last irradiation\n      period defined using the IRRPROFIle command.  A null decay time\n      corresponds to the end of irradiation.  A negative decay time\n      indicates a time during the irradiation.\n\n   4. If a time is indicated more than once, only the first occurrence\n      will be considered and the repetitions will be ignored.\n\n*Example 1:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8\n         DCYTIMES         0.0       10.       30.     3600.    43200.    86400.\n\n   Six different times for scoring have been defined, each with an\n   index corresponding to its input order:\n\n   * scoring time #1 is 0s, i.e. at EoI\n\n   * scoring time #2 is 10s after EoI\n\n   * scoring time #3 is 30s after EoI\n\n   * scoring time #4 is 3600s (1 hour) after EoI\n\n   * scoring time #5 is 43200s (12 hours) after EoI\n\n   * scoring time #6 is 86400s (24 hours) after EoI\n\n*Example 2:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8\n         DCYTIMES     -86400.    -3600.       0.0     3600.    43200.    86400.\n\n   Six different times for scoring have been defined, each with an\n   index corresponding to its input order:\n\n   * scoring time #1 is -86400s (24 hours) before EoI\n\n   * scoring time #2 is -3600s, (1 hour) before EoI\n\n   * scoring time #3 is 0s, i.e. at EoI\n\n   * scoring time #4 is 3600s (1 hour) after EoI\n\n   * scoring time #5 is 43200s (12 hours) after EoI\n\n   * scoring time #6 is 86400s (24 hours) after EoI\n\n*Example 3:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8\n         DCYTIMES         10.       30.     3600.    43200.    86400.\n\n   Five different times for scoring have been defined. **WHAT(5)**\n   hasn't been provided and the default 0.0 is taken. Therefore six\n   scoring times are available:\n\n   * scoring time #1 is 10s after EoI\n\n   * scoring time #2 is 30s after EoI\n\n   * scoring time #3 is 3600s (1 hour) after EoI\n\n   * scoring time #4 is 43200s (12 hours) after EoI\n\n   * scoring time #5 is 86400s (24 hours) after EoI\n\n   * scoring time #6 is 0s, i.e. at EoI\n\n*Example 4:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8\n         DCYTIMES         10.       10.     3600.     3600.\n\n   Four different times for scoring have been defined. **WHAT(5-6)**\n   haven't been provided and the default 0.0 is taken. The duplicated\n   times are ignored. Therefore three scoring times are available:\n\n   * scoring time #1 is 10s\n\n   * scoring time #2 is 3600s, i.e. 1 hour\n\n   * scoring time #3 is 0s, i.e. the end of the irradiation\n\n*Example 5:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8\n         DCYTIMES         10.\n         DCYTIMES         10.\n         DCYTIMES         30.\n         DCYTIMES         30.\n         DCYTIMES       3600.\n         DCYTIMES       3600.\n         DCYTIMES      86400.\n         DCYTIMES      86400.\n\n   Eight different cards with one time each have been used. The\n   default 0.0 is taken for all the **WHATs** that haven't been\n   provided. The duplicated times are ignored. Therefore five scoring\n   times are available:\n\n   * scoring time #1 is 10s after EoI\n\n   * scoring time #2 is 0s, i.e. at EoI\n\n   * scoring time #3 is 30s after EoI\n\n   * scoring time #4 is 3600s (1 hour) after EoI\n\n   * scoring time #5 is 86400s (24 hours) after EoI"
+  },
+  {
+    "name": "DEFAULTS",
+    "displayName": "DEFAULTS",
+    "aliases": [
+      "DEFAULTS"
+    ],
+    "description": "Sets FLUKA defaults suitable for a specified kind of problems.\nStarting from FLUKA99.5 (June 2000) the standard defaults are those\ndescribed under NEW-DEFAults below. That is, if no DEFAULTS card is\nissued the code behaves as if a card with NEW-DEFAUlts was given.\n\nSee also: GLOBAL\n\nImportant:\n\n  DEFAULTS declarations, if present, must precede any executable\n  option."
+  },
+  {
+    "name": "DELTARAY",
+    "displayName": "DELTARAY",
+    "aliases": [
+      "DELTARAY"
+    ],
+    "description": "Activates \\delta-ray production by muons and charged hadrons and\ncontrols the accuracy of the \\dv*{p}{x} tabulations.\n\nSee also: IONFLUCT"
+  },
+  {
+    "name": "DETECT",
+    "displayName": "DETECT",
+    "aliases": [
+      "DETECT"
+    ],
+    "description": "Provides a pulse-height spectrum of the cumulative energy deposited by\na primary particle and its descendants in one or more *detector\nregions* on an event-by-event basis. It is incompatible with any\nbiasing option (see note 2 below).\n\nIn this context, an *event* denotes one primary history taking place\nbetween successive calls to the FEEDER subroutine (case of an incident\nbeam) or to a user-written SOURCE subroutine.\n\nCoincidence and anti-coincidence capabilities, such as those of a\ntrigger, are embedded. The *trigger signal* corresponds to energy\ndeposition in one or more *trigger regions* by the same primary\nparticle and descendants.\n\nTherefore, the output of DETECT is a distribution of energy deposited\nper event in the region(s) making up the detector in (anti)coincidence\nwith a trigger signal larger than a given cutoff in the trigger\nregion(s). If the energy-deposition interval, as set by WHAT(2) and\nWHAT(3) below, and the (optional) trigger condition do not exclude any\nevent (not even those depositing zero energy - see note 4), the\nintegral of the pulse-height spectrum is 1."
+  },
+  {
+    "name": "DETGEB",
+    "displayName": "DETGEB",
+    "aliases": [
+      "DETGEB"
+    ],
+    "description": "Applies a Gaussian broadening onto the energy deposition \\Delta E (in\nGeV) scored at the end of every event with a *DETECT* scoring, with a\nfull width at half maximum (FWHM) given by\n\n   \\text{FWHM} = a + b \\sqrt{\\Delta E + c (\\Delta E)^2},\n\nwhere a,b,c are respectively given in GeV, GeV ^{1/2} and GeV ^{-1}."
+  },
+  {
+    "name": "DISCARD",
+    "displayName": "DISCARD",
+    "aliases": [
+      "DISCARD"
+    ],
+    "description": "Defines the (generalised) particle types to be discarded (i.e. not to\nbe transported)."
+  },
+  {
+    "name": "ELCFIELD",
+    "displayName": "ELCFIELD",
+    "aliases": [
+      "ELCFIELD"
+    ],
+    "description": "Defines an homogenous electric field in vacuum.\n\nSee also: ASSIGNMAt, MGNFIELD, STEPSIZE"
+  },
+  {
+    "name": "EMF",
+    "displayName": "EMF",
+    "aliases": [
+      "EMF"
+    ],
+    "description": "Activates ElectroMagnetic FLUKA: transport of electrons, positrons and\nphotons.\n\nSee also:\n\n  DEFAULTS, DELTARAY, EMF-BIAS, EMFCUT, EMFFIX, EMFFLUO, EMFRAY,\n  MULSOPT, PHOTONUC"
+  },
+  {
+    "name": "EMF-BIAS",
+    "displayName": "EMF-BIAS",
+    "aliases": [
+      "EMF-BIAS"
+    ],
+    "description": "Sets electron and photon special biasing parameters, including leading\nparticle biasing region by region, and mean free path biasing material\nby material.\n\nSee also: EMF, EMFCUT, LAM-BIAS"
+  },
+  {
+    "name": "EMFCUT",
+    "displayName": "EMFCUT",
+    "aliases": [
+      "EMFCUT"
+    ],
+    "description": "Sets the energy thresholds for electron and photon production in\ndifferent materials, and electron and photon transport cutoffs in\nselected regions. It also allows to set an arbitrary energy threshold\nfor all electron and photon interactions managed by EMF on a material\nbasis. This is of course non-physical and it is provided primarily for\nparticular studies where the user wants to switch off selectively a\nphysical process. Only meaningful when the EMF option is chosen\n(explicitly or implicitly via option DEFAULTS).\n\nSee also: EMF, PART-THRes, MATERIAL"
+  },
+  {
+    "name": "EMFFIX",
+    "displayName": "EMFFIX",
+    "aliases": [
+      "EMFFIX"
+    ],
+    "description": "Sets the size of electron steps corresponding to a fixed fraction of\nthe total energy. The setting is done by material, giving as many\nEMFFIX definitions as needed. Only meaningful when the EMF option has\nbeen requested (explicitly or implicitly via option DEFAULTS).\n\nSee also: EMF, FLUKAFIX, MULSOPT, STEPSIZE"
+  },
+  {
+    "name": "EMFFLUO",
+    "displayName": "EMFFLUO",
+    "aliases": [
+      "EMFFLUO"
+    ],
+    "description": "Activates a detailed treatment of photoelectric interactions and of\nthe following atomic deexcitation, with production of fluorescence\nX-rays (and a rough treatment of Auger electrons).\n\nThis option, meaningful only if the EMF option has been requested\n(explicitly or implicitly via option DEFAULTS), requires a special\nunformatted file, pre-connected as logical input unit 13. This file is\ndelivered with the FLUKA code (/pathtofluka/data/fluodt.dat).\n\nSee also: EMF"
+  },
+  {
+    "name": "EMFRAY",
+    "displayName": "EMFRAY",
+    "aliases": [
+      "EMFRAY"
+    ],
+    "description": "Activates Rayleigh (coherent) scattering, Compton binding and profile\nfunction corrections in selected regions. Only meaningful when the EMF\noption has been requested, explicitly or implicitly via option\nDEFAULTS.\n\nSee also: EMF"
+  },
+  {
+    "name": "EVENTBIN",
+    "displayName": "EVENTBIN",
+    "aliases": [
+      "EVENTBIN"
+    ],
+    "description": "For calorimetry only.  Superimposes a binning structure to the\ngeometry and prints the result after each *event*.\n\nSee also: USRBIN, EVENTDAT\n\nFor a description of input for this option, refer to USRBIN. Meaning\nof **WHATs** and **SDUM** is practically identical for the two\noptions. The only difference here is that if **WHAT(1)** is given with\na negative sign, only non-zero data (*hit cells*) are printed.\n\nFor Cartesian binning, **WHAT(1)** = 0.0 prints all cells, and a\nnegative number > -0.5 must be used to print only the *hit cells*. See\nNote 2 below and Note 3 to option ROTPRBIN.\n\nThis card is similar to USRBIN, but the binning data are printed at\nthe end of each event (primary history).  Information about the\nbinning structure is printed at the beginning, then binning data are\nprinted at the end of each event **without any normalisation** (i.e.\nenergy per bin and not energy density per unit incident particle\nweight).\n\nIf the sign of **WHAT(1)** in the first card defining the binning is\nnegative, only those elements of the binning which are non zero are\nprinted at the end of each event, together with their index.\n\n*Default* (option EVENTBIN not requested):\n\n   No event-by-event binning.\n\nTo read EVENTBIN unformatted output, see instruction for USRBIN, with\nthe following differences:\n\n* first all binning definitions are written\n\n* then, for each event all binnings are dumped, two records for each\n  binning:\n\n  * First record: NB, NCASE, WEIGHT (resp. binning number, number and\n    weight of the event)\n\n  * Second record: binning energy deposition data (see USRBIN)\n\n  * if the LNTZER flag (only non-zero cells) is activated, the energy\n    deposition can be read as:\n\n       READ (...) NHITS, (IHELP(J), GMHELP(J), J = 1, NHITS)\n\n    where:\n\n       IHELP  = cell index  = IX + (IY-1)*NX + (IZ-1)*NX*NY\n       GMHELP = cell content\n\n*Notes:*\n\n   1. Normally, this option is meaningful only in fully analogue runs.\n      Any biasing option should be avoided, and a GLOBAL declaration\n      with **WHAT(2)** < 0. is recommended. Also, it is recommended to\n      request an option DEFAULTS with **SDUM** = CALORIMEtry, ICARUS\n      or PRECISIOn.\n\n   2. In many cases, binnings defined by EVENTBIN result in a number\n      of sparse *hit* cells, while all other bins are empty (scoring\n      zero). In such cases, it is convenient to print to file only the\n      content of non-empty bins. In these circumstances, it may also\n      be convenient to allocate a reduced amount of storage (see\n      option ROTPRBIN, and in particular the Note 3 to that option).\n\n*Example 1:*\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....\n         EVENTBIN        10.0    ENERGY      25.0     150.0     200.0     180. Firstscore\n         EVENTBIN      -150.0     100.0     -20.0      75.0      50.0     20.0 &\n\n   In the above example, the user requests an event-by-event scoring\n   of energy deposition, in a Cartesian three-dimensional array. The\n   bins are 4 cm wide in x (75 bins between x = -150 and x = 150), 2\n   cm wide in y (50 bins between y = 100 and y = 200), and 10 cm wide\n   in z (20 bins between z = -20 and z = 180). The results are\n   written, formatted, on logical unit 25. The name given to the\n   binning is Firstscore.\n\n*Example 2:*\n\n   Event-by-event scoring of photon fluence in a cylindrical mesh of\n   1200 \\times 3800 bins 1 mm wide in r and z. Results are written\n   unformatted on logical unit 27. The user requests not to print bins\n   with zero content. The binning name is Bigcylindr.\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....\n         EVENTBIN       -11.0    PHOTON     -27.0     600.0       0.0   1900.  Bigcylindr\n         EVENTBIN         0.0       0.0       0.0    1200.0       0.0   3800.0 &"
+  },
+  {
+    "name": "EVENTDAT",
+    "displayName": "EVENTDAT",
+    "aliases": [
+      "EVENTDAT"
+    ],
+    "description": "For calorimetry only.  Prints event by event the scored star\nproduction and/or energy deposition in each region, and the total\nenergy balance.\n\nSee also: EVENTBIN, SCORE\n\nEVENTDAT requests separate scoring by region of energy and/or star\ndensity for each event (primary history).  The quantities to be scored\nare defined via a SCORE command (see SCORE for details).  As for\nSCORE, a maximum per run of 4 different star densities is allowed.\nThe EVENTDAT output includes also a detailed energy balance event by\nevent."
+  },
+  {
+    "name": "EXPTRANS",
+    "displayName": "EXPTRANS",
+    "aliases": [
+      "EXPTRANS"
+    ],
+    "description": "**! NOT IMPLEMENTED YET !**\n\nRequests an exponential transformation (*path stretching*)."
+  },
+  {
+    "name": "FIXED",
+    "displayName": "FIXED",
+    "aliases": [
+      "FIXED"
+    ],
+    "description": "Re-establishes fixed-format input after a FREE command.\n\nSee also: FREE, GLOBAL"
+  },
+  {
+    "name": "FLUKAFIX",
+    "displayName": "FLUKAFIX",
+    "aliases": [
+      "FLUKAFIX"
+    ],
+    "description": "Sets the size of the step of muons and charged hadrons to a fixed\nfraction of the kinetic energy in different materials.\n\nSee also: EMFFIX, MULSOPT, STEPSIZE"
+  },
+  {
+    "name": "FREE",
+    "displayName": "FREE",
+    "aliases": [
+      "FREE"
+    ],
+    "description": "Activates free-format input.\n\nSee also: FIXED, GLOBAL"
+  },
+  {
+    "name": "GCR-SPE",
+    "displayName": "GCR-SPE",
+    "aliases": [
+      "GCR-SPE"
+    ],
+    "description": "Initialises Galactic Cosmic Ray (GCR) or Solar Particle Event (SPE)\ncalculations.\n\nSee also: SPECSOUR"
+  },
+  {
+    "name": "GEOBEGIN",
+    "displayName": "GEOBEGIN",
+    "aliases": [
+      "GEOBEGIN"
+    ],
+    "description": "Starts the geometry description.\n\nSee also: GEOEND, PLOTGEOM"
+  },
+  {
+    "name": "GEOEND",
+    "displayName": "GEOEND",
+    "aliases": [
+      "GEOEND"
+    ],
+    "description": "Ends the geometry definitions.  This option can also be used to debug\nthe geometry: in this case it may extend over two cards\n\nNormally, only one GEOEND card is issued, at the end of the geometry\ndescription, with all the **WHATs** and the **SDUM** equal to zero or\nblank. However, GEOEND can also be used to activate the FLUKA geometry\ndebugger: in this case one or two GEOEND cards are needed, providing\nthe information described below.\n\nSee also: GEOBEGIN, PLOTGEOM\n\n*First GEOEND card:*\n\n   **WHAT(1)**\n\n      x_{\\max} of the geometry region to be debugged (no default).\n\n   **WHAT(2)**\n\n      y_{\\max} of the geometry region to be debugged (no default).\n\n   **WHAT(3)**\n\n      z_{\\max} of the geometry region to be debugged (no default).\n\n   **WHAT(4)**\n\n      x_{\\min} of the geometry region to be debugged (no default).\n\n   **WHAT(5)**\n\n      y_{\\min} of the geometry region to be debugged (no default).\n\n   **WHAT(6)**\n\n      z_{\\min} of the geometry region to be debugged (no default).\n\n   **SDUM**\n\n      Set to DEBUG to activate the debugger, otherwise must be left\n      blank.\n\n*Second GEOEND card (optional):*\n\n   **WHAT(1)**\n\n      Number of mesh intervals in the x-direction between x_{\\min} and\n      x_{\\max}. Reset to default number if \\leq 0.\n\n      *Default* = 20.0\n\n   **WHAT(2)**\n\n      Number of mesh intervals in the y-direction between y_{\\min} and\n      y_{\\max}. Reset to default number if \\leq 0.\n\n      *Default* = 20.0\n\n   **WHAT(3)**\n\n      Number of mesh intervals in the z-direction between z_{\\min} and\n      z_{\\max}. Reset to default number if \\leq 0.\n\n      *Default* = 20.0\n\n   **WHAT(4)**\n\n      Maximum number of errors after which debugging stops. Reset to\n      default number if \\leq 0.\n\n      *Default* = 500.0\n\n   **WHAT(5-6)**\n\n      not used\n\n   **SDUM**\n\n      & in any position in column 71 to 78 (or in the last field if\n      free format is used).\n\n*Default* (option GEOEND not given):\n\n   Not allowed! GEOBEGIN and GEOEND must always be present.\n\n*Notes:*\n\n   1. The geometry debugger can detect both undefined points (points\n      which are not included in any defined region) or multiple\n      defined points (points which are included in more than one\n      region (i.e.  there are overlapping regions) in the selected\n      x,y,z mesh. The first kind of error is likely to cause a run-\n      time error every time a particle is passing through the\n      undefined zone, the second one is more subtle and it is not\n      usually detected at run-time. It is impossible to predict to\n      which actual region such multiple defined points will be\n      assigned.\n\n   2. The geometry debugger cannot assure that a bug-free geometry\n      input is what the user would like to describe, however it seldom\n      occurs that users are able to define a bug-free input different\n      from what they wanted to describe.\n\n   3. It must be stressed that only the points of the defined x,y,z\n      mesh are checked, therefore mesh dimensions and pitches should\n      be chosen according to the present geometry, taking into account\n      region thicknesses etc.\n\n   4. Another useful tool is available for this purpose: the PLOTGEOM\n      program, which is activated by means of the PLOTGEOM command.\n\n   5. It must be stressed too that the geometry debugger can be very\n      time consuming, so don't ask for 100 micrometres pitches in\n      x,y,z over 10 metres or the code will run forever! Make use as\n      much as possible of geometry symmetries (for example for a\n      cylindrical geometry there is no need for a 3-D scan) and\n      possibly *zoom* with fine meshes only around points where you\n      suspect possible errors. Note that as many areas as wished can\n      be scanned with different meshes of the *same* geometry, simply\n      changing the mesh parameters each time.\n\n   6. **Warning:** the program does not stop if an error is detected\n      but a message is issued on the output units, and checking goes\n      on. If the code is *stepping* into an area erroneously defined,\n      it is likely that plenty of such error messages will be printed.\n      If your operating system allows inspection of output files\n      before they are closed, check the size of your output from time\n      to time. If it is growing too much, stop the code and correct\n      the geometry for the printed errors before restarting the\n      debugger.\n\n*Examples:*\n\n   Example of a normal GEOEND card without debugging:\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+...\n         GEOEND            0.        0.        0.        0.        0.        0.\n\n   The next is an example of geometry debugging:\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+...\n         GEOEND          150.       75.      220.       30.        0.     -220.DEBUG\n         GEOEND          120.        1.      110.        0.        0.        0. &\n\n   The above cards request a scan of the geometry portion delimited by\n   planes x=30, x=150, y=0, y=75, z=-220, z=220, with 120 steps 1-cm\n   wide along x, one single step along y and 110 4-cm wide steps along\n   z. A single step in one direction (here y) is typical of searches\n   through cylindrically symmetric geometries."
+  },
+  {
+    "name": "GLOBAL",
+    "displayName": "GLOBAL",
+    "aliases": [
+      "GLOBAL"
+    ],
+    "description": "Makes a global declaration about the present run, setting some\nimportant parameters that must be defined before array memory\nallocation.\n\nImportant:\n\n  GLOBAL declarations, if present, must precede any executable option.\n\nSee also: DEFAULTS, FIXED, FREE"
+  },
+  {
+    "name": "HI-PROPE",
+    "displayName": "HI-PROPErt",
+    "aliases": [
+      "HI-PROPE",
+      "HI-PROPERT"
+    ],
+    "description": "Specifies the properties of a heavy ion primary, or a radioactive\nisotope primary.\n\nSee also: BEAM"
+  },
+  {
+    "name": "IONFLUCT",
+    "displayName": "IONFLUCT",
+    "aliases": [
+      "IONFLUCT"
+    ],
+    "description": "Calculates ionisation energy losses of charged hadrons, muons, and\nelectrons/positrons with ionisation fluctuations.\n\nSee also: DELTARAY"
+  },
+  {
+    "name": "IONTRANS",
+    "displayName": "IONTRANS",
+    "aliases": [
+      "IONTRANS"
+    ],
+    "description": "Determines the transport of ions (A > 1), allowing to limit it to\nsubsets of light ions (A < 5) and to choose between approximate and\nfull transport (including nuclear interactions)."
+  },
+  {
+    "name": "IRRPROFI",
+    "displayName": "IRRPROFIle",
+    "aliases": [
+      "IRRPROFI",
+      "IRRPROFILE"
+    ],
+    "description": "Defines an irradiation profile for radioactive decay calculations.\n\nSee also: DCYTIMES, DCYSCORE, RADDECAY, RESNUCLEi"
+  },
+  {
+    "name": "LAM-BIAS",
+    "displayName": "LAM-BIAS",
+    "aliases": [
+      "LAM-BIAS"
+    ],
+    "description": "Used to bias the decay length of unstable particles, the inelastic\nnuclear interaction length of hadrons, photons and muons and the\ndirection of decay secondaries.\n\nThe meaning of **WHAT(1-6)** depends on the value of **SDUM**.\n\n**SDUM** = DCDRBIAS and **SDUM** = DCY-DIRE are used to activate and\ndefine decay direction biasing;\n\n**SDUM** = GDECAY selects decay length biasing and inelastic nuclear\ninteraction biasing;\n\nand if **SDUM** = blank, decay life biasing and inelastic nuclear\ninteraction biasing are selected.\n\nOther LAM-BIAS cards with **SDUM** = DECPRI, DECALL, INEPRI, INEALL\nallow to restrict biasing to primary particles or to extend it also to\nfurther generations."
+  },
+  {
+    "name": "LOW-BIAS",
+    "displayName": "LOW-BIAS",
+    "aliases": [
+      "LOW-BIAS"
+    ],
+    "description": "Requests non-analogue absorption and/or an energy cutoff during low-\nenergy neutron transport on a region by region basis.\n\nSee also: PART-THRes, LOW-NEUT"
+  },
+  {
+    "name": "LOW-DOWN",
+    "displayName": "LOW-DOWN",
+    "aliases": [
+      "LOW-DOWN"
+    ],
+    "description": "Biases the downscattering probability during low energy neutron\ntransport on a region by region basis.\n\nSee also: LOW-BIAS, LOW-NEUT"
+  },
+  {
+    "name": "LOW-MAT",
+    "displayName": "LOW-MAT",
+    "aliases": [
+      "LOW-MAT"
+    ],
+    "description": "Sets the correspondence between FLUKA materials and low-energy neutron\ncross sections.\n\nSee also: LOW-NEUT"
+  },
+  {
+    "name": "LOW-NEUT",
+    "displayName": "LOW-NEUT",
+    "aliases": [
+      "LOW-NEUT"
+    ],
+    "description": "Activates groupwise low-energy neutron transport (which in fact is\nalready activated by several DEFAULTS choices), dumps on request\ninformation concerning groupwise treatment ingredients, and allows to\nactivate generation of secondary charged particles and correlated\nphoton cascades, as well as the old pointwise cross section treatment,\nboth available only for special cases.\n\nSee also: LOW-PWXS, LOW-BIAS, LOW-MAT"
+  },
+  {
+    "name": "LOW-PWXS",
+    "displayName": "LOW-PWXS",
+    "aliases": [
+      "LOW-PWXS"
+    ],
+    "description": "Enable/disable the pointwise low energy neutron treatment per\nmaterial. Optionally select the database, Doppler broadening\ntemperature, and possible S({\\alpha,\\beta}) molecular binding\n\nSee also:\n\n  Pointwise transport\n\n  Multigroup neutron transport\n\n  DEFAULTS"
+  },
+  {
+    "name": "MAT-PROP",
+    "displayName": "MAT-PROP",
+    "aliases": [
+      "MAT-PROP"
+    ],
+    "description": "Provides extra information about materials.\n\nSee also: MATERIAL, STERNHEIme\n\nThis command can be used for several different tasks:\n\n   1. To supply extra information about gaseous materials and\n      materials with fictitious or effective density.\n\n   2. To override the default average ionisation potential.\n\n   3. To set a flag to call the user routine USRMED every time a\n      particle is going to be transported in the selected material(s).\n\n   4. To set the energy threshold for DPAs (Displacements Per Atom)."
+  },
+  {
+    "name": "MATERIAL",
+    "displayName": "MATERIAL",
+    "aliases": [
+      "MATERIAL"
+    ],
+    "description": "Defines a single-element material or (coupled to a COMPOUND card) a\ncompound.\n\nSee also: COMPOUND, LOW-MAT, MAT-PROP"
+  },
+  {
+    "name": "MCSTHRES",
+    "displayName": "MCSTHRESh",
+    "aliases": [
+      "MCSTHRES",
+      "MCSTHRESH"
+    ],
+    "description": "Defines some of the accuracy requirements for Multiple Coulomb\nScattering (MCS) of heavy charged particles (hadrons and muons).\n\nSee also: MULSOPT"
+  },
+  {
+    "name": "MGNCREAT",
+    "displayName": "MGNCREATe",
+    "aliases": [
+      "MGNCREAT",
+      "MGNCREATE"
+    ],
+    "description": "Allows the user to define multiple custom magnetic fields, either\nanalytical for the most common fields (from dipole up to decapole),\ninterpolated in 2D or 3D, or a combination of both (analytic in the\nso-called core region and interpolated outside), allowing to exploit\nmirror symmetries if applicable.\n\nFields defined with the MGNCREATe card can be applied to multiple\nregions or lattices, optionally with and additional scaling\ntransformation or rotation.\n\nAll fields below are initially given in a Cartesian system of\ncoordinates (x, y, z), henceforth called the magnetic field frame.\n\nSee also: MGNFIELD, MGNDATA"
+  },
+  {
+    "name": "MGNDATA",
+    "displayName": "MGNDATA",
+    "aliases": [
+      "MGNDATA"
+    ],
+    "description": "Allows the user to input the values of the field in the interpolation\ngrid described via the MGNCREATe card above. One such card should be\nprovided per grid point in the order shown below for 2D interpolation\ngrids:\n\n      y\n      ^\n      |\n      9-----10------11------12\n      |      |       |       |\n      5------6-------7-------8\n      |      |       |       |\n      1------2-------3-------4---> x\n\nFor RZ interpolation, same as above replacing X \\leftrightarrow R and\nY \\leftrightarrow Z.\n\nFor 3D interpolation, same as for 2D plane by plane for each Z slice.\n\nSee also: MGNCREATe"
+  },
+  {
+    "name": "MGNFIELD",
+    "displayName": "MGNFIELD",
+    "aliases": [
+      "MGNFIELD"
+    ],
+    "description": "sets the tracking conditions for transport in magnetic fields. It may\ndefine an homogeneous magnetic field. Alternatively, it may associate\na specific field type to a region/lattice set.\n\nSee also: ASSIGNMAt, STEPSIZE, MGNCREATe, MGNDATA, ELCFIELD"
+  },
+  {
+    "name": "MULSOPT",
+    "displayName": "MULSOPT",
+    "aliases": [
+      "MULSOPT"
+    ],
+    "description": "Sets the tracking conditions for multiple Coulomb scattering (MCS),\nfor both hadrons/muons and e^+/e^- particles. Can also be used to\nactivate single scattering.\n\nSee also: EMFFIX, FLUKAFIX, MCSTHRESh, STEPSIZE"
+  },
+  {
+    "name": "MUPHOTON",
+    "displayName": "MUPHOTON",
+    "aliases": [
+      "MUPHOTON"
+    ],
+    "description": "Controls muon photonuclear interactions.\n\nSee also: PAIRBREM, PHOTONUC"
+  },
+  {
+    "name": "OPEN",
+    "displayName": "OPEN",
+    "aliases": [
+      "OPEN"
+    ],
+    "description": "Defines input/output files to be connected at run-time."
+  },
+  {
+    "name": "OPT-PROD",
+    "displayName": "OPT-PROD",
+    "aliases": [
+      "OPT-PROD"
+    ],
+    "description": "Requests and controls production of Cherenkov radiation and\nscintillation light in specified materials. Note that the production\nof transition radiation is not currently supported.\n\nSee also: OPT-PROP, Chapter 12."
+  },
+  {
+    "name": "OPT-PROP",
+    "displayName": "OPT-PROP",
+    "aliases": [
+      "OPT-PROP"
+    ],
+    "description": "Defines optical properties of specified materials.\n\nSee also: OPT-PROD, Chapter 12"
+  },
+  {
+    "name": "PAIRBREM",
+    "displayName": "PAIRBREM",
+    "aliases": [
+      "PAIRBREM"
+    ],
+    "description": "Controls simulation of pair production and bremsstrahlung by high-\nenergy muons, charged hadrons and light ions (up to alpha's).\n\nSee also: MUPHOTON"
+  },
+  {
+    "name": "PART-THR",
+    "displayName": "PART-THRes",
+    "aliases": [
+      "PART-THR",
+      "PART-THRES"
+    ],
+    "description": "Sets different energy transport cutoffs for hadrons, muons and\nneutrinos.\n\nSee also: EMFCUT, LOW-BIAS, THRESHOLd"
+  },
+  {
+    "name": "PHOTONUC",
+    "displayName": "PHOTONUC",
+    "aliases": [
+      "PHOTONUC"
+    ],
+    "description": "Activates gamma interactions with nuclei.\n\nSee also: LAM-BIAS, MUPHOTON"
+  },
+  {
+    "name": "PHYSICS",
+    "displayName": "PHYSICS",
+    "aliases": [
+      "PHYSICS"
+    ],
+    "description": "Allows to override the standard FLUKA defaults for physics processes.\n\nSee also: EMFCUT, IONTRANS, POLARIZAti, THRESHOLd\n\nThis card concerns the following physics processes corresponding to\nthe SDUM value:\n\n   1. CHARMDECay: Flag for charmed hadron and tau transport.\n\n   2. COALESCEnce: Flag to activate the coalescence mechanism\n\n   3. DECAYS: Decays of \\pi^\\pm, \\mu^\\pm, K^\\pm (e \\nu_e, \\mu\n      \\nu_{\\mu}, K^\\pm_{\\mu 3} and K^\\pm_{e 3} channels) and K_long\n      (K^0_{\\mu 3} and K^0_{e 3} channels)\n\n   4. DPMTHREShold: Lower energy threshold(s) for DPMJET.\n\n   5. EM-DISSOciation: Ion electromagnetic-dissociation\n\n   6. EVAPORAT: Evaporation\n\n   7. IONBRPAIr: Activates or deactivates heavy ion direct pair\n      production and nuclear form factors in delta ray production.\n\n   8. IONSPLITting: Activates the superposition model, i.e. ion\n      splitting into nucleons. NOTE: it overrides LOWDEU below.\n\n   9. LIMITS: Sets the maximum (pp) CMS momentum (used for\n      initialization of high energy models, typically DPMJET).\n\n   10. LOWDEU: Toggles FLUKA's effective low-energy (< 150 MeV/n)\n       deuteron nuclear inelastic interaction model (overriden by\n       IONSPLIT!)\n\n   11. NEUTRINO: Selects which neutrino interactions are activated.\n\n   12. PEATHREShold: Set the upper thresholds for the PEANUT model.\n\n   13. QMDTHREShold: Lower energy thresholds for RQMD, BME and\n       complete fusion."
+  },
+  {
+    "name": "PLOTGEOM",
+    "displayName": "PLOTGEOM",
+    "aliases": [
+      "PLOTGEOM"
+    ],
+    "description": "Calls the PLOTGEOM plotting geometry package [Jaa73] to scan slices of\nthe problem geometry and to produce auxiliary files for plotting for\ninformation about PLOTGEOM.\n\nSee also: GEOBEGIN, GEOEND"
+  },
+  {
+    "name": "POLARIZA",
+    "displayName": "POLARIZAti",
+    "aliases": [
+      "POLARIZA",
+      "POLARIZATI"
+    ],
+    "description": "Defines the polarisation of a photon beam or source and activates\ntransport of polarised photons."
+  },
+  {
+    "name": "PROFILE",
+    "displayName": "PROFILE",
+    "aliases": [
+      "PROFILE"
+    ],
+    "description": "Activates the real time profiling of the execution of the simulation.\nAt the end of the run it reports either in an ASCII text file or in\nBinary USRBIN equivalent format, the time usage per region and per\nparticle species."
+  },
+  {
+    "name": "RAD-BIOL",
+    "displayName": "RAD-BIOL",
+    "aliases": [
+      "RAD-BIOL"
+    ],
+    "description": "Description reading BIOlogical parameter CaRDs.\n\nSee also: TPSSCORE"
+  },
+  {
+    "name": "RADDECAY",
+    "displayName": "RADDECAY",
+    "aliases": [
+      "RADDECAY"
+    ],
+    "description": "Requests simulation of radioactive decays and sets the corresponding\nbiasing and transport conditions.\n\nSee also: DCYTIMES, DCYSCORE, IRRPROFIle"
+  },
+  {
+    "name": "RANDOMIZ",
+    "displayName": "RANDOMIZe",
+    "aliases": [
+      "RANDOMIZ",
+      "RANDOMIZE"
+    ],
+    "description": "Sets the seeds for the double-precision random number generator RM64."
+  },
+  {
+    "name": "RESNUCLE",
+    "displayName": "RESNUCLEi",
+    "aliases": [
+      "RESNUCLE",
+      "RESNUCLEI"
+    ],
+    "description": "Scores stopping nuclei on a region basis."
+  },
+  {
+    "name": "ROT-DEFI",
+    "displayName": "ROT-DEFIni",
+    "aliases": [
+      "ROT-DEFI",
+      "ROT-DEFINI"
+    ],
+    "description": "Defines rotations and translations to be applied to binnings and\nlattices.\n\nSee also: EVENTBIN, ROTPRBIN, USRBIN, and LATTICE (in Section 8.2.10)"
+  },
+  {
+    "name": "ROTPRBIN",
+    "displayName": "ROTPRBIN",
+    "aliases": [
+      "ROTPRBIN"
+    ],
+    "description": "Sets the amount of storage and storage precision for binnings (single\nor double). Also sets the correspondence between\nrotations/translations and binnings, as well as density-correction\nfactors for user binnings.\n\nSee also: CORRFACT"
+  },
+  {
+    "name": "SCORE",
+    "displayName": "SCORE",
+    "aliases": [
+      "SCORE"
+    ],
+    "description": "Defines the (generalised) particles producing the stars to be scored\nin each region. Requests scoring of energy deposition in each region.\n\nSee also: EVENTDAT, THRESHOLd, USRBIN"
+  },
+  {
+    "name": "SOURCE",
+    "displayName": "SOURCE",
+    "aliases": [
+      "SOURCE"
+    ],
+    "description": "Invokes the use of a user-defined source routine SOURCE. This option\nallows to input up to 18 double precision parameters chosen by the\nuser, to be passed to the user routine SOURCE. To pass more than 6\nparameters, two continuation SOURCE cards are required.\n\nSee also: BEAM, BEAMPOSit, POLARIZAti, SPECSOUR, USRICALL, USRGCALL"
+  },
+  {
+    "name": "SPECSOUR",
+    "displayName": "SPECSOUR",
+    "aliases": [
+      "SPECSOUR"
+    ],
+    "description": "Defines one of the following special sources:\n\n* two colliding beams,\n\n* Galactic Cosmic Rays,\n\n* Solar Particle Event,\n\n* synchrotron radiation (deprecated - see SYRASTEP),\n\n* USRBIN result as source,\n\n* multiple beams.\n\nSee also:\n\n  BEAM, BEAMAXES, BEAMPOSit, GCR-SPE, HI-PROPErt, POLARIZAti, SOURCE,\n  USRICALL, USRGCALL, SPOTBEAM, SPOTPOS, SPOTDIR, SPOTTRAN\n\nThis command allows to input up to 18 double precision parameters,\ndepending on the option specified by **SDUM**. A first continuation\ncard, if required, is marked by a & in any position in column 71 to\n78, or in the last field if free format is used. A possible second\ncontinuation card is similarly marked by &&.\n\nFor **SDUM** = PPSOURCE or ppsource, or CROSSASY or CROSSSYM:\n\n   The source is produced by two colliding beams.  The description of\n   these options is presented separately in Chapter 15.\n\nCosmic-ray sources are requested by one of the following **SDUM**\nvalues:\n\n   Galactic Cosmic Rays: GCR-IONF, GCR-SPEC, GCR-ALLF\n\n   Solar Particle Events: SPE-SPEC, SPE-2003, SPE-2005\n\n   The description of these options is presented separately in Chapter\n   16.\n\nFor **SDUM** = SYNC-RAD, SYNC-RDN, SYNC-RAS, SYNC-RDS:\n\n   Deprecated - see SYRASTEP.\n\n   The source consists in synchrotron radiation photons produced by a\n   charged particle travelling in a magnetic field. A description of\n   this option is presented separately in Chapter 17.\n\nFor **SDUM** = BEAMSPOT:\n\n   The source consists of multiple beam spots. The user defines\n   through the cards SPOTBEAM, SPOTPOS, SPOTDIR and SPOTTRAN the\n   locations, directions, transformation and beam characteristics of\n   those sources.  In this case, the card needs as **WHAT(1)** the\n   number of beam spots that are used.  The user can define up to\n   15000 beam spots."
+  },
+  {
+    "name": "SPOTBEAM",
+    "displayName": "SPOTBEAM",
+    "aliases": [
+      "SPOTBEAM"
+    ],
+    "description": "The SPOTBEAM card is used in conjunction with SPOTDIR, SPOTPOS and\nSPOTTRAN to define multiple beam spots. A new primary is created\nrandomly in any of the listed beam spots according to their respective\nweight or in sequential order (see SPECSOUR).\n\n**Warning:** These four cards are activated by indicating **SDUM** =\nBEAMSPOT in the SPECSOUR card. Barring this, the spot cards will be\ndiscarded.\n\nSee also: SPOTDIR, SPOTPOS, SPOTTRAN"
+  },
+  {
+    "name": "SPOTDIR",
+    "displayName": "SPOTDIR",
+    "aliases": [
+      "SPOTDIR"
+    ],
+    "description": "The SPOTDIR card is used in conjunction with SPOTBEAM, SPOTPOS and\nSPOTTRAN to define multiple beam spots. A new primary is created\nrandomly in any of the listed beam spots according to their respective\nweight or in sequential order (see SPECSOUR).\n\n**Warning:** These four cards are activated by indicating **SDUM** =\nBEAMSPOT in the SPECSOUR card. Barring this, the spot cards will be\ndiscarded.\n\nSee also: SPOTBEAM, SPOTPOS, SPOTTRAN"
+  },
+  {
+    "name": "SPOTPOS",
+    "displayName": "SPOTPOS",
+    "aliases": [
+      "SPOTPOS"
+    ],
+    "description": "The SPOTPOS card is used in conjunction with SPOTBEAM, SPOTDIR and\nSPOTTRAN to define multiple beam spots. A new primary is created\nrandomly in any of the listed beam spots according to their respective\nweight or in sequential order (see SPECSOUR).\n\n**Warning:** These four cards are activated by indicating **SDUM** =\nBEAMSPOT in the SPECSOUR card. Barring this, the spot cards will be\ndiscarded.\n\nSee also: SPOTBEAM, SPOTDIR, SPOTTRAN"
+  },
+  {
+    "name": "SPOTTRAN",
+    "displayName": "SPOTTRAN",
+    "aliases": [
+      "SPOTTRAN"
+    ],
+    "description": "The SPOTTRAN card is used in conjunction with SPOTBEAM, SPOTDIR and\nSPOTPOS to define transformation of multiple beam spots.\n\n**Warning:** These four cards are activated only by indicating\n**SDUM** = BEAMSPOT in the SPECSOUR card. Barring this, the spot cards\nwill be discarded.\n\nSee also: SPOTBEAM, SPOTDIR, SPOTPOS"
+  },
+  {
+    "name": "START",
+    "displayName": "START",
+    "aliases": [
+      "START"
+    ],
+    "description": "Defines the termination conditions, gets a primary from a beam or from\na source and starts the transport.\n\nSee also: RANDOMIZe, STOP"
+  },
+  {
+    "name": "STEPSIZE",
+    "displayName": "STEPSIZE",
+    "aliases": [
+      "STEPSIZE"
+    ],
+    "description": "Sets the minimum and maximum step size on a region-by-region basis for\ntransport of all charged particles (hadrons, muons and electrons).\n\nSee also: EMFFIX, FLUKAFIX, MULSOPT, MGNFIELD, ELCFIELD"
+  },
+  {
+    "name": "STERNHEI",
+    "displayName": "STERNHEIme",
+    "aliases": [
+      "STERNHEI",
+      "STERNHEIME"
+    ],
+    "description": "Allows to input Sternheimer density effect parameters.\n\nSee also: MAT-PROP"
+  },
+  {
+    "name": "STOP",
+    "displayName": "STOP",
+    "aliases": [
+      "STOP"
+    ],
+    "description": "Stops the execution of the program.\n\nSee also: START\n\nInserted at any point in a FLUKA input sequence before the START\ncommand, a card STOP interrupts input reading and deactivates all the\nfollowing cards. It can thus help in debugging input. After START, its\npresence is optional and has no effect.\n\nWhen running the geometry debugger or plotting a slice of the\ngeometry, it is often convenient to place a STOP command just after\nthe GEOEND cards or after the PLOTGEOM input. Otherwise, once the\ndebugging or plotting has been completed, FLUKA would continue reading\ninput cards and eventually would start particle transport as soon as a\ncard START is found."
+  },
+  {
+    "name": "SYRASTEP",
+    "displayName": "SYRASTEP",
+    "aliases": [
+      "SYRASTEP"
+    ],
+    "description": "Enables synchrotron radiation (SR) emission by charged particles along\nthe step in a vacuum region with a magnetic field.\n\nThis option supersedes the old synchrotron radiation special source\nSPECSOUR."
+  },
+  {
+    "name": "TCQUENCH",
+    "displayName": "TCQUENCH",
+    "aliases": [
+      "TCQUENCH"
+    ],
+    "description": "Sets time cutoffs and/or quenching factors when scoring using the\nUSRBIN or the EVENTBIN options.\n\nSee also: TIME-CUT"
+  },
+  {
+    "name": "THRESHOL",
+    "displayName": "THRESHOLd",
+    "aliases": [
+      "THRESHOL",
+      "THRESHOLD"
+    ],
+    "description": "Defines the energy threshold for star density scoring and sets\nthresholds for elastic and inelastic hadron reactions.\n\nSee also: PART-THRes, PHYSICS"
+  },
+  {
+    "name": "TIME-CUT",
+    "displayName": "TIME-CUT",
+    "aliases": [
+      "TIME-CUT"
+    ],
+    "description": "Sets transport time cutoffs for different particles.\n\nSee also: TCQUENCH"
+  },
+  {
+    "name": "TITLE",
+    "displayName": "TITLE",
+    "aliases": [
+      "TITLE"
+    ],
+    "description": "Defines the title of the run.\n\nThe title of the run must be given on the following card. Only one\ntitle may exist: if more than one is given, only the last one is\nretained. The title is printed at the top of the standard output and\nof each estimator output.\n\nGiving a title is not mandatory, but it is recommended in order to\nidentify the current run."
+  },
+  {
+    "name": "TPSSCORE",
+    "displayName": "TPSSCORE",
+    "aliases": [
+      "TPSSCORE"
+    ],
+    "description": "This card controls some scoring parameters relevant for TPS-like\ncalculations.\n\nSee also: RAD-BIOL"
+  },
+  {
+    "name": "USERDUMP",
+    "displayName": "USERDUMP",
+    "aliases": [
+      "USERDUMP"
+    ],
+    "description": "Defines a collision *tape* (or better a collision file, or a phase\nspace file) to be written.\n\nThis command activates calls to the user routine MGDRAW and to its\nentries BXDRAW, EEDRAW, ENDRAW, SODRAW, USDRAW (see description in\nSection 13.2.12). The default version of the routine writes a complete\ndump (unformatted) of one or more of the following:\n\n* all source particles,\n\n* all particle trajectories,\n\n* all local (pointlike) energy deposition events,\n\n* all continuous energy deposition events,\n\n* user-defined events.\n\nUsers can modify the routine by removing the existing lines of code\nand by writing their own code under one or more of the entries."
+  },
+  {
+    "name": "USERWEIG",
+    "displayName": "USERWEIG",
+    "aliases": [
+      "USERWEIG"
+    ],
+    "description": "Defines the extra weighting applied to yields scored via the USRYIELD\noption, energy and star densities obtained via USRBIN, energy\ndeposition and star production obtained via EVENTBIN, production of\nresidual nuclei obtained via RESNUCLEi, currents calculated by means\nof USRBDX, and fluences calculated by means of USRBDX, USRTRACK,\nUSRCOLL and USRBIN."
+  },
+  {
+    "name": "USRBDX",
+    "displayName": "USRBDX",
+    "aliases": [
+      "USRBDX"
+    ],
+    "description": "Defines a detector for a boundary crossing fluence or current\nestimator.\n\nSee also: USRBIN, USRCOLL, USRTRACK, USRYIELD\n\nThe full definition of the detector may require two successive cards\n(the second card, identified by the character & in any column from 71\nto 78, must be given unless the corresponding defaults are acceptable\nto the user)."
+  },
+  {
+    "name": "USRBIN",
+    "displayName": "USRBIN",
+    "aliases": [
+      "USRBIN"
+    ],
+    "description": "Scores distribution of one of several quantities in a regular spatial\nstructure (binning detector) independent from the geometry. As an\nextension of the meaning, *region binnings* and *special user-defined\nbinnings* are also defined, where the term indicates a detector\nstructure not necessarily regular or independent from the geometry.\n\nSee also:\n\n  SCORE (scoring by region), EVENTBIN (event-by-event scoring) and\n  USRBDX, USRCOLL, USRTRACK, USRYIELD (fluence estimators)\n\nThe full definition of the detector may require two successive cards.\nThe second card, identified by the character & in any column from 71\nto 78 (or in the last field in case of free format input), must be\ngiven unless the corresponding defaults are acceptable to the user."
+  },
+  {
+    "name": "USRCOLL",
+    "displayName": "USRCOLL",
+    "aliases": [
+      "USRCOLL"
+    ],
+    "description": "Defines a detector for a hadron or neutron fluence collision\nestimator.\n\nSee also: USRBDX, USRBIN, USRTRACK\n\nThe full definition of the detector may require two successive cards\n(the second card, identified by the character & in any column > 70,\nmust be given unless the corresponding defaults are accepted)."
+  },
+  {
+    "name": "USRGCALL",
+    "displayName": "USRGCALL",
+    "aliases": [
+      "USRGCALL"
+    ],
+    "description": "Calls user dependent global initialisation.\n\nSee also: USRICALL, USROCALL\n\nThe meaning of **WHAT(1-6)** and **SDUM** is defined by the user. A\ncall to the user-written routine USRGLO with 6 **WHAT** numerical\nvalues and one character string **SDUM** as arguments is issued before\nany other FLUKA initialisation if this command is found anywhere in\ninput.\n\n*Default* (option USRGCALL not given):\n\n   No user global initialisation.\n\n*Notes:*\n\n   1. In subroutine USRGLO, **WHATs** and **SDUM** must be declared as\n      follows:\n\n            DOUBLE PRECISION WHAT (6)\n            CHARACTER SDUM*8\n\n   2. A description of routine USRGLO and instructions about its use\n      are given in Section 13.2.27\n\n   3. It is suggested that the USRGLO routine shall contain at least\n      the three standard include files:\n\n         dblprc.inc, dimpar.inc, iounit.inc\n\n   4. Other useful commons to be included, depending on the problem,\n      can be BEAMCM, CASLIM, SOURCM, SUMCOU, FLKMAT, PAPROP, SCOHLP,\n      USRBDX, USRBIN, USRSNC, USRTRC, USRYLD. See Section 13.1 for\n      more information on include files useful in user routines.\n\n*Example:*\n\n   Call global initialisation routine passing 6 numerical values and a\n   string:\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7...+...8\n         USRGCALL        789.      321.      18.0     144.0     -27.0     3.14 SPECIAL"
+  },
+  {
+    "name": "USRICALL",
+    "displayName": "USRICALL",
+    "aliases": [
+      "USRICALL"
+    ],
+    "description": "Calls user dependent initialisation.\n\nSee also: USRGCALL, USROCALL\n\nThe meaning of **WHAT(1-6)** and **SDUM** is defined by the user. A\ncall to the user-written routine USRINI with 6 **WHAT** numerical\nvalues and one character string **SDUM** as arguments is issued every\ntime this card is read.\n\n*Default* (option USRICALL not given):\n\n   No user initialisation.\n\n*Notes:*\n\n   1. In subroutine USRINI, **WHATs** and **SDUM** must be declared as\n      follows:\n\n            DOUBLE PRECISION WHAT (6)\n            CHARACTER SDUM*8\n\n   2. A description of routine USRINI and instructions about its use\n      are given in Section 13.2.28.\n\n   3. It is suggested that the USRINI routine shall contain at least\n      the three standard include files:\n\n         dblprc.inc, dimpar.inc, iounit.inc\n\n      Other useful commons to be included, depending on the problem,\n      can be BEAMCM, CASLIM, SOURCM, SUMCOU, FLKMAT, PAPROP, SCOHLP,\n      USRBDX, USRBIN, USRSNC, USRTRC, USRYLD. See Section 13.1 for\n      more information on include files useful in user routines.\n\n*Example:*\n\n   Call initialisation routine passing over 6 numerical values and a\n   string:\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7...+...8\n         USRICALL        123.      456.       1.0      -2.0      18.0      18. FLAG12"
+  },
+  {
+    "name": "USROCALL",
+    "displayName": "USROCALL",
+    "aliases": [
+      "USROCALL"
+    ],
+    "description": "Calls user-dependent output.\n\nSee also: USRICALL\n\nThe meaning of **WHAT(1-6)**, **SDUM** is defined by the user.  A call\nto the user-written routine USROUT with 6 **WHAT** numerical values\nand one character string **SDUM** as arguments is issued every time\nthis card is read.\n\n*Default* (option USROCALL not given):\n\n   No user-defined output.\n\n*Notes:*\n\n   1. In subroutine USROUT, **WHATs** and **SDUM** must be declared as\n      follows:\n\n            DOUBLE PRECISION WHAT (6)\n            CHARACTER SDUM*8\n\n   2. It is suggested that the USROUT routine shall contain at least\n      the three standard include files:\n\n         dblprc.inc, dimpar.inc and iounit.inc\n\n      Other useful commons to be included, depending on the problem,\n      can be:\n\n      * beamcm.inc (characteristics of beam particles),\n\n      * caslim.inc, sourcm.inc, sumcou.inc (normalisation factors),\n\n      * flkmat.inc (info on materials),\n\n      * paprop.inc (particle properties),\n\n      * scohlp.inc (scoring help: flags identifying the different\n        estimators and binnings),\n\n      * usrbdx.inc, usrbin.inc, usrsnc.inc, usrtrc.inc and usryld.inc\n        (info about different detectors and binnings).\n\n   3. See Section 13.1 for more information on include files useful in\n      user routines.\n\n*Example:*\n\n   Call output routine passing over 6 numerical values and a string.\n\n         *...+....1....+....2....+....3....+....4....+....5....+....6....+....7...+...8\n         USROCALL        17.0      17.0      -5.5       1.1     654.0     321. OK"
+  },
+  {
+    "name": "USRTRACK",
+    "displayName": "USRTRACK",
+    "aliases": [
+      "USRTRACK"
+    ],
+    "description": "Defines a detector for a track-length fluence estimator.\n\nSee also: USRBDX, USRBIN, USRCOLL\n\nThe full definition of the detector may require two successive cards\n(the second card, identified by the character & in any column > 70,\nmust be given unless the corresponding defaults are accepted)."
+  },
+  {
+    "name": "USRYIELD",
+    "displayName": "USRYIELD",
+    "aliases": [
+      "USRYIELD"
+    ],
+    "description": "Defines a detector to score a double-differential particle yield\naround an extended or a point target.\n\nSee also: USRBDX\n\nThe full definition of the detector may require two successive cards\n(the second card, identified by the character & in any column from 71\nto 78, must be given unless the corresponding defaults are acceptable\nto the user)."
+  },
+  {
+    "name": "WW-FACTO",
+    "displayName": "WW-FACTOr",
+    "aliases": [
+      "WW-FACTO",
+      "WW-FACTOR"
+    ],
+    "description": "Defines Weight Windows in selected regions.\n\nSee also: BIASING,:ref:*AUTOIMBS*, WW-THRESh, WW-PROFIle\n\n**Warning:** Option WW-FACTOr alone is not sufficient to define a\nweight window. One or more WW-THRESh cards are also necessary in order\nto activate the window."
+  },
+  {
+    "name": "WW-PROFI",
+    "displayName": "WW-PROFIle",
+    "aliases": [
+      "WW-PROFI",
+      "WW-PROFILE"
+    ],
+    "description": "Defines extra factors dependent on energy group (*profiles*), to\nmodify the basic setting of the low-energy neutron weight-windows in\nselected sets of regions, or the low-energy neutron importances in\neach region.\n\nSee also: BIASING, AUTOIMBS, WW-FACTOr, WW-THRESh"
+  },
+  {
+    "name": "WW-THRES",
+    "displayName": "WW-THRESh",
+    "aliases": [
+      "WW-THRES",
+      "WW-THRESH"
+    ],
+    "description": "Defines the energy limits for a Russian Roulette/splitting weight\nwindow and applies particle-dependent modification factors to the\nwindows defined by WW-FACTOr.\n\nSee also: BIASING, AUTOIMBS, WW-FACTOr, WW-PROFIle"
+  }
+]

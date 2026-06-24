@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { registerDiagnostics } from './providers/diagnostics';
+import { registerHover } from './providers/hover';
 
 /**
  * The shared output channel for the FLUKA extension. All diagnostic and
@@ -24,6 +25,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(outputChannel);
 
   registerDiagnostics(context);
+  registerHover(context, outputChannel);
 
   outputChannel.appendLine('FLUKA extension activated.');
 }
