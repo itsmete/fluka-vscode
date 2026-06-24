@@ -1,0 +1,25 @@
+TITLE
+Charged pion fluence inside and around a proton-irradiated Be target
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Basic beam definition
+BEAM        -50.0                                                      PROTON
+BEAMPOS       0.0       0.0      -5.0
+DEFAULTS                                                              PRECISIO
+GEOBEGIN                                                                COMBNAME
+    0    0
+* Black hole and vacuum bodies
+    SPH blkbody    0.0 0.0 0.0 100000.0
+    RPP target    -10.0 10.0 -10.0 10.0 0.0 5.0
+    XYP cutplane   2.5
+END
+* Region definitions
+BLACK        5 +blkbody -target OR +cutplane
+TARGET       5 +target | -cutplane
+END
+GEOEND
+ASSIGNMA    BLCKHOLE     BLACK
+ASSIGNMA    BERYLLIU    TARGET
+MATERIAL          4.0                 1.848                          BERYLLIU
+RANDOMIZ          1.0
+START        5000.0
+STOP

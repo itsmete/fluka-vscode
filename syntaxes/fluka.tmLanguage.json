@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "FLUKA",
+  "scopeName": "source.fluka",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#preprocessor" },
+    { "include": "#geometry-block" },
+    { "include": "#keywords" },
+    { "include": "#inline-comment" },
+    { "include": "#defaults-constants" },
+    { "include": "#materials" },
+    { "include": "#numbers" },
+    { "include": "#sdum-column" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "comment": "Full-line comment: an asterisk in column 1 marks the whole line as a comment (also covers the *...+....1 alignment scale lines).",
+          "name": "comment.line.asterisk.fluka",
+          "match": "^\\*.*$"
+        }
+      ]
+    },
+    "inline-comment": {
+      "comment": "Inline comment: an exclamation mark blanks out the rest of the line in FLUKA, so highlight from ! to end of line.",
+      "name": "comment.line.exclamation.fluka",
+      "match": "!.*$"
+    },
+    "preprocessor": {
+      "comment": "Input preprocessor directives (Chapter 6.1): #define, #undef, #if, #elif, #else, #endif, #include. Must start in column 1.",
+      "name": "keyword.control.preprocessor.fluka",
+      "match": "^#(define|undef|if|elif|else|endif|include)\\b"
+    },
+    "keywords": {
+      "comment": "FLUKA command (card) keywords in columns 1-8. Listed longest-first; the trailing negative lookahead ensures the full token matches and is not a prefix of a longer name. GEOBEGIN/GEOEND are handled by the geometry block instead.",
+      "name": "keyword.control.fluka",
+      "match": "^(ASSIGNMA|AUTOIMBS|AUXSCORE|BEAMAXES|BEAMPOSI|COMPOUND|CORRFACT|DCYSCORE|DCYTIMES|DEFAULTS|DELTARAY|ELCFIELD|EMF-BIAS|EVENTBIN|EVENTDAT|EXPTRANS|FLUKAFIX|HI-PROPE|IONFLUCT|IONTRANS|IRRPROFI|LAM-BIAS|LOW-BIAS|LOW-DOWN|LOW-NEUT|LOW-PWXS|MAT-PROP|MATERIAL|MCSTHRES|MGNCREAT|MGNFIELD|MUPHOTON|OPT-PROD|OPT-PROP|PAIRBREM|PART-THR|PHOTONUC|PLOTGEOM|POLARIZA|RAD-BIOL|RADDECAY|RANDOMIZ|RESNUCLE|ROT-DEFI|ROTPRBIN|SPECSOUR|SPOTBEAM|SPOTTRAN|STEPSIZE|STERNHEI|SYRASTEP|TCQUENCH|THRESHOL|TIME-CUT|TPSSCORE|USERDUMP|USERWEIG|USRGCALL|USRICALL|USROCALL|USRTRACK|USRYIELD|WW-FACTO|WW-PROFI|WW-THRES|BIASING|CRYSTAL|DISCARD|EMFFLUO|GCR-SPE|LOW-MAT|MGNDATA|MULSOPT|PHYSICS|PROFILE|SPOTDIR|SPOTPOS|USRCOLL|DETECT|DETGEB|EMFCUT|EMFFIX|EMFRAY|GLOBAL|SOURCE|USRBDX|USRBIN|FIXED|SCORE|START|TITLE|BEAM|FREE|OPEN|STOP|EMF)(?![A-Za-z0-9-])"
+    },
+    "defaults-constants": {
+      "comment": "Well-known SDUM keywords for the DEFAULTS card (Chapter 7) and other option selectors; highlighted as language constants.",
+      "name": "constant.language.fluka",
+      "match": "\\b(PRECISIO|EM-CASCA|NEW-DEFA|CALORIME|HADROTHE|SHIELDIN|ICARUS|NEUTRONS|EET-TRAN)\\b"
+    },
+    "materials": {
+      "comment": "Pre-defined FLUKA materials (Chapter 5.2): 25 single-element materials plus the ICRU compounds. Matched as whole words anywhere they appear (e.g. on ASSIGNMA, MATERIAL or COMPOUND cards).",
+      "name": "support.constant.material.fluka",
+      "match": "\\b(BLCKHOLE|VACUUM|HYDROGEN|HELIUM|BERYLLIU|CARBON|NITROGEN|OXYGEN|MAGNESIU|ALUMINUM|IRON|COPPER|SILVER|SILICON|GOLD|MERCURY|LEAD|TANTALUM|SODIUM|ARGON|CALCIUM|TIN|TUNGSTEN|TITANIUM|NICKEL|WATER|POLYSTYR|PLASCINT|PMMA|BONECOMP|BONECORT|MUSCLESK|MUSCLEST|ADTISSUE|KAPTON|POLYETHY|AIR)\\b"
+    },
+    "numbers": {
+      "comment": "Numeric WHAT fields: optional sign, integer/decimal mantissa, optional FORTRAN exponent (E or D). Surrounding guards keep it from matching inside identifiers.",
+      "name": "constant.numeric.fluka",
+      "match": "(?<![A-Za-z0-9_.])[-+]?(?:\\d+\\.\\d*|\\.\\d+|\\d+)(?:[eEdD][-+]?\\d+)?(?![A-Za-z0-9_])"
+    },
+    "sdum-column": {
+      "comment": "SDUM string field occupies columns 71-80. The fixed-length, line-anchored lookbehind asserts exactly 70 preceding characters (column 71); leading blanks inside the field are skipped and trailing blanks trimmed, so only the SDUM token is captured.",
+      "match": "(?<=^.{70})\\s*(\\S.*?)\\s*$",
+      "captures": {
+        "1": { "name": "string.unquoted.sdum.fluka" }
+      }
+    },
+    "geometry-block": {
+      "comment": "Combinatorial Geometry block (Chapter 8): everything between GEOBEGIN and GEOEND. Inside, body type codes and region operators get dedicated scopes while comments/numbers/materials still apply.",
+      "begin": "^(GEOBEGIN)(?![A-Za-z0-9-])",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.geometry.fluka" }
+      },
+      "end": "^(GEOEND)(?![A-Za-z0-9-])",
+      "endCaptures": {
+        "1": { "name": "keyword.control.geometry.fluka" }
+      },
+      "name": "meta.geometry.fluka",
+      "patterns": [
+        { "include": "#comments" },
+        {
+          "comment": "Geometry body type codes (Chapter 8.2.4), matched when they are the first token on a body line (allowing leading blanks of the fixed-format body field).",
+          "name": "entity.name.type.body.fluka",
+          "match": "^\\s*(RPP|BOX|SPH|RCC|REC|TRC|ELL|WED|RAW|ARB|XYP|XZP|YZP|PLA|XCC|YCC|ZCC|XEC|YEC|ZEC|QUA)(?![A-Za-z0-9])"
+        },
+        {
+          "comment": "Region boolean operators: OR (union) in fixed/free format and | (union) in free format. The +/- intersection/subtraction signs are left unscoped because they are indistinguishable from numeric signs.",
+          "name": "keyword.operator.geometry.fluka",
+          "match": "(\\bOR\\b|\\|)"
+        },
+        {
+          "comment": "LATTICE card may appear inside the geometry block (Chapter 8.2.10).",
+          "name": "keyword.control.geometry.fluka",
+          "match": "^(LATTICE)(?![A-Za-z0-9-])"
+        },
+        { "include": "#inline-comment" },
+        { "include": "#materials" },
+        { "include": "#numbers" },
+        { "include": "#sdum-column" }
+      ]
+    }
+  }
+}

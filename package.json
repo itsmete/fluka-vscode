@@ -35,6 +35,13 @@
         ],
         "configuration": "./language-configuration.json"
       }
+    ],
+    "grammars": [
+      {
+        "language": "fluka",
+        "scopeName": "source.fluka",
+        "path": "./syntaxes/fluka.tmLanguage.json"
+      }
     ]
   },
   "scripts": {
@@ -42,12 +49,15 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile",
-    "test": "node ./out/test/runTest.js"
+    "test": "node ./out/test/runTest.js",
+    "test:grammar": "npm run compile && node ./out/test/suite/grammar.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",
     "@types/vscode": "^1.85.0",
     "@vscode/test-electron": "^2.3.9",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
   }
 }
