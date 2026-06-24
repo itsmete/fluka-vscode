@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { registerDiagnostics } from './providers/diagnostics';
 
 /**
  * The shared output channel for the FLUKA extension. All diagnostic and
@@ -21,6 +22,8 @@ let outputChannel: vscode.OutputChannel | undefined;
 export function activate(context: vscode.ExtensionContext): void {
   outputChannel = vscode.window.createOutputChannel('FLUKA');
   context.subscriptions.push(outputChannel);
+
+  registerDiagnostics(context);
 
   outputChannel.appendLine('FLUKA extension activated.');
 }

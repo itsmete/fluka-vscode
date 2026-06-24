@@ -1,0 +1,128 @@
+/**
+ * Unit tests for the pure FLUKA diagnostics analysis layer (`flukaAnalysis`).
+ *
+ * These run in plain Node (no VS Code) by exercising `analyzeFlukaDocument`
+ * directly. Run via `npm run test:diagnostics`. (CLAUDE.md: every provider has
+ * its own test file.)
+ */
+import * as assert from 'assert';
+import {
+  analyzeFlukaDocument,
+  FLUKA_RULE,
+  FlukaDiagnostic
+} from '../../src/providers/flukaAnalysis';
+
+/** Returns the diagnostics on a given 0-indexed line matching an optional rule code. */
+function onLine(diags: FlukaDiagnostic[], line: number, code?: string): FlukaDiagnostic[] {
+  return diags.filter((d) => d.line === line && (code === undefined || d.code === code));
+}
+
+/** A named test case, run sequentially with a shared pass/fail tally. */
+interface Case {
+  readonly name: string;
+  readonly run: () => void;
+}
+
+const CASES: readonly Case[] = [
+  {
+    name: 'flags a tab character as an error at its column',
+    run: () => {
+      const diags = analyzeFlukaDocument('BEAM\t-50.0');
+      const tabs = onLine(diags, 0, FLUKA_RULE.TAB);
+      assert.strictEqual(tabs.length, 1, 'expected exactly one tab diagnostic');
+      assert.strictEqual(tabs[0].severity, 'error');
+      assert.strictEqual(tabs[0].startCol, 4);
+      assert.strictEqual(tabs[0].endCol, 5);
+    }
+  },
+  {
+    name: 'flags every tab on a line',
+    run: () => {
+      const diags = analyzeFlukaDocument('\tBEAM\t');
+      assert.strictEqual(onLine(diags, 0, FLUKA_RULE.TAB).length, 2);
+    }
+  },
+  {
+    name: 'warns when a line exceeds 80 columns and ranges from column 80 to end',
+    run: () => {
+      const line = 'BEAM'.padEnd(85, ' ');
+      const diags = analyzeFlukaDocument(line);
+      const long = onLine(diags, 0, FLUKA_RULE.LINE_LENGTH);
+      assert.strictEqual(long.length, 1);
+      assert.strictEqual(long[0].severity, 'warning');
+      assert.strictEqual(long[0].startCol, 80);
+      assert.strictEqual(long[0].endCol, 85);
+    }
+  },
+  {
+    name: 'does not warn for a line of exactly 80 columns',
+    run: () => {
+      const diags = analyzeFlukaDocument('X'.repeat(80));
+      assert.strictEqual(onLine(diags, 0, FLUKA_RULE.LINE_LENGTH).length, 0);
+    }
+  },
+  {
+    name: 'flags non-blank columns 9-10 on a command card',
+    run: () => {
+      //        12345678901  -> columns 9 and 10 carry "XY"
+      const diags = analyzeFlukaDocument('BEAM    XY  -50.0');
+      const sep = onLine(diags, 0, FLUKA_RULE.BLANK_SEPARATOR);
+      assert.strictEqual(sep.length, 1);
+      assert.strictEqual(sep[0].severity, 'warning');
+      assert.strictEqual(sep[0].startCol, 8);
+      assert.strictEqual(sep[0].endCol, 10);
+    }
+  },
+  {
+    name: 'accepts a correctly aligned command card',
+    run: () => {
+      const diags = analyzeFlukaDocument('BEAM        -50.0                                                      PROTON');
+      assert.strictEqual(diags.length, 0, `expected no diagnostics, got ${JSON.stringify(diags)}`);
+    }
+  },
+  {
+    name: 'does not apply the blank-separator rule to non-command lines',
+    run: () => {
+      // A region line and a free text line both have content in columns 9-10
+      // but are not command cards, so they must not be flagged.
+      const diags = analyzeFlukaDocument('BLACK    5 +blkbody -target\nCharged pion fluence around a target');
+      assert.strictEqual(onLine(diags, 0, FLUKA_RULE.BLANK_SEPARATOR).length, 0);
+      assert.strictEqual(onLine(diags, 1, FLUKA_RULE.BLANK_SEPARATOR).length, 0);
+    }
+  },
+  {
+    name: 'does not apply the blank-separator rule to comment lines',
+    run: () => {
+      const diags = analyzeFlukaDocument('* a comment whose columns 9-10 are letters');
+      assert.strictEqual(onLine(diags, 0, FLUKA_RULE.BLANK_SEPARATOR).length, 0);
+    }
+  },
+  {
+    name: 'treats CRLF terminators without false line-length warnings',
+    run: () => {
+      const diags = analyzeFlukaDocument('X'.repeat(80) + '\r\nSTOP');
+      assert.strictEqual(onLine(diags, 0, FLUKA_RULE.LINE_LENGTH).length, 0);
+    }
+  }
+];
+
+let failures = 0;
+for (const testCase of CASES) {
+  try {
+    testCase.run();
+    // eslint-disable-next-line no-console -- test harness output
+    console.log(`  ok  ${testCase.name}`);
+  } catch (err) {
+    failures++;
+    // eslint-disable-next-line no-console -- test harness output
+    console.error(`  FAIL ${testCase.name}\n       ${(err as Error).message}`);
+  }
+}
+
+if (failures > 0) {
+  // eslint-disable-next-line no-console -- test harness output
+  console.error(`\n${failures} of ${CASES.length} diagnostics tests failed.`);
+  process.exit(1);
+}
+// eslint-disable-next-line no-console -- test harness output
+console.log(`\nOK: ${CASES.length} diagnostics tests passed.`);

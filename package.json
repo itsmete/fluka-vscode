@@ -50,7 +50,9 @@
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile",
     "test": "node ./out/test/runTest.js",
-    "test:grammar": "npm run compile && node ./out/test/suite/grammar.test.js"
+    "test:grammar": "npm run compile && node ./out/test/suite/grammar.test.js",
+    "test:diagnostics": "npm run compile && node ./out/test/suite/diagnostics.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",
