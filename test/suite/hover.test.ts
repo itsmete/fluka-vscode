@@ -148,6 +148,44 @@ const CASES: readonly Case[] = [
         }
       }
     }
+  },
+  {
+    name: 'compacts every summary to a preview-friendly length',
+    run: () => {
+      for (const doc of docs) {
+        for (const field of doc.fields) {
+          // <= hard cap plus the single ellipsis character a truncation may add.
+          assert.ok(
+            field.summary.length <= 211,
+            `${doc.name} ${field.id} summary is too long (${field.summary.length})`
+          );
+          assert.ok(
+            !/\bDefault…?$/i.test(field.summary),
+            `${doc.name} ${field.id} summary trails off on a Default label`
+          );
+        }
+      }
+    }
+  },
+  {
+    name: 'does not split decimals or > 0.0 notation when compacting',
+    run: () => {
+      const beam = lookupCardDoc(index, 'BEAM');
+      assert.ok(beam);
+      const what2 = beam.fields[1];
+      // A naive `.`-splitter would mangle "0.0" / "2.355" into stray fragments.
+      assert.ok(what2.summary.startsWith('> 0.0:'), `WHAT(2) lost its leading notation: ${what2.summary}`);
+      assert.match(what2.summary, /momentum spread/i);
+    }
+  },
+  {
+    name: 'captures a default value that wraps across lines',
+    run: () => {
+      const material = lookupCardDoc(index, 'MATERIAL');
+      assert.ok(material);
+      const what6 = material.fields[5];
+      assert.match(what6.default ?? '', /natural isotopic composition/, 'multi-line default was truncated early');
+    }
   }
 ];
 

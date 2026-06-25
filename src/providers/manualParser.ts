@@ -85,9 +85,32 @@ const FIELD_HEADER_RE = /^\s*\*\*(WHAT\(\d\)|SDUM)\*\*\s*$/;
 const FIELD_DEFAULT_RE = /^\s*\*Default\*\s*=\s*(.+?)\s*$/;
 /** Matches column-1 markers that terminate the `*Options:*` block (notes / "not requested" default). */
 const OPTIONS_END_RE = /^\*(Notes|Default|See also)\b/;
+/**
+ * Matches a short, trailing inline default note written as prose (e.g.
+ * `... by MAT-PROP. Default: no default`) rather than as a `*Default* =` line.
+ * The value is captured without internal periods so only a short tail is taken.
+ */
+const INLINE_DEFAULT_RE = /[\s.)]Default\s*[:=]\s*([^.]*?)\s*$/i;
+/** Inline default values that carry no information and should simply be dropped. */
+const EMPTY_DEFAULT_RE = /^(no default|none|n\/?a|not used)$/i;
 
-/** Maximum length of a field summary before it is truncated on a word boundary. */
-const SUMMARY_MAX_LEN = 240;
+/** Preferred summary length: sentence accumulation stops once adding the next sentence would exceed this. */
+const SUMMARY_SOFT_LEN = 170;
+/** Hard summary ceiling: anything longer is cut on a word boundary with an ellipsis. */
+const SUMMARY_HARD_LEN = 210;
+/** Minimum summary length below which a single long sentence is word-truncated rather than kept whole. */
+const SUMMARY_MIN_LEN = 70;
+/** Maximum length of a rendered default value before it is shortened. */
+const DEFAULT_MAX_LEN = 110;
+
+/**
+ * Paragraphs of field prose that are implementation boilerplate (FORTRAN COMMON
+ * blocks, user-routine plumbing, bare cross-references) rather than a
+ * description of the field's meaning. These are dropped from summaries so the
+ * hover preview shows the useful part. Tested against the stripped paragraph.
+ */
+const BOILERPLATE_RE =
+  /(\bin COMMON\b|^This value\b|^It can be (?:used|modified)\b|sampling must be programmed by the user|^See (?:Note|more in Note|Section)\b)/i;
 
 /**
  * Removes a trailing carriage return so CRLF manuals parse like LF ones.
@@ -124,18 +147,73 @@ function normalizeDescription(text: string): string {
 }
 
 /**
- * Truncates a summary to {@link SUMMARY_MAX_LEN} on a word boundary, appending
- * an ellipsis when the text was cut.
+ * Cuts text to at most `max` characters on a word boundary, trimming trailing
+ * punctuation and appending an ellipsis when the text was shortened.
  *
- * @param text - The already-stripped summary text.
+ * @param text - The text to shorten.
+ * @param max - The maximum length of the returned string (excluding the ellipsis).
  */
-function truncateSummary(text: string): string {
-  if (text.length <= SUMMARY_MAX_LEN) {
+function wordTruncate(text: string, max: number): string {
+  if (text.length <= max) {
     return text;
   }
-  const cut = text.slice(0, SUMMARY_MAX_LEN);
+  const cut = text.slice(0, max);
   const lastSpace = cut.lastIndexOf(' ');
-  return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trimEnd() + '…';
+  return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:]+$/, '') + '…';
+}
+
+/**
+ * Splits stripped text into segments at real sentence (or clause) boundaries.
+ *
+ * A boundary is a `.`, `?` or `!` followed by whitespace and then an upper-case
+ * letter, an opening parenthesis, or one of FLUKA's `> < |` clause markers. This
+ * deliberately does *not* split on decimals (`0.0`, `2.355`), abbreviations
+ * (`i.e.`) or the `> 0.0:` value notation, which a naive `.`-splitter mangles.
+ *
+ * @param text - Single-line, markup-free text.
+ */
+function splitSegments(text: string): string[] {
+  return text.split(/(?<=[.?!])\s+(?=[A-Z(<>|])/);
+}
+
+/**
+ * Compacts a field summary so it fits a hover preview: keeps whole sentence/
+ * clause segments up to {@link SUMMARY_SOFT_LEN}, and only falls back to a
+ * word-boundary cut (with an ellipsis) when a single segment is too long to
+ * break meaningfully. Text already within {@link SUMMARY_HARD_LEN} is kept whole.
+ *
+ * @param text - The already-stripped, boilerplate-filtered summary text.
+ */
+function compactSummary(text: string): string {
+  if (text.length <= SUMMARY_HARD_LEN) {
+    return text;
+  }
+  const kept: string[] = [];
+  let length = 0;
+  for (const segment of splitSegments(text)) {
+    const added = (kept.length > 0 ? 1 : 0) + segment.length;
+    if (kept.length > 0 && length + added > SUMMARY_SOFT_LEN) {
+      break;
+    }
+    kept.push(segment);
+    length += added;
+  }
+  const joined = kept.join(' ').trim();
+  if (joined.length >= SUMMARY_MIN_LEN && joined.length <= SUMMARY_HARD_LEN) {
+    return joined;
+  }
+  return wordTruncate(text, SUMMARY_HARD_LEN);
+}
+
+/**
+ * Shortens a default value to a word boundary. Defaults are short by nature, so
+ * a predictable word-boundary cut is preferable to sentence heuristics (which
+ * misfire on abbreviations such as `i.e.`).
+ *
+ * @param text - The stripped default value text.
+ */
+function compactDefault(text: string): string {
+  return wordTruncate(text, DEFAULT_MAX_LEN);
 }
 
 /**
@@ -175,8 +253,37 @@ function parseSeeAlso(text: string): string[] {
 }
 
 /**
- * Summarises a single field's body lines into a concise summary plus its
- * documented default, separating the `*Default* = ...` line from the prose.
+ * Groups consecutive non-blank lines into paragraphs (blank-line separated),
+ * each returned as a single stripped string.
+ *
+ * @param lines - The raw lines to group.
+ */
+function toParagraphs(lines: readonly string[]): string[] {
+  const paragraphs: string[] = [];
+  let current: string[] = [];
+  const flush = (): void => {
+    if (current.length > 0) {
+      paragraphs.push(stripMarkup(current.join(' ')));
+      current = [];
+    }
+  };
+  for (const line of lines) {
+    if (line.trim() === '') {
+      flush();
+    } else {
+      current.push(line);
+    }
+  }
+  flush();
+  return paragraphs;
+}
+
+/**
+ * Summarises a single field's body lines into a concise, preview-friendly
+ * summary plus its documented default. The `*Default* = ...` value (which may
+ * wrap across several lines) is separated from the prose, implementation
+ * boilerplate paragraphs are dropped, and the remainder is compacted to whole
+ * sentences that fit a hover preview.
  *
  * @param bodyLines - The raw lines between a field header and the next field.
  * @returns The field summary and optional default value.
@@ -184,15 +291,45 @@ function parseSeeAlso(text: string): string[] {
 function summarizeField(bodyLines: readonly string[]): { summary: string; default?: string } {
   let defaultValue: string | undefined;
   const prose: string[] = [];
-  for (const line of bodyLines) {
-    const def = FIELD_DEFAULT_RE.exec(line);
-    if (def) {
-      defaultValue = stripMarkup(def[1]);
+
+  for (let i = 0; i < bodyLines.length; i++) {
+    const def = FIELD_DEFAULT_RE.exec(bodyLines[i]);
+    if (!def) {
+      prose.push(bodyLines[i]);
       continue;
     }
-    prose.push(line);
+    // The default value can continue onto following lines until a blank line.
+    const continuation = [def[1]];
+    let j = i + 1;
+    for (; j < bodyLines.length; j++) {
+      if (bodyLines[j].trim() === '' || FIELD_DEFAULT_RE.test(bodyLines[j])) {
+        break;
+      }
+      continuation.push(bodyLines[j]);
+    }
+    defaultValue = compactDefault(stripMarkup(continuation.join(' ')));
+    i = j - 1;
   }
-  const summary = truncateSummary(stripMarkup(prose.join('\n')));
+
+  const meaningful = toParagraphs(prose).filter((p) => p !== '' && !BOILERPLATE_RE.test(p));
+  let summaryText = meaningful.join(' ');
+
+  // Some cards state the default inline ("... Default: 0.0") instead of on a
+  // `*Default* =` line. Lift a short trailing one out of the prose.
+  if (defaultValue === undefined) {
+    const inline = INLINE_DEFAULT_RE.exec(summaryText);
+    if (inline) {
+      summaryText = summaryText.slice(0, inline.index).trim();
+      const value = inline[1].trim();
+      if (value !== '' && !EMPTY_DEFAULT_RE.test(value)) {
+        defaultValue = compactDefault(value);
+      }
+    }
+  }
+
+  // A truncation can leave a dangling "Default" label (when the inline value sat
+  // past the cut); drop it so the summary doesn't trail off mid-label.
+  const summary = compactSummary(summaryText).replace(/[\s.;,:]*Default(…)?$/i, (_m, e) => (e ? '…' : ''));
   return defaultValue !== undefined ? { summary, default: defaultValue } : { summary };
 }
 

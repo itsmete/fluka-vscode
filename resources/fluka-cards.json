@@ -34,7 +34,7 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "= 1.0: A magnetic field is present (no electric field) in the region(s) defined by WHAT(2-4) for both prompt and radioactive decay products. = 2.0: An electric field is present (no magnetic field) in the region(s) defined by WHAT(2-4) for…",
+        "summary": "= 1.0: A magnetic field is present (no electric field) in the region(s) defined by WHAT(2-4) for both prompt and radioactive decay products. = 2.0: An electric field is present (no magnetic field) in the…",
         "default": "0.0 (ignored)"
       },
       {
@@ -73,17 +73,17 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Voxel size (one side) for the voxelized maps used by the biasing algorithm. See Note 2 below. have approximately 500000 voxels. WHAT(3-6) Allow for selecting one of more regions of interest (ROIs). The ROIs are the spatial regions where…",
-        "default": "calculated runtime so that the voxelized maps"
+        "summary": "Voxel size (one side) for the voxelized maps used by the biasing algorithm. See Note 2 below. WHAT(3-6) Allow for selecting one of more regions of interest (ROIs).",
+        "default": "calculated runtime so that the voxelized maps have approximately 500000 voxels."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Controls whether delayed radiation is to be biased or not. Note that delayed radiation in semi-analogue mode can be biased using automatic importance biasing. See note 4 below. = 0 To avoid biasing delayed radiation. = 1 To bias delayed…",
+        "summary": "Controls whether delayed radiation is to be biased or not. Note that delayed radiation in semi-analogue mode can be biased using automatic importance biasing.",
         "default": "0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "If a particle is estimated to have to traverse more than this number of mean free paths (MFP) to reach the ROI, it will not be split even if traveling in a favorable direction as it is considered that its potential contribution to the ROI…",
+        "summary": "If a particle is estimated to have to traverse more than this number of mean free paths (MFP) to reach the ROI, it will not be split even if traveling in a favorable direction as it is considered that its…",
         "default": "100"
       }
     ],
@@ -107,12 +107,12 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Binning / estimator type to associate the card with. = 1.0: USRBDX = 2.0: USRBIN / EVENTBIN (only for binning of quantities scored along a step, see Note 7). = 3.0: USRTRACK = 4.0: USRCOLL = 5.0: USRYIELD = 6.0: RESNUCLEi",
+        "summary": "Binning / estimator type to associate the card with. = 1.0: USRBDX = 2.0: USRBIN / EVENTBIN (only for binning of quantities scored along a step, see Note 7). = 3.0: USRTRACK = 4.0: USRCOLL = 5.0: USRYIELD =…",
         "default": "2.0 (USRBIN / EVENTBIN)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Particle (or particle family) to be considered as a filter for the associated scoring card. > -100.0: particle or particle family code <= -100.0: Isotope coding (to filter ions). To select atomic number Z, mass number A and isomeric state…",
+        "summary": "Particle (or particle family) to be considered as a filter for the associated scoring card.",
         "default": "201.0: all particles (ALL-PART)"
       },
       {
@@ -135,7 +135,8 @@
       },
       {
         "id": "SDUM",
-        "summary": "For dose equivalent (DOSE-EQ) scoring, the user can request the energy-dependent coefficients for the conversion of fluence to different dose (equivalent) quantities. The following dose conversion coefficients sets are available: 1.…"
+        "summary": "For dose equivalent (DOSE-EQ) scoring, the user can request the energy-dependent coefficients for the conversion of fluence to different dose (equivalent) quantities.",
+        "default": "AMB74"
       }
     ],
     "template": "AUXSCORE WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -156,37 +157,37 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Average beam momentum in GeV/c < 0.0: Average beam kinetic energy in GeV If the particle indicated by SDUM is HEAVYION, the kinetic energy or momentum must be expressed per nuclear mass unit. This value is available in COMMON BEAMCM…",
+        "summary": "> 0.0: Average beam momentum in GeV/c < 0.0: Average beam kinetic energy in GeV If the particle indicated by SDUM is HEAVYION, the kinetic energy or momentum must be expressed per nuclear mass unit.",
         "default": "200.0 GeV/c momentum"
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Beam momentum spread in GeV/c. The momentum distribution is assumed to be rectangular. < 0.0: Using |WHAT(2)| for the full width at half-maximum (FWHM) of a Gaussian momentum distribution (FWHM = 2.355sigma) This value is available…",
+        "summary": "> 0.0: Beam momentum spread in GeV/c. The momentum distribution is assumed to be rectangular.",
         "default": "0.0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "Specifies the beam divergence (in mrad): > 0.0: Width of a rectangular angular distribution for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES: see Note 4). > 2000 PI mrad: An…",
+        "summary": "Specifies the beam divergence (in mrad): > 0.0: Width of a rectangular angular distribution for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES: see…",
         "default": "0.0"
       },
       {
         "id": "WHAT(4)",
-        "summary": ">= 0.0: If WHAT(6) > 0.0, beam width in x-direction in cm for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES, see Note 4). The beam profile is assumed to be rectangular. If WHAT(6)…",
+        "summary": ">= 0.0: If WHAT(6) > 0.0, beam width in x-direction in cm for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES, see Note 4).",
         "default": "0.0"
       },
       {
         "id": "WHAT(5)",
-        "summary": ">= 0.0: If WHAT(6) > 0.0, beam width in y-direction in cm for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES: see Note 4). The beam profile is assumed to be rectangular. If WHAT(6)…",
+        "summary": ">= 0.0: If WHAT(6) > 0.0, beam width in y-direction in cm for a beam directed along the positive z-axis (unless a different direction is specified by command BEAMAXES: see Note 4).",
         "default": "WHAT(4)"
       },
       {
         "id": "WHAT(6)",
-        "summary": "< 0.0: The parameters WHAT(4) and WHAT(5), if positive, are interpreted as the maximum and minimum radii of an annular beam spot. If negative, they are interpreted as FWHMs of Gaussian profiles as explained above, independent of the value…",
+        "summary": "< 0.0: The parameters WHAT(4) and WHAT(5), if positive, are interpreted as the maximum and minimum radii of an annular beam spot.",
         "default": "0.0"
       },
       {
         "id": "SDUM",
-        "summary": "The beam particle name. Particle names and numerical codes are listed in the table of FLUKA particle types (see Section 5.1). This value can be overridden in user routine SOURCE (if command SOURCE is present in input) by assigning a value…",
+        "summary": "The beam particle name. Particle names and numerical codes are listed in the table of FLUKA particle types (see Section 5.1).",
         "default": "PROTON"
       }
     ],
@@ -209,27 +210,27 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the x-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the x-axis of the geometry frame."
       },
       {
         "id": "WHAT(2)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the y-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the y-axis of the geometry frame."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the z-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the z-axis of the geometry frame."
       },
       {
         "id": "WHAT(4)",
-        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the x-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the x-axis of the geometry frame."
       },
       {
         "id": "WHAT(5)",
-        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the y-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the y-axis of the geometry frame."
       },
       {
         "id": "WHAT(6)",
-        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the z-axis of the geometry frame. Default: no default"
+        "summary": "Cosine of the angle between the z-axis of the beam reference frame and the z-axis of the geometry frame."
       },
       {
         "id": "SDUM",
@@ -256,27 +257,27 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "x-coordinate of the spot centre This value is available in COMMON BEAMCM as variable XBEAM. It can be used or modified in subroutine SOURCE if command SOURCE is present in input.",
+        "summary": "x-coordinate of the spot centre",
         "default": "0.0"
       },
       {
         "id": "WHAT(2)",
-        "summary": "y-coordinate of the spot centre This value is available in COMMON BEAMCM as variable YBEAM. It can be used or modified in subroutine SOURCE if command SOURCE is present in input.",
+        "summary": "y-coordinate of the spot centre",
         "default": "0.0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "z-coordinate of the spot centre This value is available in COMMON BEAMCM as variable ZBEAM. It can be used or modified in subroutine SOURCE if command SOURCE is present in input.",
+        "summary": "z-coordinate of the spot centre",
         "default": "0.0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Direction cosine of the beam with respect to the x-axis of the beam reference frame (namely the geometry reference frame unless defined differently with BEAMAXES). This value is available in COMMON BEAMCM as variable UBEAM. It can be used…",
+        "summary": "Direction cosine of the beam with respect to the x-axis of the beam reference frame (namely the geometry reference frame unless defined differently with BEAMAXES).",
         "default": "0.0"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Direction cosine of the beam with respect to the y-axis of the beam reference frame (namely the geometry reference frame unless defined differently with BEAMAXES). This value is available in COMMON BEAMCM as variable VBEAM. It can be used…",
+        "summary": "Direction cosine of the beam with respect to the y-axis of the beam reference frame (namely the geometry reference frame unless defined differently with BEAMAXES).",
         "default": "0.0"
       },
       {
@@ -285,7 +286,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "NEGATIVE means that the direction cosine with respect to z-axis is negative. The value of the direction cosine with respect to the z-axis can be overridden in user routine SOURCE by assigning a value to variable WBEAM in COMMON BEAMCM…"
+        "summary": "NEGATIVE means that the direction cosine with respect to z-axis is negative. Default: Beam directed in the positive z-direction."
       }
     ],
     "template": "BEAMPOSit WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -314,12 +315,12 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "RR (or splitting) factor by which the average number of secondaries produced in a collision should be reduced (or increased). Meaningful only for hadron, heavy ion, or muon/photon nuclear interactions. This value can be overridden in the…",
+        "summary": "RR (or splitting) factor by which the average number of secondaries produced in a collision should be reduced (or increased). Meaningful only for hadron, heavy ion, or muon/photon nuclear interactions.",
         "default": "1.0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "Region importance (allowed values range from 0.0001 to 100000.) This value can be overridden in the user routine UBSSET by assigning a value to one or more of the variables IMPHAD, IMPLOW and IMPEMF (depending on the value of WHAT(1)). If…",
+        "summary": "Region importance (allowed values range from 0.0001 to 100000.) If SDUM = USER, setting WHAT(3) = 1 for a region will suppress all calls to routine USIMBS during tracking inside that region.",
         "default": "1.0"
       },
       {
@@ -339,7 +340,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "PRINT: Importance biasing counters are printed (useful to tune importances and weight windows). NOPRINT: Counters are not printed (cancels any previous PRINT request). USER: Importance biasing according to the user-defined routine USIMBS.…"
+        "summary": "PRINT: Importance biasing counters are printed (useful to tune importances and weight windows). NOPRINT: Counters are not printed (cancels any previous PRINT request)."
       }
     ],
     "template": "BIASING WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -439,7 +440,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Crystal length in cm. Used only to calculate the radius of curvature of the bent crystal (R = Crystal length / Crystal bending angle). Default: No default"
+        "summary": "> 0.0: Crystal length in cm. Used only to calculate the radius of curvature of the bent crystal (R = Crystal length / Crystal bending angle)."
       },
       {
         "id": "WHAT(4)",
@@ -480,12 +481,12 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Cooling time index to be associated with the detector(s) of estimator type defined by SDUM and with number (or name) corresponding to WHAT(4-6) (see Note 2 below). Only allowed when decay is calculated in activation study mode (see…",
+        "summary": "> 0.0: Cooling time index to be associated with the detector(s) of estimator type defined by SDUM and with number (or name) corresponding to WHAT(4-6) (see Note 2 below).",
         "default": "0.0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Lower index bound (or corresponding name) of detectors of type SDUM associated with the specified cooling time (if WHAT(1) > 0) or with combined prompt-decay particle scoring (if WHAT(1) = -1). (\"From detector WHAT(4) of estimator type…",
+        "summary": "Lower index bound (or corresponding name) of detectors of type SDUM associated with the specified cooling time (if WHAT(1) > 0) or with combined prompt-decay particle scoring (if WHAT(1) = -1).",
         "default": "1.0"
       },
       {
@@ -500,7 +501,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Identifies the kind of estimator under consideration: EVENTBIN, RESNUCLEi, USRBDX, USRBIN, USRCOLL, USRTRACK, USRYIELD. Default: no default"
+        "summary": "Identifies the kind of estimator under consideration: EVENTBIN, RESNUCLEi, USRBDX, USRBIN, USRCOLL, USRTRACK, USRYIELD."
       }
     ],
     "template": "DCYSCORE WHAT(1) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -521,8 +522,8 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Cooling time (in s) after the irradiation end, to be associated to a scoring detector (see Note 1 below). >, =, < 0.0: A new decay time is added with delay WHAT(1) index 1",
-        "default": "scoring at end of irradiation is associated with"
+        "summary": "Cooling time (in s) after the irradiation end, to be associated to a scoring detector (see Note 1 below). >, =, < 0.0: A new decay time is added with delay WHAT(1)",
+        "default": "scoring at end of irradiation is associated with index 1"
       },
       {
         "id": "WHAT(2)",
@@ -564,7 +565,7 @@
     "fields": [
       {
         "id": "SDUM",
-        "summary": "CALORIME: Defaults for calorimeter simulations. EET/TRAN: Defaults for Energy Transformer or transmutation calculations. EM-CASCA: Defaults for pure EM cascades. ICARUS: Defaults for studies related to the ICARUS experiment. HADROTHE:…"
+        "summary": "CALORIME: Defaults for calorimeter simulations. EET/TRAN: Defaults for Energy Transformer or transmutation calculations. EM-CASCA: Defaults for pure EM cascades."
       }
     ],
     "template": "DEFAULTS SDUM"
@@ -582,18 +583,18 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Kinetic energy threshold (GeV) for delta-ray production (discrete energy transfer). Energy transfers lower than this energy are assumed to take place as continuous energy losses. = 0.0: ignored < 0.0: Resets the default to infinite…",
-        "default": "0.001 (1 MeV) if option DEFAULTS is not used, or if"
+        "summary": "> 0.0: Kinetic energy threshold (GeV) for delta-ray production (discrete energy transfer).",
+        "default": "0.001 (1 MeV) if option DEFAULTS is not used, or if it is used with SDUM = NEW-DEFAults."
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Number of logarithmic intervals for dv{p}{x} momentum loss tabulation. = 0.0: ignored < 0.0: Resets the default to 50.0. used, or is used with anything but SDUM = CALORIMEtry, ICARUS or PRECISIOn). With the latter, the default is…",
-        "default": "50.0 (this is the default if option DEFAULTS is not"
+        "summary": "> 0.0: Number of logarithmic intervals for dv{p}{x} momentum loss tabulation. = 0.0: ignored < 0.0: Resets the default to 50.0.",
+        "default": "50.0 (this is the default if option DEFAULTS is not used, or is used with anything but SDUM = CALORIMEtry…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 1.0: Logarithmic width of dv{p}{x} momentum loss tabulation intervals (ratio between upper and lower interval limits). 0.0 =< WHAT(3) =< 1.0: ignored < 0.0: Resets the default to 1.15. used, or is used with any SDUM value but…",
-        "default": "1.15 (this is the default if option DEFAULTS is not"
+        "summary": "> 1.0: Logarithmic width of dv{p}{x} momentum loss tabulation intervals (ratio between upper and lower interval limits). 0.0 =< WHAT(3) =< 1.0: ignored < 0.0: Resets the default to 1.15.",
+        "default": "1.15 (this is the default if option DEFAULTS is not used, or is used with any SDUM value but HADROTHErapy…"
       },
       {
         "id": "WHAT(4)",
@@ -647,11 +648,11 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "> 0.0: The detector regions, taken together, must be considered in coincidence with the trigger regions (also taken together). <= 0.0: The detector regions must be considered in anti- coincidence with the trigger regions. Default:…"
+        "summary": "> 0.0: The detector regions, taken together, must be considered in coincidence with the trigger regions (also taken together)."
       },
       {
         "id": "WHAT(6)",
-        "summary": "Region number or name not preceded by a minus sign: first region of the detector region number or name preceded by a minus sign: first region of the trigger (the other regions will be given with continuation cards, see below). No default"
+        "summary": "Region number or name not preceded by a minus sign: first region of the detector region number or name preceded by a minus sign: first region of the trigger (the other regions will be given with continuation…"
       },
       {
         "id": "SDUM",
@@ -671,27 +672,33 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "a in GeV Default: 0"
+        "summary": "a in GeV",
+        "default": "0"
       },
       {
         "id": "WHAT(2)",
-        "summary": "b in GeV ^{1/2} Default: 0"
+        "summary": "b in GeV ^{1/2}",
+        "default": "0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "c in GeV ^{-1} Default: 0"
+        "summary": "c in GeV ^{-1}",
+        "default": "0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Name or number of the first DETECT scoring onto which the Gaussian broadening will be applied. If <=0, it is set to 1. Default: 1"
+        "summary": "Name or number of the first DETECT scoring onto which the Gaussian broadening will be applied. If <=0, it is set to 1.",
+        "default": "1"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Name or number of the last DETECT scoring onto which the Gaussian broadening will be applied. If <=0, it is set to WHAT(4). Default: WHAT(4)"
+        "summary": "Name or number of the last DETECT scoring onto which the Gaussian broadening will be applied. If <=0, it is set to WHAT(4).",
+        "default": "WHAT(4)"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step. Default: 1"
+        "summary": "Step.",
+        "default": "1"
       }
     ],
     "template": "DETGEB WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6)"
@@ -781,7 +788,8 @@
     "fields": [
       {
         "id": "SDUM",
-        "summary": "EMF-OFF to switch off electron and photon transport. Useful with the new defaults where EMF is on by default. Default: EMF on"
+        "summary": "EMF-OFF to switch off electron and photon transport. Useful with the new defaults where EMF is on by default.",
+        "default": "EMF on"
       }
     ],
     "template": "EMF SDUM"
@@ -801,15 +809,15 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Leading particle biasing (LPB) is activated. The configured combination of leading particle biasing depends on the bit pattern of WHAT(1). Let WHAT(1) be represented as: 2^0 times b0 + 2^1 times b1 + 2^2 times b2 + 2^3 times b3 +…"
+        "summary": "> 0.0: Leading particle biasing (LPB) is activated. The configured combination of leading particle biasing depends on the bit pattern of WHAT(1)."
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Energy threshold below which leading particle biasing is played for electrons and positrons (for electrons, such threshold refers to kinetic energy; for positrons, to total energy plus rest mass energy). < 0.0: Resets any previously…"
+        "summary": "> 0.0: Energy threshold below which leading particle biasing is played for electrons and positrons (for electrons, such threshold refers to kinetic energy; for positrons, to total energy plus rest mass energy)."
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Energy threshold below which leading particle biasing is played for photons. < 0.0: Resets any previously defined threshold to infinity (i.e. leading particle biasing is played at all energies). = 0.0: ignored This value can be…"
+        "summary": "> 0.0: Energy threshold below which leading particle biasing is played for photons."
       },
       {
         "id": "WHAT(4)",
@@ -828,7 +836,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "LPBEMF (Leading Particle Biasing for EMF). This is the default, for other values of SDUM see below. This value can be overridden in the user routine UBSSET by assigning a value to variable LPEMF For SDUM = LAMBEMF, LAMBBREM, LBRREMF,…"
+        "summary": "LPBEMF (Leading Particle Biasing for EMF). This is the default, for other values of SDUM see below."
       }
     ],
     "template": "EMF-BIAS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -848,7 +856,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "|WHAT(1)| = Energy threshold for electron and positron production in GeV. > 0.0: Energy threshold for electron and positron production is expressed as total energy (kinetic plus rest mass). < 0.0: Energy threshold for electron and positron…"
+        "summary": "|WHAT(1)| = Energy threshold for electron and positron production in GeV."
       },
       {
         "id": "WHAT(2)",
@@ -856,22 +864,22 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "FUDGEM parameter. This parameter rules the contribution of atomic electrons to multiple scattering. For electron production and transport cutoffs larger than 30 keV, it should be set to 1.0, while it should be 0.0 when those cutoffs are…",
+        "summary": "FUDGEM parameter. This parameter rules the contribution of atomic electrons to multiple scattering.",
         "default": "0.0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Lower bound (or corresponding name) of the FLUKA material number where electron/positron and photon production thresholds respectively equal to |WHAT(1)| and WHAT(2) apply. The material numbers or names are those pre-defined or assigned…",
+        "summary": "Lower bound (or corresponding name) of the FLUKA material number where electron/positron and photon production thresholds respectively equal to |WHAT(1)| and WHAT(2) apply.",
         "default": "3.0"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Upper bound (or corresponding name) of the FLUKA material number where electron/positron and photon production thresholds respectively equal to |WHAT(1)| and WHAT(2) apply. The material numbers or names are those pre-defined or assigned…",
+        "summary": "Upper bound (or corresponding name) of the FLUKA material number where electron/positron and photon production thresholds respectively equal to |WHAT(1)| and WHAT(2) apply.",
         "default": "WHAT(4)"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning the material number. (\"...in steps of WHAT(6).\") Default (option EMFCUT with SDUM = PROD-CUT not requested): Production cutoffs in a material are set equal to the lowest transport cutoffs in the regions with that…",
+        "summary": "Step length in assigning the material number. (\"...in steps of WHAT(6).\") Default (option EMFCUT with SDUM = PROD-CUT not requested): Production cutoffs in a material are set equal to the lowest transport…",
         "default": "1.0."
       }
     ],
@@ -897,8 +905,8 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Maximum fraction of the total energy to be lost in a step. than this value!)",
-        "default": "20% (It is strongly recommended not to set higher"
+        "summary": "Maximum fraction of the total energy to be lost in a step.",
+        "default": "20% (It is strongly recommended not to set higher than this value!)"
       },
       {
         "id": "WHAT(3)",
@@ -918,7 +926,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "PRINT: Electron and positron dv{E}{x} and maximum allowed step tabulations for this material are printed. NOPRINT: Tabulations are not printed (cancels any previous PRINT request for the given materials). blank: ignored",
+        "summary": "PRINT: Electron and positron dv{E}{x} and maximum allowed step tabulations for this material are printed.",
         "default": "NOPRINT"
       }
     ],
@@ -937,8 +945,8 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0: set fluorescence on < 0: set fluorescence off = 0: ignored used, or if it is used with anything but CALORIMEtry, DAMAGE, EM-CASCAde, HADROTHErapy, ICARUS or PRECISIOn. If DEFAULTS is used with a SDUM value equal to one of the latter,…",
-        "default": "-1.0 (no fluorescence) if option DEFAULTS is not"
+        "summary": "> 0: set fluorescence on < 0: set fluorescence off = 0: ignored",
+        "default": "-1.0 (no fluorescence) if option DEFAULTS is not used, or if it is used with anything but CALORIMEtry…"
       },
       {
         "id": "WHAT(2)",
@@ -975,7 +983,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= 1.0: Both Rayleigh scattering and Compton binding corrections are activated, no Compton profile function. = 2.0: Only Rayleigh scattering activated. = 3.0: Only Compton binding corrections are activated. = 4.0: All Rayleigh, binding…"
+        "summary": "= 1.0: Both Rayleigh scattering and Compton binding corrections are activated, no Compton profile function. = 2.0: Only Rayleigh scattering activated. = 3.0: Only Compton binding corrections are activated. =…"
       },
       {
         "id": "WHAT(2)",
@@ -994,7 +1002,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used Default (option EMFRAY not requested): If option DEFAULTS is used with SDUM = CALORIMEtry, EM-CASCAde, ICARUS, HADROTHErapy, PRECISIOn or DAMAGE, Rayleigh scattering, binding corrections and profile function in Compton are…"
+        "summary": "not used Default (option EMFRAY not requested): If option DEFAULTS is used with SDUM = CALORIMEtry, EM-CASCAde, ICARUS, HADROTHErapy, PRECISIOn or DAMAGE, Rayleigh scattering, binding corrections and profile…"
       }
     ],
     "template": "EMFRAY WHAT(1) WHAT(2) WHAT(3) WHAT(4) SDUM"
@@ -1048,7 +1056,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 0.0: The WHAT(2-5) parameters are used to input a parameter defining the exponential transformation in various regions. < 0.0: The WHAT(2-5) parameters are used to define the particles to which the exponential transformation must be…",
+        "summary": ">= 0.0: The WHAT(2-5) parameters are used to input a parameter defining the exponential transformation in various regions.",
         "default": "0.0"
       },
       {
@@ -1111,7 +1119,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Fraction of the kinetic energy to be lost in a step (cannot be > 0.2). Default: If option DEFAULTS is used with SDUM = HADROTHErapy, the default is 0.02. With SDUM = DAMAGE, the default is 0.04. With SDUM = ICARUS or PRECISIOn, the default…"
+        "summary": "Fraction of the kinetic energy to be lost in a step (cannot be > 0.2). Default: If option DEFAULTS is used with SDUM = HADROTHErapy, the default is 0.02."
       },
       {
         "id": "WHAT(2)",
@@ -1172,7 +1180,8 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Value equal to i0 + 1000 i1. Value of i0: = 0: Centered dipole field, geomagnetic coordinates (used also for computing rigidity cut-off's in the spectrum generating routine). = 1: Exact multipole fields, geographic coordinates. = 2:…"
+        "summary": "Value equal to i0 + 1000 i1. Value of i0: = 0: Centered dipole field, geomagnetic coordinates (used also for computing rigidity cut-off's in the spectrum generating routine). = 1: Exact multipole fields…",
+        "default": "centered dipole field, 100 shells WHAT(2-3) not used"
       },
       {
         "id": "WHAT(4)",
@@ -1207,26 +1216,26 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0: Switches on runtime parenthesis expansion. If during expansion at initialization the length of an expression (measured in number of terms) exceeds the original length by a multiplicative factor NINT(WHAT(1)), expansion is aborted and…"
+        "summary": "> 0: Switches on runtime parenthesis expansion. If during expansion at initialization the length of an expression (measured in number of terms) exceeds the original length by a multiplicative factor…"
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Absolute accuracy parameter (A_{a}) in units of 1.E-6 cm. It is used for tracking and boundary identification. A_{a} should be larger than A_{r} L , where L is the largest coordinate value in the geometry description (excluding the…",
+        "summary": "> 0.0: Absolute accuracy parameter (A_{a}) in units of 1.E-6 cm. It is used for tracking and boundary identification.",
         "default": "0.0001"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Logical unit for geometry input. The name of the corresponding file must be input on the next card if WHAT(3) is different from 5. Note that values of WHAT(3) neq 5.0 and < 21.0 must be avoided because of possible conflicts with…",
+        "summary": "> 0.0: Logical unit for geometry input. The name of the corresponding file must be input on the next card if WHAT(3) is different from 5.",
         "default": "5.0 (i.e. geometry input follows)"
       },
       {
         "id": "WHAT(4)",
-        "summary": "> 0.0: Logical unit for geometry output. If different from 11, the name of the corresponding file must be input on the next card if WHAT(3) = 0 or 5, otherwise on the card following the next one (which contains the filename from which the…",
-        "default": "11.0 (i.e. geometry output is printed on the"
+        "summary": "> 0.0: Logical unit for geometry output. If different from 11, the name of the corresponding file must be input on the next card if WHAT(3) = 0 or 5, otherwise on the card following the next one (which…",
+        "default": "11.0 (i.e. geometry output is printed on the standard output)"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Parentheses optimisation level (= i0 + i1 x 1000). Value of i0: = 1: Logical optimisation only activated. = 2: Logical + plane optimisation activated. = 3: (Default) logical + plane + bounding box optimisation activated. i1 > 0: Forces…"
+        "summary": "Parentheses optimisation level (= i0 + i1 x 1000). Value of i0: = 1: Logical optimisation only activated. = 2: Logical + plane optimisation activated. = 3: (Default) logical + plane + bounding box optimisation…"
       },
       {
         "id": "WHAT(6)",
@@ -1234,7 +1243,8 @@
       },
       {
         "id": "SDUM",
-        "summary": "COMBINAT: Combinatorial geometry is used. See section on Combinatorial Geometry for input description Other geometries, available in older versions of FLUKA, are no longer supported. COMBNAME: Combinatorial geometry is used in free format,…"
+        "summary": "COMBINAT: Combinatorial geometry is used. See section on Combinatorial Geometry for input description Other geometries, available in older versions of FLUKA, are no longer supported. COMBNAME: Combinatorial…",
+        "default": "COMBINAT"
       }
     ],
     "template": "GEOBEGIN WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1273,21 +1283,21 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Declaration of how analogue this run must be: fully analogue, as biased as possible, or automatically chosen by the program: < 0.0: As analogue as possible (provided the input is consistent with this choice). > 1.0: As biased as possible…"
+        "summary": "Declaration of how analogue this run must be: fully analogue, as biased as possible, or automatically chosen by the program: < 0.0: As analogue as possible (provided the input is consistent with this choice)."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Declaration about the use of the DNEAR variable (see Note 4) when computing physical steps: < 0: Always use DNEAR when computing the tentative length of particle steps (it can cause non-reproducibility of the random number sequence when…",
-        "default": "0.0 (Random number sequence reproducible within the"
+        "summary": "Declaration about the use of the DNEAR variable (see Note 4) when computing physical steps: < 0: Always use DNEAR when computing the tentative length of particle steps (it can cause non-reproducibility of the…",
+        "default": "0.0 (Random number sequence reproducible within the same geometry package.)"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Flag to request various types of input. < 0.0: Resets the default. = 0.0: ignored = 1.0: Requests the use of names (alphanumerical 8-character strings beginning by alphabetical) instead of numbers as identifiers of particles, materials and…",
+        "summary": "Flag to request various types of input. < 0.0: Resets the default. = 0.0: ignored = 1.0: Requests the use of names (alphanumerical 8-character strings beginning by alphabetical) instead of numbers as…",
         "default": "1.0 (name-based, fixed format input)"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Flag to request free format in the geometry input for bodies and regions. This format is described in Section 8.2.3.2 and 8.2.7.3, and requires the use of names (alphanumerical 8-character strings beginning by alphabetical) as identifiers.…",
+        "summary": "Flag to request free format in the geometry input for bodies and regions.",
         "default": "-1.0 (numerical, fixed format geometry input)"
       },
       {
@@ -1296,7 +1306,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "In most cases there is no need for any SDUM, however for old inputs still containing deprecated bodies, the user can set: DEPRBODY: Allows to use temporarily the deprecated body types, ARB, BOX, WED, (see the release notes for more…"
+        "summary": "In most cases there is no need for any SDUM, however for old inputs still containing deprecated bodies, the user can set: DEPRBODY: Allows to use temporarily the deprecated body types, ARB, BOX, WED, (see the…"
       }
     ],
     "template": "GLOBAL WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1345,15 +1355,15 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 1.0: Restricted energy loss fluctuations (for hadrons and muons) switched on. =< -1.0: Restricted energy loss fluctuations (for hadrons and muons) switched off. = 0.0: ignored Default: Restricted energy loss fluctuations for hadrons and…"
+        "summary": ">= 1.0: Restricted energy loss fluctuations (for hadrons and muons) switched on. =< -1.0: Restricted energy loss fluctuations (for hadrons and muons) switched off. = 0.0: ignored Default: Restricted energy…"
       },
       {
         "id": "WHAT(2)",
-        "summary": ">= 1.0: Restricted energy loss fluctuations (for electrons and positrons) switched on. =< -1.0: Restricted energy loss fluctuations (for electrons and positrons) switched off. = 0.0: ignored Default: Restricted energy loss fluctuations for…"
+        "summary": ">= 1.0: Restricted energy loss fluctuations (for electrons and positrons) switched on. =< -1.0: Restricted energy loss fluctuations (for electrons and positrons) switched off. = 0.0: ignored…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "If WHAT(1) (resp. WHAT(2)) >= 1, WHAT(3) represents the accuracy parameter for the ionisation fluctuation algorithm (see [Fas97a]) for hadrons and muons (resp. electrons and positrons). The accuracy parameter can take integer values from 1…",
+        "summary": "If WHAT(1) (resp. WHAT(2)) >= 1, WHAT(3) represents the accuracy parameter for the ionisation fluctuation algorithm (see [Fas97a]) for hadrons and muons (resp. electrons and positrons). The accuracy parameter…",
         "default": "1.0 (minimal accuracy)"
       },
       {
@@ -1368,7 +1378,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default: 1.0 For SDUM = PRIM-ION: Generation of primary ionisation electrons is switched on (or switched off, if WHAT(3) < 0). Delta-rays below threshold for explicit generation…"
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default: 1.0 For SDUM = PRIM-ION: Generation of primary ionisation electrons is switched on (or switched off, if WHAT(3) < 0). Delta-rays below…"
       }
     ],
     "template": "IONFLUCT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6)"
@@ -1384,7 +1394,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 1: No transport, full or approximate, of any light/heavy ion. = 0: ignored = -1: Approximate transport (without interactions) of all light and heavy ions. = -2: Full transport of all light and heavy ions. >= -6 and <= -3: Full transport…"
+        "summary": ">= 1: No transport, full or approximate, of any light/heavy ion. = 0: ignored = -1: Approximate transport (without interactions) of all light and heavy ions. = -2: Full transport of all light and heavy ions."
       },
       {
         "id": "SDUM",
@@ -1410,7 +1420,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Length of a newly defined irradiation interval (in seconds). > 0.0: A new interval is added with length WHAT(1). = 0.0: ignored < 0.0: The last defined interval (if any) is deleted. Default: No new irradiation interval is defined."
+        "summary": "Length of a newly defined irradiation interval (in seconds). > 0.0: A new interval is added with length WHAT(1). = 0.0: ignored < 0.0: The last defined interval (if any) is deleted. Default: No new irradiation…"
       },
       {
         "id": "WHAT(2)",
@@ -1462,7 +1472,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "> 0.0: Value of lambda for decay direction biasing. The degree of biasing decreases with increasing lambda (see Note 5). = 0.0: A user provided routine (UDCDRL, see Section 13.2.23) is called at each decay event, to provide both direction…",
+        "summary": "> 0.0: Value of lambda for decay direction biasing. The degree of biasing decreases with increasing lambda (see Note 5). = 0.0: A user provided routine (UDCDRL, see Section 13.2.23) is called at each decay…",
         "default": "0.25"
       },
       {
@@ -1477,7 +1487,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "DECPRI: Decay biasing must be applied only to primary particles. DECALL: Decay biasing must be applied to all generations (default). INEPRI: inelastic hadronic interaction biasing must be applied only to primary particles. INEALL:…"
+        "summary": "DECPRI: Decay biasing must be applied only to primary particles. DECALL: Decay biasing must be applied to all generations (default)."
       }
     ],
     "template": "LAM-BIAS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1501,11 +1511,11 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Group limit for non-analogue absorption (neutrons in energy groups geq WHAT(2) undergo non-analogue absorption) This value can be overridden in the user routine UBSSET (argument IGNONA in the calling list, see Section 13.2.22)…"
+        "summary": "> 0.0: Group limit for non-analogue absorption (neutrons in energy groups geq WHAT(2) undergo non-analogue absorption) This value can be overridden in the user routine UBSSET (argument IGNONA in the calling…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Non-analogue survival probability. Must be leq 1. This value can be overridden in the user routine UBSSET (argument PNONAN in the calling list, see Section 13.2.22). Default: If option DEFAULTS is used with SDUM = EET/TRANsmut,…"
+        "summary": "> 0.0: Non-analogue survival probability. Must be leq 1. This value can be overridden in the user routine UBSSET (argument PNONAN in the calling list, see Section 13.2.22). Default: If option DEFAULTS is used…"
       },
       {
         "id": "WHAT(4)",
@@ -1543,7 +1553,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Group limit for biased downscattering probability. Neutrons in energy groups IG >= WHAT(1) are given downscattering importances = WHAT(2) (IG - WHAT(1) ). This value can be overridden in the user routine UBSSET (argument IGDWSC in…",
+        "summary": "> 0.0: Group limit for biased downscattering probability. Neutrons in energy groups IG >= WHAT(1) are given downscattering importances = WHAT(2) (IG - WHAT(1) ).",
         "default": "0.0 (no biased downscattering)"
       },
       {
@@ -1590,7 +1600,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Number or name of the FLUKA material, either taken from the list of standard FLUKA materials (see Section Pre-defined materials), or defined via a MATERIAL option. Default: no default"
+        "summary": "Number or name of the FLUKA material, either taken from the list of standard FLUKA materials (see Section Pre-defined materials), or defined via a MATERIAL option."
       },
       {
         "id": "WHAT(2)",
@@ -1606,15 +1616,15 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "Compound material if > 0. This applies only to pre-mixed low- energy neutron compound materials, which could possibly be available in the future; at the moment however, none is yet available. (It would be allowed anyway only if the…"
+        "summary": "Compound material if > 0. This applies only to pre-mixed low- energy neutron compound materials, which could possibly be available in the future; at the moment however, none is yet available. (It would be…"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Atomic or molecular density (in atoms/(10^-24 cm^3), or number of atoms contained in a 1-cm long cylinder with base 1 barn. To be used only if referring to a pre-mixed compound data set (see COMPOUND, Note 7, and explanations of WHAT(5)…"
+        "summary": "Atomic or molecular density (in atoms/(10^-24 cm^3), or number of atoms contained in a 1-cm long cylinder with base 1 barn."
       },
       {
         "id": "SDUM",
-        "summary": "Name of the low-energy neutron material. Default: Same name as the FLUKA material. Default (option LOW-MAT not given): Correspondence between FLUKA and low-energy neutron materials is by name; in case of ambiguity the first material in the…"
+        "summary": "Name of the low-energy neutron material. Default: Same name as the FLUKA material."
       }
     ],
     "template": "LOW-MAT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1648,7 +1658,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Printing flag ranging from 0.0 to 4.0 which increases the amount of output about cross sections, kerma factors, etc. = 1.0: Standard output includes integral cross sections, kerma factors and probabilities. = 2.0: In addition,…"
+        "summary": "Printing flag ranging from 0.0 to 4.0 which increases the amount of output about cross sections, kerma factors, etc. = 1.0: Standard output includes integral cross sections, kerma factors and probabilities. =…"
       },
       {
         "id": "WHAT(5)",
@@ -1657,8 +1667,8 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Value of i0 + 10 i1, whereby i0 and i1 may take the values: i0: > 0: Available old pointwise cross sections are used (see important details in Note 5 below), explicit and correlated secondary generation for ^10B(n,alpha)^7Li is activated,…",
-        "default": "-11., unless option DEFAULTS has been chosen with"
+        "summary": "Value of i0 + 10 i1, whereby i0 and i1 may take the values: i0: > 0: Available old pointwise cross sections are used (see important details in Note 5 below), explicit and correlated secondary generation for…",
+        "default": "-11., unless option DEFAULTS has been chosen with SDUM = CALORIMEtry, ICARUS or NEUTRONS, in which case the…"
       },
       {
         "id": "SDUM",
@@ -1678,15 +1688,17 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Possible values: >= 0: Enable the pointwise treatment for this material = -1: Disable the pointwise treatment and force the default multi group transport = Z10000 + A10 + m: Enable the pointwise treatment and filter the isotope for which…"
+        "summary": "Possible values: >= 0: Enable the pointwise treatment for this material = -1: Disable the pointwise treatment and force the default multi group transport = Z10000 + A10 + m: Enable the pointwise treatment and…",
+        "default": "= 0 enable the pointwise treatment"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Possible values: empty: ignore filename: S({alpha,beta}) material-filename to be associated with the fluka material and optionally filtered with for a Z and A. See Note 9 in order to select the material from a different database. Point…"
+        "summary": "Possible values: empty: ignore filename: S({alpha,beta}) material-filename to be associated with the fluka material and optionally filtered with for a Z and A."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Pointwise temperature for optional Doppler broadening. Default: = {296^o}Kelvin"
+        "summary": "Pointwise temperature for optional Doppler broadening.",
+        "default": "= {296^o}Kelvin"
       },
       {
         "id": "WHAT(4)",
@@ -1705,7 +1717,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Neutron cross section dataset to be used, as specified by the respective subdirectory name in {FlukaDir}/data/neutron. To use S({alpha,beta}) from a different database a second LOW- PWXS card is needed, see Note 9.",
+        "summary": "Neutron cross section dataset to be used, as specified by the respective subdirectory name in {FlukaDir}/data/neutron.",
         "default": "JEFF-3.3"
       }
     ],
@@ -1729,12 +1741,12 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "RHOR factor. This factor multiplies the density of the material(s) when calculating the density effect parameters (e.g. if a reduced density is used to simulate voids, but of course the density effect parameters must be computed with the…",
+        "summary": "RHOR factor. This factor multiplies the density of the material(s) when calculating the density effect parameters (e.g. if a reduced density is used to simulate voids, but of course the density effect…",
         "default": "1.0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0: Average ionisation potential to be used for dv{E}{x} calculations (eV). < 0: A default value of the average ionisation potential is obtained from the systematics of Ziegler [Zie77] or Sternheimer, Berger and Seltzer [Ste84]. = 0:…"
+        "summary": "> 0: Average ionisation potential to be used for dv{E}{x} calculations (eV)."
       },
       {
         "id": "WHAT(4)",
@@ -1748,7 +1760,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default (option MAT-PROP not given): If the density of the default material or that assigned by a MATERIAL card is < 0.01, the material is assumed to be a gas at a default…",
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default (option MAT-PROP not given): If the density of the default material or that assigned by a MATERIAL card is < 0.01, the material is assumed…",
         "default": "1."
       }
     ],
@@ -1769,33 +1781,33 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Atomic number (meaningful only when not coupled to a COMPOUND card; otherwise set to 0.) Default: no default"
+        "summary": "Atomic number (meaningful only when not coupled to a COMPOUND card; otherwise set to 0.)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Leave empty (DEPECRATED) It allowed to overwrite the default value of atomic weight (in g/mol). Default: Computed according to the natural composition of an element with atomic number WHAT(1) or to the identity of its isotope specified by…"
+        "summary": "Leave empty (DEPECRATED) It allowed to overwrite the default value of atomic weight (in g/mol)."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Density in g/cm^3. Note that if the density is lower than 0.01, the material is considered to be a gas at atmospheric pressure unless set otherwise by MAT-PROP. Default: no default"
+        "summary": "Density in g/cm^3. Note that if the density is lower than 0.01, the material is considered to be a gas at atmospheric pressure unless set otherwise by MAT-PROP."
       },
       {
         "id": "WHAT(4)",
-        "summary": "Number (index) of the material. Leave empty in case of name- based input. defined materials. The number sequence of the defined materials must be uninterrupted. Its value is 25 before any MATERIAL card is given, and doesn't change if…",
-        "default": "NMAT + 1, where NMAT is the current higher number of"
+        "summary": "Number (index) of the material. Leave empty in case of name- based input.",
+        "default": "NMAT + 1, where NMAT is the current higher number of defined materials. The number sequence of the defined…"
       },
       {
         "id": "WHAT(5)",
-        "summary": "> 2.0: Alternate material number (or name, in name-based input) for ionisation processes (this material will be used instead of WHAT(1) for dv{E}{x} etc.). 0 =< WHAT(5) =< 2: ignored < 0.0: Resets to default. Default: No alternate material."
+        "summary": "> 2.0: Alternate material number (or name, in name-based input) for ionisation processes (this material will be used instead of WHAT(1) for dv{E}{x} etc.). 0 =< WHAT(5) =< 2: ignored < 0.0: Resets to default."
       },
       {
         "id": "WHAT(6)",
-        "summary": "Mass number of the material Only integer values (still in real format) make sense. WHAT(1) element (but see Note 8). For isotopic composition other than natural or single isotope, see COMPOUND.",
-        "default": "0 i.e. natural isotopic composition of the"
+        "summary": "Mass number of the material Only integer values (still in real format) make sense.",
+        "default": "0 i.e. natural isotopic composition of the WHAT(1) element (but see Note 8). For isotopic composition other…"
       },
       {
         "id": "SDUM",
-        "summary": "Name of the material. Default: no default"
+        "summary": "Name of the material."
       }
     ],
     "template": "MATERIAL WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1814,11 +1826,11 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 0.0: Detailed multiple Coulomb scattering for primary charged hadrons and muons down to the minimum energy allowed by Molière's theory. < 0.0: Detailed multiple Coulomb scattering for primary charged hadrons and muons down to a kinetic…"
+        "summary": ">= 0.0: Detailed multiple Coulomb scattering for primary charged hadrons and muons down to the minimum energy allowed by Molière's theory."
       },
       {
         "id": "WHAT(2)",
-        "summary": ">= 0.0: Detailed multiple Coulomb scattering for secondary charged hadrons and muons down to the minimum energy allowed by Molière's theory. < 0.0: Detailed multiple Coulomb scattering for secondary charged hadrons and muons down to a…"
+        "summary": ">= 0.0: Detailed multiple Coulomb scattering for secondary charged hadrons and muons down to the minimum energy allowed by Molière's theory."
       },
       {
         "id": "SDUM",
@@ -1842,11 +1854,11 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Type of magnetic field to define, as per i2100 + i1, where i1 is the (possible) analytical field to use i2 prescribes the (possible) interpolated field. i1 can take the following values: = 0: (none) (only interpolated) = 1: CONSTANT = 2:…"
+        "summary": "Type of magnetic field to define, as per i2100 + i1, where i1 is the (possible) analytical field to use i2 prescribes the (possible) interpolated field. i1 can take the following values: = 0: (none) (only…"
       },
       {
         "id": "WHAT(2)",
-        "summary": "= 0: analytical field (from DIPOLE to DECAPOLE) extends to the whole geometrical region it is applied to. != 0: absolute value is taken and interpreted as the radius (in cm) of the core region in the XY plane on the magnet frame for the…"
+        "summary": "= 0: analytical field (from DIPOLE to DECAPOLE) extends to the whole geometrical region it is applied to. != 0: absolute value is taken and interpreted as the radius (in cm) of the core region in the XY plane…"
       },
       {
         "id": "WHAT(3)",
@@ -1858,7 +1870,7 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "Governs the application of mirror symmetries in the magnetic field frame ensuring continuity of the magnetic field vector components across the symmetry planes. One mirror symmetry may be defined for each axis (x, y, z). Encoded as Sx +…"
+        "summary": "Governs the application of mirror symmetries in the magnetic field frame ensuring continuity of the magnetic field vector components across the symmetry planes."
       },
       {
         "id": "WHAT(6)",
@@ -1928,7 +1940,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Minimum step length if the step is forced to be smaller because the angle is larger than WHAT(1). WHAT(4-6) B_x, B_y, B_z components of magnetic field on the coordinate axes (in tesla). Default (B_x = B_y = B_z = 0.0): user-supplied…",
+        "summary": "Minimum step length if the step is forced to be smaller because the angle is larger than WHAT(1).",
         "default": "0.1 cm"
       },
       {
@@ -1969,15 +1981,15 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Controls the step optimisation for multiple Coulomb scattering (see Note 1) and the number of (possible) single scatterings on a material by material basis. <= -1.0: A possible previous request of optimisation is cancelled and the number…"
+        "summary": "Controls the step optimisation for multiple Coulomb scattering (see Note 1) and the number of (possible) single scatterings on a material by material basis."
       },
       {
         "id": "WHAT(2)",
-        "summary": "|WHAT(2)| = 1.0: Spin-relativistic corrections are activated for hadrons and muons at the first Born approximation level. |WHAT(2)| = 2.0: Spin-relativistic corrections are activated for hadrons and muons at the second Born approximation…"
+        "summary": "|WHAT(2)| = 1.0: Spin-relativistic corrections are activated for hadrons and muons at the first Born approximation level."
       },
       {
         "id": "WHAT(3)",
-        "summary": "|WHAT(3)| = 1.0: Spin-relativistic corrections are activated for e^+/e^- at the first Born approximation level. |WHAT(3)| = 2.0: Spin-relativistic corrections are activated for e^+/e^- at the second Born approximation level. WHAT(3) < 0.0:…"
+        "summary": "|WHAT(3)| = 1.0: Spin-relativistic corrections are activated for e^+/e^- at the first Born approximation level."
       },
       {
         "id": "WHAT(4)",
@@ -1995,7 +2007,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "FANO-ON: Fano correction for inelastic interactions of charged hadrons and muons on atomic electrons switched on. FANO-OFF: Fano correction for inelastic interactions of charged hadrons and muons on atomic electrons is switched off.…"
+        "summary": "FANO-ON: Fano correction for inelastic interactions of charged hadrons and muons on atomic electrons switched on."
       }
     ],
     "template": "MULSOPT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2014,8 +2026,8 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Flag to switch on muon photonuclear interactions: = -1.0: Muon nuclear interactions are not simulated. = 0.0: ignored = 1.0: Full simulation of muon nuclear interactions and production of secondary hadrons. = 2.0: Muon nuclear interactions…",
-        "default": "1.0 if no DEFAULTS card is present, or if it is"
+        "summary": "Flag to switch on muon photonuclear interactions: = -1.0: Muon nuclear interactions are not simulated. = 0.0: ignored = 1.0: Full simulation of muon nuclear interactions and production of secondary hadrons. =…",
+        "default": "1.0 if no DEFAULTS card is present, or if it is present with SDUM = CALORIMEtry, NEW-DEFAults, ICARUS or…"
       },
       {
         "id": "WHAT(4)",
@@ -2054,7 +2066,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "NEW: The file is opened with status NEW. OLD: The file is opened with status OLD. UNKNOWN: The file is opened with status UNKNOWN. SCRATCH: The file is opened with status SCRATCH. Default: SDUM = OLD if |WHAT(1)| = 9, 12, 13, 14 and = NEW…"
+        "summary": "NEW: The file is opened with status NEW. OLD: The file is opened with status OLD. UNKNOWN: The file is opened with status UNKNOWN."
       }
     ],
     "template": "OPEN WHAT(1) SDUM"
@@ -2139,7 +2151,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning indices. (... in step of WHAT(6).) For SDUM = SENSITIV: Sets up the optical photon detection sensitivity parameters. See Notes 5 and 6 below for their definition and operational use. See also SDUM = WV-SENSI,…",
+        "summary": "Step length in assigning indices. (... in step of WHAT(6).) For SDUM = SENSITIV: Sets up the optical photon detection sensitivity parameters.",
         "default": "1"
       },
       {
@@ -2162,18 +2174,18 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= 0.0: ignored = 1.0: Pair production by muons and charged hadrons is activated. = 2.0: Bremsstrahlung by muons and charged hadrons is activated. = 3.0: Pair production and bremsstrahlung are both activated. = -1.0: Pair production is…",
-        "default": "3.0 (both pair production and bremsstrahlung are"
+        "summary": "= 0.0: ignored = 1.0: Pair production by muons and charged hadrons is activated. = 2.0: Bremsstrahlung by muons and charged hadrons is activated. = 3.0: Pair production and bremsstrahlung are both activated. =…",
+        "default": "3.0 (both pair production and bremsstrahlung are activated). However, if DEFAULTS is present with SDUM =…"
       },
       {
         "id": "WHAT(2)",
-        "summary": ">= 0.0: e^+/e^- kinetic energy threshold (in GeV) for explicit pair production. A value of 0.0 is meaningful (it does mean zero energy) and is even recommended. < 0.0: No explicit pair production (overrides a possible non- negative value…",
-        "default": "-1.0 (no explicit pair production). However, if"
+        "summary": ">= 0.0: e^+/e^- kinetic energy threshold (in GeV) for explicit pair production. A value of 0.0 is meaningful (it does mean zero energy) and is even recommended.",
+        "default": "-1.0 (no explicit pair production). However, if DEFAULTS is not present, or is present with SDUM =…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Photon energy threshold (GeV) for explicit bremsstrahlung production. =< 0.0: No explicit bremsstrahlung production is simulated (it overrides a possible positive value set in a previous PAIRBREM card), but the energy loss due to…",
-        "default": "-1.0 (No explicit bremsstrahlung production.)"
+        "summary": "> 0.0: Photon energy threshold (GeV) for explicit bremsstrahlung production. =< 0.0: No explicit bremsstrahlung production is simulated (it overrides a possible positive value set in a previous PAIRBREM card)…",
+        "default": "-1.0 (No explicit bremsstrahlung production.) However, if DEFAULTS is not present, or is present with SDUM =…"
       },
       {
         "id": "WHAT(4)",
@@ -2213,7 +2225,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "The meaning of WHAT(1) depends also on the value of WHAT(5). For WHAT(5) = 0.0: < 0.0: Kinetic energy cutoff (GeV) > 0.0: Momentum cutoff (GeV/c) For WHAT(5) >= 1.0: < 0.0: gamma cutoff (Lorentz factor, gamma = E/(mc^{2})) > 0.0: eta…"
+        "summary": "The meaning of WHAT(1) depends also on the value of WHAT(5). For WHAT(5) = 0.0: < 0.0: Kinetic energy cutoff (GeV) > 0.0: Momentum cutoff (GeV/c) For WHAT(5) >= 1.0: < 0.0: gamma cutoff (Lorentz factor, gamma…"
       },
       {
         "id": "WHAT(2)",
@@ -2259,12 +2271,13 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Flag to switch on nuclear interactions of photons: <= -1.0: Resets to default (no photonuclear interactions). = 0.0: ignored = 1.0: Photonuclear interactions are activated at all energies. = 2.0: Photonuclear interactions are activated…",
+        "summary": "Flag to switch on nuclear interactions of photons: <= -1.0: Resets to default (no photonuclear interactions). = 0.0: ignored = 1.0: Photonuclear interactions are activated at all energies. = 2.0: Photonuclear…",
         "default": "0.0 (no photonuclear interaction)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Interaction length biasing factor. = 0: ignored 0 < |WHAT(2)| < 1: The interaction length of the photon is reduced by a factor |WHAT(2)|. 1 =< |WHAT(2)|: A possible previous biasing factor is reset to the default value (no biasing). 0 <…"
+        "summary": "Interaction length biasing factor. = 0: ignored 0 < |WHAT(2)| < 1: The interaction length of the photon is reduced by a factor |WHAT(2)|. 1 =< |WHAT(2)|: A possible previous biasing factor is reset to the…",
+        "default": "no biasing"
       },
       {
         "id": "WHAT(3)",
@@ -2308,7 +2321,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Flag for charmed hadron and tau decays. =< -1.0: Resets to default. = 0.0: ignored = 1.0: Charmed hadrons and tau leptons are transported. WHAT(2-6) not used Default: Decay at production, no transport. Note that to score charmed hadrons…"
+        "summary": "Flag for charmed hadron and tau decays. =< -1.0: Resets to default. = 0.0: ignored = 1.0: Charmed hadrons and tau leptons are transported."
       },
       {
         "id": "WHAT(2)",
@@ -2373,7 +2386,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Number of the logical unit for PLOTGEOM input. If different from 0.0, PLOTGEOM input must be provided in a file PLG.GFXINDAT. PLOTGEOM input, which is not in standard FLUKA format, is described in Note 14). Default: PLOTGEOM input…"
+        "summary": "Number of the logical unit for PLOTGEOM input. If different from 0.0, PLOTGEOM input must be provided in a file PLG.GFXINDAT."
       },
       {
         "id": "SDUM",
@@ -2394,33 +2407,33 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "<= 1.0: x-axis cosine of the beam polarisation vector (electric vector in case of photons). |WHAT(1)| > 1.0: Resets the default (no polarisation). This value can be overridden in user routine SOURCE by assigning a value to variable UBMPOL.",
+        "summary": "<= 1.0: x-axis cosine of the beam polarisation vector (electric vector in case of photons). |WHAT(1)| > 1.0: Resets the default (no polarisation).",
         "default": "-2.0 (no polarisation)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "y-axis cosine of the beam polarisation vector. This value can be overridden in user routine SOURCE by assigning a value to variable VBMPOL.",
+        "summary": "y-axis cosine of the beam polarisation vector.",
         "default": "0.0"
       },
       {
         "id": "WHAT(3)",
-        "summary": "z-axis cosine of the beam polarisation vector. This value can be overridden in user routine SOURCE by assigning a value to variable WBMPOL.",
+        "summary": "z-axis cosine of the beam polarisation vector.",
         "default": "0.0"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Flag for relative direction of beam and polarisation. >= 1.0: The polarisation is orthogonal to the direction of the primary photons. < 1.0: Resets the default (polarisation not orthogonal to the direction of primaries). This value can be…",
-        "default": "0.0 (The polarisation is not orthogonal to the"
+        "summary": "Flag for relative direction of beam and polarisation. >= 1.0: The polarisation is orthogonal to the direction of the primary photons.",
+        "default": "0.0 (The polarisation is not orthogonal to the direction of the primaries.)"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Polarisation fraction (see explanation in WHAT(6) below). < 0.0: Resets the default (= 1.0). > 1.0: Resets the default (= 1.0). This value can be overridden in user routine SOURCE by assigning a value to variable POLFRA. WHAT(1-3).)",
-        "default": "1.0 (Fully polarised in the direction described by"
+        "summary": "Polarisation fraction (see explanation in WHAT(6) below). < 0.0: Resets the default (= 1.0). > 1.0: Resets the default (= 1.0).",
+        "default": "1.0 (Fully polarised in the direction described by WHAT(1-3).)"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Flag for interpreting WHAT(5). =< 0.0: A fraction |WHAT(5)| of beam particles are linearly polarised in the direction described by WHAT(1-3) and the remaining fraction (1 - WHAT(5)) are not polarised. >= 1.0: A fraction WHAT(5) of beam…",
-        "default": "0.0 (Only a fraction WHAT(5) of the photons is"
+        "summary": "Flag for interpreting WHAT(5). =< 0.0: A fraction |WHAT(5)| of beam particles are linearly polarised in the direction described by WHAT(1-3) and the remaining fraction (1 - WHAT(5)) are not polarised.",
+        "default": "0.0 (Only a fraction WHAT(5) of the photons is polarised as indicated by WHAT(1-3), and the remaining…"
       }
     ],
     "template": "POLARIZAti WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6)"
@@ -2436,7 +2449,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= 0: activate the ASCII report sorted by time usage = sort4 + binary2 + ASCII1: select the output format between ASCII and/or binary and optionally sort the ASCII output -1 = disable the time profiling WHAT(2-6) not used"
+        "summary": "= 0: activate the ASCII report sorted by time usage = sort4 + binary2 + ASCII1: select the output format between ASCII and/or binary and optionally sort the ASCII output -1 = disable the time profiling…"
       },
       {
         "id": "SDUM",
@@ -2462,7 +2475,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Biological data file name (10-character long). The file must be named <sdum>.dat Default: no default"
+        "summary": "Biological data file name (10-character long). The file must be named <sdum>.dat"
       }
     ],
     "template": "RAD-BIOL WHAT(1) SDUM"
@@ -2482,11 +2495,11 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Flag for activating radioactive decays. For further details about the different possibilities, see Note 1. = 1: Radioactive decays activated for requested cooling times (activation study mode). > 1: Radioactive decays activated in…"
+        "summary": "Flag for activating radioactive decays. For further details about the different possibilities, see Note 1. = 1: Radioactive decays activated for requested cooling times (activation study mode). > 1…"
       },
       {
         "id": "WHAT(2)",
-        "summary": "While an accurate model for isomer production is being implemented, it is possible to activate a rough isomer production model, assuming equal sharing (equal production rate) among ground state and isomer states. Flag to activate the equal…"
+        "summary": "While an accurate model for isomer production is being implemented, it is possible to activate a rough isomer production model, assuming equal sharing (equal production rate) among ground state and isomer…"
       },
       {
         "id": "WHAT(3)",
@@ -2494,15 +2507,15 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Switch for applying various biasing features only to prompt particles, or only to particles originated in radioactive decays, or to both. > 0.0: A 9-digit number abcdefghi. The a-i digit are interpreted as follows (but see Note 4): = 0.0:…"
+        "summary": "Switch for applying various biasing features only to prompt particles, or only to particles originated in radioactive decays, or to both."
       },
       {
         "id": "WHAT(5)",
-        "summary": "Multiplication factors to be applied to e^+/e^-/gamma transport energy cutoffs, respectively for prompt and decay radiation. > 0.0: A 10-digit number xxxxxyyyyy. The first and the last 5 digits are interpreted as follows (see Note 5):…"
+        "summary": "Multiplication factors to be applied to e^+/e^-/gamma transport energy cutoffs, respectively for prompt and decay radiation. > 0.0: A 10-digit number xxxxxyyyyy."
       },
       {
         "id": "WHAT(6)",
-        "summary": "Flag for generating beta^+/beta^- spectra with Coulomb and screening corrections. > 0.0: Coulomb and screening corrections activated. = 0.0: ignored < 0.0: Coulomb and screening corrections ignored. Default: Coulomb and screening…"
+        "summary": "Flag for generating beta^+/beta^- spectra with Coulomb and screening corrections."
       },
       {
         "id": "SDUM",
@@ -2528,7 +2541,8 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Any number < 9.E8 (see Note 5). Default: 54217137 WHAT(3-6) not used"
+        "summary": "Any number < 9.E8 (see Note 5).",
+        "default": "54217137 WHAT(3-6) not used"
       },
       {
         "id": "SDUM",
@@ -2549,12 +2563,12 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Type of products to be scored. = 1.0: Spallation products (all inelastic interactions except those induced by neutrons below the threshold for multigroup treatment). = 2.0: Low energy products, i.e. those produced by neutrons below the…",
+        "summary": "Type of products to be scored. = 1.0: Spallation products (all inelastic interactions except those induced by neutrons below the threshold for multigroup treatment). = 2.0: Low energy products, i.e. those…",
         "default": "1.0"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Logical output unit. > 0.0: Formatted data are written on the WHAT(2) unit. < 0.0: Unformatted data are written on the |WHAT(2)| unit. Values of |WHAT(2)| < 21 should be avoided (with the exception of WHAT(2) = +11). = 0.0: Resets the…",
+        "summary": "Logical output unit. > 0.0: Formatted data are written on the WHAT(2) unit. < 0.0: Unformatted data are written on the |WHAT(2)| unit.",
         "default": "11.0 (standard output unit)"
       },
       {
@@ -2599,28 +2613,28 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Assigns a transformation index and the corresponding rotation axis. =< 0.0: The card is ignored if SDUM is empty, otherwise SDUM is kept as the rotation name, and the first free rotation number is used. > 1000: Interpreted as j + i 1000 >…",
+        "summary": "Assigns a transformation index and the corresponding rotation axis. =< 0.0: The card is ignored if SDUM is empty, otherwise SDUM is kept as the rotation name, and the first free rotation number is used.",
         "default": "0.0 (No transformation defined.)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Polar angle of the rotation (theta, 0 to 180 degrees). No default"
+        "summary": "Polar angle of the rotation (theta, 0 to 180 degrees). No"
       },
       {
         "id": "WHAT(3)",
-        "summary": "Azimuthal angle of the rotation (phi, -180 to 180 degrees). No default"
+        "summary": "Azimuthal angle of the rotation (phi, -180 to 180 degrees). No"
       },
       {
         "id": "WHAT(4)",
-        "summary": "x_offset for the translation No default"
+        "summary": "x_offset for the translation No"
       },
       {
         "id": "WHAT(5)",
-        "summary": "y_offset for the translation No default"
+        "summary": "y_offset for the translation No"
       },
       {
         "id": "WHAT(6)",
-        "summary": "z_offset for the translation No default"
+        "summary": "z_offset for the translation No"
       },
       {
         "id": "SDUM",
@@ -2642,15 +2656,15 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= 0: ignored < -1: Reset the density to be used to default (that is density correction factors for all user binnings apart DOSE- H2O, ALPHA-D, and SQBETA-D, where dv{E}{x} correction factors are the default). = 2: Use dv{E}{x} correction…"
+        "summary": "= 0: ignored < -1: Reset the density to be used to default (that is density correction factors for all user binnings apart DOSE- H2O, ALPHA-D, and SQBETA-D, where dv{E}{x} correction factors are the default).…"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Index (or name) of the rotation/translation matrix (defined by a ROT-DEFIni card) which is associated to the binning(s) indicated by WHAT(4-6) (see Note 4). = 0: ignored |WHAT(2)| > 100000: Reset the associated rotation/translation to…"
+        "summary": "Index (or name) of the rotation/translation matrix (defined by a ROT-DEFIni card) which is associated to the binning(s) indicated by WHAT(4-6) (see Note 4). = 0: ignored |WHAT(2)| > 100000: Reset the…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "= 0: ignored <= -1: Reset the number of events after which EVENTBIN results must be printed to the default (= 1). >= 1: Number of events after which EVENTBIN results must be printed for the binnings given by WHAT(4-6). For all SDUM:"
+        "summary": "= 0: ignored <= -1: Reset the number of events after which EVENTBIN results must be printed to the default (= 1)."
       },
       {
         "id": "WHAT(4)",
@@ -2712,7 +2726,7 @@
     "fields": [
       {
         "id": "SDUM",
-        "summary": "Any user dependent character string (not containing &) to be passed to the SOURCE routine as a character variable SDUSOU (via COMMON CHSOCM, in include file sourcm.inc). Continuation card: WHAT(1-6) User parameters to be passed to the…"
+        "summary": "Any user dependent character string (not containing &) to be passed to the SOURCE routine as a character variable SDUSOU (via COMMON CHSOCM, in include file sourcm.inc)."
       }
     ],
     "template": "SOURCE SDUM"
@@ -2746,7 +2760,7 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "<= 0.0: The beam spots are sampled randomly, according to their weights. = 1.0: The beam spots are sampled sequentially each with a number of primaries proportional to its weight. = 2.0: The beam spots are sampled sequentially, all with…"
+        "summary": "<= 0.0: The beam spots are sampled randomly, according to their weights. = 1.0: The beam spots are sampled sequentially each with a number of primaries proportional to its weight. = 2.0: The beam spots are…"
       },
       {
         "id": "WHAT(3)",
@@ -2798,7 +2812,8 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "> 0.0: Rectangular angular y-divergence of the beam (mrad). < 0.0: Gaussian angular y-divergence. |WHAT(6)| is the FWHM (mrad). = 0.0: No angular y-divergence. Default: WHAT(5)"
+        "summary": "> 0.0: Rectangular angular y-divergence of the beam (mrad). < 0.0: Gaussian angular y-divergence. |WHAT(6)| is the FWHM (mrad). = 0.0: No angular y-divergence.",
+        "default": "WHAT(5)"
       },
       {
         "id": "SDUM",
@@ -2822,27 +2837,33 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Direction cosine of the beam with respect to the x-axis of the geometry reference frame. Default : see below"
+        "summary": "Direction cosine of the beam with respect to the x-axis of the geometry reference frame.",
+        "default": "see below"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Direction cosine of the beam with respect to the y-axis of the geometry reference frame. Default : see below"
+        "summary": "Direction cosine of the beam with respect to the y-axis of the geometry reference frame.",
+        "default": "see below"
       },
       {
         "id": "WHAT(3)",
-        "summary": "Direction cosine of the beam with respect to the z-axis of the geometry reference frame. Default : see below"
+        "summary": "Direction cosine of the beam with respect to the z-axis of the geometry reference frame.",
+        "default": "see below"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the x-axis of the geometry frame. Default : see below"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the x-axis of the geometry frame.",
+        "default": "see below"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the y-axis of the geometry frame. Default : see below"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the y-axis of the geometry frame.",
+        "default": "see below"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the z-axis of the geometry frame Default : see below"
+        "summary": "Cosine of the angle between the x-axis of the beam reference frame and the z-axis of the geometry frame",
+        "default": "see below"
       },
       {
         "id": "SDUM",
@@ -2883,7 +2904,7 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "> 0.0: Rectangular beam width in y-direction or minimum beam radius depending on WHAT(6) (cm). < 0.0: Gaussian beam profile in the y-direction. WHAT(5) is the FWHM in cm. = 0.0: Resets to default is no annular beam spot requested (see…"
+        "summary": "> 0.0: Rectangular beam width in y-direction or minimum beam radius depending on WHAT(6) (cm). < 0.0: Gaussian beam profile in the y-direction."
       },
       {
         "id": "WHAT(6)",
@@ -2941,7 +2962,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "DIRECT: The WHAT(1-2) transformation is applied to the beam spot position and axes as well. INVERSE: The WHAT(1-2) inverse transformation is applied to the beam spot position and axes. blank: No transformation is applied to the beam spot…"
+        "summary": "DIRECT: The WHAT(1-2) transformation is applied to the beam spot position and axes as well."
       }
     ],
     "template": "SPOTTRAN WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2969,7 +2990,8 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Time left for termination and printout (in seconds). Default: 80"
+        "summary": "Time left for termination and printout (in seconds).",
+        "default": "80"
       },
       {
         "id": "WHAT(4)",
@@ -2977,11 +2999,12 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "= 0.0: A line reporting the number of calls to the random number generator (in hexadecimal form) is printed at the beginning of each history only for the first ones, and then with decreasing frequency. > 0.0: The number of calls is printed…"
+        "summary": "= 0.0: A line reporting the number of calls to the random number generator (in hexadecimal form) is printed at the beginning of each history only for the first ones, and then with decreasing frequency."
       },
       {
         "id": "WHAT(6)",
-        "summary": "Time reserved for an interactive run (in seconds). Default: 10^30 seconds"
+        "summary": "Time reserved for an interactive run (in seconds).",
+        "default": "10^30 seconds"
       },
       {
         "id": "SDUM",
@@ -3007,12 +3030,12 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 0.0: Minimum step size in cm (overrides, if larger, region by region the overall minimum step implicitly set by WHAT(3) of MGNFIELD or ELCFIELD). < 0.0: Whatever happens, the location of boundary intersection (in electro-magnetic field…"
+        "summary": ">= 0.0: Minimum step size in cm (overrides, if larger, region by region the overall minimum step implicitly set by WHAT(3) of MGNFIELD or ELCFIELD)."
       },
       {
         "id": "WHAT(2)",
-        "summary": "Maximum step size in cm. cm for a region with magnetic field.",
-        "default": "100000 cm for a region without magnetic field, = 10"
+        "summary": "Maximum step size in cm.",
+        "default": "100000 cm for a region without magnetic field, = 10 cm for a region with magnetic field."
       },
       {
         "id": "WHAT(3)",
@@ -3120,16 +3143,16 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Lower bound (index >0 or corresponding name) of the region range where SR emission is requested. (\"From region WHAT(4)...\") A negative value leads to a crash at initialization. No default: See Note 2 below."
+        "summary": "Lower bound (index >0 or corresponding name) of the region range where SR emission is requested. (\"From region WHAT(4)...\") A negative value leads to a crash at initialization. No"
       },
       {
         "id": "WHAT(5)",
-        "summary": "Upper bound (index >0 or corresponding name) of the region range where SR emission is requested. (\"...to region WHAT(5)...\") A value smaller than WHAT(4) leads to a crash at initialization. See Note 2 below.",
+        "summary": "Upper bound (index >0 or corresponding name) of the region range where SR emission is requested. (\"...to region WHAT(5)...\") A value smaller than WHAT(4) leads to a crash at initialization.",
         "default": "WHAT(4)"
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length when iterating over the region range defined above. (\"...in steps of WHAT(6).\") Must be >=0. See Note 2 below.",
+        "summary": "Step length when iterating over the region range defined above. (\"...in steps of WHAT(6).\") Must be >=0.",
         "default": "1.0."
       },
       {
@@ -3200,11 +3223,11 @@
     "fields": [
       {
         "id": "WHAT(3)",
-        "summary": "Threshold kinetic energy for hadron elastic scattering. Default: Same as for particle transport (set by option PART- THRes or by default i.e. the minimum one for which the present FLUKA physics can work, typically 0.02/0.05 GeV depending…"
+        "summary": "Threshold kinetic energy for hadron elastic scattering. Default: Same as for particle transport (set by option PART- THRes or by default i.e. the minimum one for which the present FLUKA physics can work…"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Threshold kinetic energy for hadron inelastic reactions. Default: Same as for particle transport, as defined by option PART-THRes or by default. The default thresholds are: 0.0 GeV for protons and pions, 0.02 GeV for high energy neutrons,…"
+        "summary": "Threshold kinetic energy for hadron inelastic reactions. Default: Same as for particle transport, as defined by option PART-THRes or by default."
       },
       {
         "id": "WHAT(5)",
@@ -3243,7 +3266,8 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Material number for the start signal from which time is measured (useful for calorimetry). (Not implemented at present.) Default: start at creation time"
+        "summary": "Material number for the start signal from which time is measured (useful for calorimetry). (Not implemented at present.)",
+        "default": "start at creation time"
       },
       {
         "id": "WHAT(4)",
@@ -3252,8 +3276,8 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "Upper bound of the particle numbers (or corresponding name) for which the transport time cutoff and/or the start signal is to be applied. (\"...to particle WHAT(5)...\") otherwise.",
-        "default": "WHAT(4) if WHAT(4) > 0, all particles"
+        "summary": "Upper bound of the particle numbers (or corresponding name) for which the transport time cutoff and/or the start signal is to be applied. (\"...to particle WHAT(5)...\")",
+        "default": "WHAT(4) if WHAT(4) > 0, all particles otherwise."
       },
       {
         "id": "WHAT(6)",
@@ -3314,7 +3338,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "BINTOBIN Example: ...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+... RAD-BIOL A549_MCTPS RAD-BIOL V79_MCTPS USRBIN 11. ALPHA-D -42. 10. 0. 30.0ALPHADa USRBIN 0. 0. 0.0 100. 600.0 & USRBIN 11. SQBETA-D -42. 10. 0.…"
+        "summary": "BINTOBIN Example: ...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+... RAD-BIOL A549_MCTPS RAD-BIOL V79_MCTPS USRBIN 11."
       }
     ],
     "template": "TPSSCORE WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3330,21 +3354,21 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 100: Calls to MGDRAW and/or its entries are activated as directed by the values of WHAT(3) and WHAT(4). = 0.0: ignored =< 0.0: The default is reset, i.e. no dump is written. > 0.0 and < 100: Not allowed! Originally used to request…"
+        "summary": ">= 100: Calls to MGDRAW and/or its entries are activated as directed by the values of WHAT(3) and WHAT(4). = 0.0: ignored =< 0.0: The default is reset, i.e. no dump is written."
       },
       {
         "id": "WHAT(2)",
-        "summary": "If the default version of MGDRAW is used, number of the unformatted output unit. Values of WHAT(2) < 21 must be avoided because of possible conflicts with FLUKA pre-defined units. If a user version is used, the output file can be defined…",
+        "summary": "If the default version of MGDRAW is used, number of the unformatted output unit.",
         "default": "49"
       },
       {
         "id": "WHAT(3)",
-        "summary": "If the default version of MGDRAW is used: <= 0: Source particles, trajectories, continuous and local energy losses are all dumped. = 1: Only source particles are dumped. = 2: Only trajectories and continuous energy losses are dumped. = 3:…",
-        "default": "0.0 (Calls are made to MGDRAW, ENDRAW, SODRAW,"
+        "summary": "If the default version of MGDRAW is used: <= 0: Source particles, trajectories, continuous and local energy losses are all dumped. = 1: Only source particles are dumped. = 2: Only trajectories and continuous…",
+        "default": "0.0 (Calls are made to MGDRAW, ENDRAW, SODRAW, BXDRAW and EEDRAW, provided WHAT(1) >= 100.0.)"
       },
       {
         "id": "WHAT(4)",
-        "summary": ">= 1: User-defined dumps after physical events are activated (calls to USDRAW and EEDRAW). = 0: ignored < 0: Resets to default (user dependent dumps after physical events are de-activated). Default: In the default version no calls to…"
+        "summary": ">= 1: User-defined dumps after physical events are activated (calls to USDRAW and EEDRAW). = 0: ignored < 0: Resets to default (user dependent dumps after physical events are de-activated)."
       },
       {
         "id": "WHAT(5)",
@@ -3372,7 +3396,7 @@
     "fields": [
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Yields obtained via USRYIELD and fluences or currents calculated with USRBDX, USRTRACK, USRCOLL, USRBIN are multiplied by a user-supplied function FLUSCW at scoring time. 1.0 =< WHAT(3) =< 2.0: FLUSCW is called before any check on…",
+        "summary": "> 0.0: Yields obtained via USRYIELD and fluences or currents calculated with USRBDX, USRTRACK, USRCOLL, USRBIN are multiplied by a user-supplied function FLUSCW at scoring time. 1.0 =< WHAT(3) =< 2.0: FLUSCW…",
         "default": "-1.0 (No weighting)"
       },
       {
@@ -3385,7 +3409,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "> 0.0: Energy and star densities obtained via SCORE and USRBIN, as well as energy deposition and star production obtained via EVENTBIN are multiplied by a user-supplied function COMSCW at scoring time. 1.0 =< WHAT(6) =< 2.0: COMSCW is…",
+        "summary": "> 0.0: Energy and star densities obtained via SCORE and USRBIN, as well as energy deposition and star production obtained via EVENTBIN are multiplied by a user-supplied function COMSCW at scoring time. 1.0 =<…",
         "default": "-1.0 (No weighting.)"
       },
       {
@@ -3411,8 +3435,8 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= i1 + i2 10 + i3 100, where the variables i1, i2 and i3 have the meaning: Values of i1: = 1.0: Linear binning in energy and solid angle. = -1.0: Logarithmic binning in energy, linear in solid angle. = 2.0: Logarithmic binning in solid…",
-        "default": "1.0 (one-way current, linear in energy and"
+        "summary": "= i1 + i2 10 + i3 100, where the variables i1, i2 and i3 have the meaning: Values of i1: = 1.0: Linear binning in energy and solid angle. = -1.0: Logarithmic binning in energy, linear in solid angle. = 2.0…",
+        "default": "1.0 (one-way current, linear in energy and solid angle)"
       },
       {
         "id": "WHAT(2)",
@@ -3436,8 +3460,8 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Area of the detector in cm^2. the boundary area.)",
-        "default": "1.0 (Fluence or current gets integrated over"
+        "summary": "Area of the detector in cm^2.",
+        "default": "1.0 (Fluence or current gets integrated over the boundary area.)"
       },
       {
         "id": "SDUM",
@@ -3464,28 +3488,28 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Code indicating the type of binning selected. Each type is characterised by a number of properties: structure of the mesh (spatial: r-z, r-phi-z, Cartesian, or special - by region, or user-defined), quantity scored: density of energy…"
+        "summary": "Code indicating the type of binning selected. Each type is characterised by a number of properties: structure of the mesh (spatial: r-z, r-phi-z, Cartesian, or special - by region, or user-defined), quantity…"
       },
       {
         "id": "WHAT(2)",
-        "summary": "Not Allowed in point-wise algorithm (but valid in track-length apportioning algorithm below): WHAT(2) = SI1MEVNE, HADGT20M, DOSE-EQ, HEHAD-EQ and THNEU-EQ = 0.0: Mesh: Cartesian, no symmetry = 1.0: Mesh: r-z or r-phi-z, no symmetry. phi is…",
-        "default": "0.0 (Cartesian scoring without symmetry, star"
+        "summary": "Not Allowed in point-wise algorithm (but valid in track-length apportioning algorithm below): WHAT(2) = SI1MEVNE, HADGT20M, DOSE-EQ, HEHAD-EQ and THNEU-EQ = 0.0: Mesh: Cartesian, no symmetry = 1.0: Mesh: r-z…",
+        "default": "0.0 (Cartesian scoring without symmetry, star density or energy density deposited at midstep with the old…"
       },
       {
         "id": "WHAT(3)",
-        "summary": "Logical output unit. > 0.0: formatted data are written on WHAT(3) unit < 0.0: unformatted data are written on |WHAT(3)| unit Values of |WHAT(3)| < 21 should be avoided (with the exception of +11). Default: WHAT(3) = 11.0 (standard output…"
+        "summary": "Logical output unit. > 0.0: formatted data are written on WHAT(3) unit < 0.0: unformatted data are written on |WHAT(3)| unit Values of |WHAT(3)| < 21 should be avoided (with the exception of +11)…"
       },
       {
         "id": "WHAT(4)",
-        "summary": "For Cartesian binning: x_{max} For r-z and r-phi-z binning: r_{max} For region binning: Last region of the first region set. For special binnings: Upper limit of the first user-defined variable (last region if the default version of the…"
+        "summary": "For Cartesian binning: x_{max} For r-z and r-phi-z binning: r_{max} For region binning: Last region of the first region set."
       },
       {
         "id": "WHAT(5)",
-        "summary": "For Cartesian binning: y_{max} For r-z and r-phi-z binning: y-coordinate of the binning axis For region binning: Last region of the second region set. For special binnings: Upper limit of the second user-defined variable (last lattice cell…"
+        "summary": "For Cartesian binning: y_{max} For r-z and r-phi-z binning: y-coordinate of the binning axis For region binning: Last region of the second region set."
       },
       {
         "id": "WHAT(6)",
-        "summary": "For r-z, r-phi-z and Cartesian binnings: z_{max} For region binnings: Last region of the third region set. For special binnings: Upper limit of the 3^rd user-defined variable (0.0 if the default version of the FUSRBV routine is not…"
+        "summary": "For r-z, r-phi-z and Cartesian binnings: z_{max} For region binnings: Last region of the third region set."
       },
       {
         "id": "SDUM",
@@ -3519,7 +3543,8 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Logical output unit. > 0.0: formatted data are written on WHAT(3) unit < 0.0: unformatted data are written on |WHAT(3)| unit Values of |WHAT(3)| < 21 should be avoided (with the exception of +11). Default: standard output unit"
+        "summary": "Logical output unit. > 0.0: formatted data are written on WHAT(3) unit < 0.0: unformatted data are written on |WHAT(3)| unit Values of |WHAT(3)| < 21 should be avoided (with the exception of +11).",
+        "default": "standard output unit"
       },
       {
         "id": "WHAT(4)",
@@ -3647,11 +3672,11 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= ie + ia times 100, where ie and ia indicate the two physical quantities with respect to which the double- differential yield is calculated. If ie > 0, the yield will be analysed in linear intervals with respect to the first quantity; if…"
+        "summary": "= ie + ia times 100, where ie and ia indicate the two physical quantities with respect to which the double- differential yield is calculated."
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 0.0: Number or name of the (generalised) particle type to be scored. < -80.0 and WHAT(4) = -1.0 and WHAT(5) = -2: The (generalised) particles of type IJ entering an inelastic hadronic interaction are scored by setting WHAT(2) = -100 -IJ.",
+        "summary": "> 0.0: Number or name of the (generalised) particle type to be scored.",
         "default": "201.0 (all particles)"
       },
       {
@@ -3697,16 +3722,17 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": ">= 0.0: Russian Roulette (RR) parameter (Window bottom weight at the lower energy threshold set by WW-THRESh). < 0.0: Resets to -1.0 a possible positive value set in a previous WW-FACTOr card. This value can be modified by WHAT(4) in…",
+        "summary": ">= 0.0: Russian Roulette (RR) parameter (Window bottom weight at the lower energy threshold set by WW-THRESh). < 0.0: Resets to -1.0 a possible positive value set in a previous WW-FACTOr card.",
         "default": "-1.0 (no RR)"
       },
       {
         "id": "WHAT(2)",
-        "summary": "> 1.7 WHAT(1): Splitting parameter (Window top weight at the lower energy threshold set by WW-THRESh). = 0.0: ignored =< 1.7 WHAT(1): Resets to infinity (no splitting) a possible value set in a previous WW-FACTOr card. This value can be…"
+        "summary": "> 1.7 WHAT(1): Splitting parameter (Window top weight at the lower energy threshold set by WW-THRESh). = 0.0: ignored =< 1.7 WHAT(1): Resets to infinity (no splitting) a possible value set in a previous…",
+        "default": "infinity (no splitting)"
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Multiplicative factor to be applied to the two energy thresholds for RR/splitting (defined by option WW-THRESh) in the region of interest. = 0.0: ignored < 0.0: Resets to 1.0 a possible value set in a previous WW- FACTOr card. This…"
+        "summary": "> 0.0: Multiplicative factor to be applied to the two energy thresholds for RR/splitting (defined by option WW-THRESh) in the region of interest. = 0.0: ignored < 0.0: Resets to 1.0 a possible value set in a…"
       },
       {
         "id": "WHAT(4)",
@@ -3725,7 +3751,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "A number from 1.0 to 5.0 in any position, indicating the low- energy neutron weight-window profile to be applied in the regions selected (see WW-PROFIle). Exceptionally, here SDUM must be a number, in free format, rather than a character…"
+        "summary": "A number from 1.0 to 5.0 in any position, indicating the low- energy neutron weight-window profile to be applied in the regions selected (see WW-PROFIle)."
       }
     ],
     "template": "WW-FACTOr WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3747,7 +3773,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Weight-window extra factor for the profile defined by WHAT(6), concerning the energy groups defined by WHAT(3-5) (both the top and bottom window levels will be multiplied by WHAT(1)). = 0.0: ignored < 0.0: Resets to default (extra factor =…",
+        "summary": "Weight-window extra factor for the profile defined by WHAT(6), concerning the energy groups defined by WHAT(3-5) (both the top and bottom window levels will be multiplied by WHAT(1)). = 0.0: ignored < 0.0…",
         "default": "1.0 (windows are not modified)"
       },
       {
@@ -3798,26 +3824,26 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Upper kinetic energy threshold in GeV for RR/Splitting with a weight window. For low-energy neutrons, corresponding (smallest) group number (included). = 0.0: ignored < 0.0: Any previously selected threshold is cancelled."
+        "summary": "> 0.0: Upper kinetic energy threshold in GeV for RR/Splitting with a weight window."
       },
       {
         "id": "WHAT(2)",
-        "summary": ">= 0.0 and < WHAT(1): Lower kinetic energy threshold in GeV for RR/Splitting with a weight window. For low-energy neutrons, corresponding (largest) group number (included). < 0.0 or > WHAT(1): Value of WHAT(2) set equal to WHAT(1)."
+        "summary": ">= 0.0 and < WHAT(1): Lower kinetic energy threshold in GeV for RR/Splitting with a weight window."
       },
       {
         "id": "WHAT(3)",
-        "summary": "> 0.0: Amplification factor used to define the weight window width at the higher energy threshold represented by WHAT(1). The weight window at the higher energy threshold is obtained by multiplying by WHAT(3) the top edge of the window…",
-        "default": "10.0 (amplification factor for the splitting and RR-"
+        "summary": "> 0.0: Amplification factor used to define the weight window width at the higher energy threshold represented by WHAT(1).",
+        "default": "10.0 (amplification factor for the splitting and RR- level at the higher threshold). The particle dependent…"
       },
       {
         "id": "WHAT(4)",
-        "summary": "Lower bound of the particle numbers (or corresponding particle name) to which the indicated weight window energy limits apply Note that particle number 40 indicates low-energy neutrons (for this purpose only!). Particle number 8 indicates…",
+        "summary": "Lower bound of the particle numbers (or corresponding particle name) to which the indicated weight window energy limits apply Note that particle number 40 indicates low-energy neutrons (for this purpose only!).",
         "default": "1.0."
       },
       {
         "id": "WHAT(5)",
-        "summary": "Upper bound of the particle numbers (or corresponding particle name) to which the indicated weight window energy limits apply. (\"...to particle WHAT(5)...\"). otherwise.",
-        "default": "WHAT(4) if WHAT(4) > 0, all particles"
+        "summary": "Upper bound of the particle numbers (or corresponding particle name) to which the indicated weight window energy limits apply. (\"...to particle WHAT(5)...\").",
+        "default": "WHAT(4) if WHAT(4) > 0, all particles otherwise."
       },
       {
         "id": "WHAT(6)",
