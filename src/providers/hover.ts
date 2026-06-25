@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { buildCardHelp } from './cardHelp';
 import { loadCardDocs } from './cardDocsResource';
 import { CardDoc, indexCardDocs, lookupCardDoc } from './manualParser';
 
@@ -12,16 +13,14 @@ const FLUKA_LANGUAGE_ID = 'fluka';
 const CARD_TOKEN_RE = /[A-Za-z][A-Za-z0-9-]*/;
 
 /**
- * Renders a card's documentation as a Markdown hover.
+ * Renders a card's documentation as a Markdown hover: heading, description,
+ * usage template and per-parameter breakdown.
  *
  * @param doc - The card documentation to render.
- * @returns A Markdown string with the mnemonic heading and description.
+ * @returns A Markdown string with the full card help.
  */
 function renderHover(doc: CardDoc): vscode.MarkdownString {
-  const markdown = new vscode.MarkdownString();
-  markdown.appendMarkdown(`**${doc.displayName}** — FLUKA command\n\n`);
-  markdown.appendMarkdown(doc.description);
-  return markdown;
+  return new vscode.MarkdownString(buildCardHelp(doc));
 }
 
 /**

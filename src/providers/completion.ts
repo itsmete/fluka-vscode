@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { buildCardHelp } from './cardHelp';
 import { loadCardDocs } from './cardDocsResource';
 import { CARD_TEMPLATES, isCardNameField } from './flukaTemplates';
 import { CardDoc } from './manualParser';
@@ -21,7 +22,7 @@ function toCompletionItem(doc: CardDoc): vscode.CompletionItem {
   item.detail = template
     ? `${doc.displayName} — FLUKA command (template)`
     : `${doc.displayName} — FLUKA command`;
-  item.documentation = new vscode.MarkdownString(doc.description);
+  item.documentation = new vscode.MarkdownString(buildCardHelp(doc));
   item.insertText = template ? new vscode.SnippetString(template) : doc.name;
   // Filter/sort on the canonical name so typed prefixes (incl. hyphens) match.
   item.filterText = doc.name;

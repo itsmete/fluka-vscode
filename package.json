@@ -2,21 +2,27 @@
   "name": "fluka-vscode",
   "displayName": "FLUKA",
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, diagnostics, hover and completion.",
-  "version": "0.0.1",
-  "publisher": "fluka-tools",
+  "version": "0.2.0",
+  "publisher": "mcakir",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itsmete/fluka-vscode"
+  },
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
     "Programming Languages",
-    "Linters"
+    "Linters",
+    "Snippets"
   ],
   "keywords": [
     "fluka",
     "monte carlo",
     "particle transport",
-    "physics"
+    "physics",
+    "nuclear physics"
   ],
   "main": "./out/src/extension.js",
   "activationEvents": [
@@ -55,7 +61,8 @@
     "test:diagnostics": "npm run compile && node ./out/test/suite/diagnostics.test.js",
     "test:hover": "npm run compile && node ./out/test/suite/hover.test.js",
     "test:completion": "npm run compile && node ./out/test/suite/completion.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js"
+    "test:cardhelp": "npm run compile && node ./out/test/suite/cardHelp.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",

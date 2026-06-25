@@ -88,6 +88,66 @@ const CASES: readonly Case[] = [
         assert.ok(!/\*Options:\*/.test(doc.description), `${doc.name} leaked the options list`);
       }
     }
+  },
+  {
+    name: 'extracts BEAM parameters in canonical order with defaults',
+    run: () => {
+      const beam = lookupCardDoc(index, 'BEAM');
+      assert.ok(beam);
+      assert.deepStrictEqual(
+        beam.fields.map((f) => f.id),
+        ['WHAT(1)', 'WHAT(2)', 'WHAT(3)', 'WHAT(4)', 'WHAT(5)', 'WHAT(6)', 'SDUM']
+      );
+      const what1 = beam.fields[0];
+      assert.match(what1.summary, /momentum/i, 'WHAT(1) summary lost its meaning');
+      assert.match(what1.default ?? '', /200/, 'WHAT(1) default not captured');
+      const sdum = beam.fields[6];
+      assert.strictEqual(sdum.default, 'PROTON');
+    }
+  },
+  {
+    name: 'builds a usage template listing each parameter id',
+    run: () => {
+      const beam = lookupCardDoc(index, 'BEAM');
+      assert.ok(beam);
+      assert.strictEqual(
+        beam.template,
+        'BEAM WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM'
+      );
+    }
+  },
+  {
+    name: 'parses the See also list into related mnemonics',
+    run: () => {
+      const beam = lookupCardDoc(index, 'BEAM');
+      assert.ok(beam);
+      assert.deepStrictEqual(beam.seeAlso, ['BEAMAXES', 'BEAMPOSit', 'SOURCE', 'SPECSOUR']);
+    }
+  },
+  {
+    name: 'cards without parameters expose a bare template and no fields',
+    run: () => {
+      const geoend = lookupCardDoc(index, 'GEOEND');
+      assert.ok(geoend);
+      assert.strictEqual(geoend.fields.length, 0);
+      assert.strictEqual(geoend.template, 'GEOEND');
+    }
+  },
+  {
+    name: 'every metadata field is well-formed and markup-free',
+    run: () => {
+      for (const doc of docs) {
+        assert.ok(doc.template.startsWith(doc.displayName), `${doc.name} template does not lead with its name`);
+        let lastRank = 0;
+        for (const field of doc.fields) {
+          assert.match(field.id, /^(WHAT\(\d\)|SDUM)$/, `${doc.name} has a malformed field id ${field.id}`);
+          assert.ok(!field.summary.includes('**'), `${doc.name} ${field.id} leaked bold markup`);
+          const rank = field.id === 'SDUM' ? 7 : Number(field.id.slice(5, 6));
+          assert.ok(rank >= lastRank, `${doc.name} fields are out of order at ${field.id}`);
+          lastRank = rank;
+        }
+      }
+    }
   }
 ];
 
