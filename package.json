@@ -4,6 +4,7 @@
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, diagnostics, hover and completion.",
   "version": "0.2.0",
   "publisher": "mcakir",
+  "icon" : "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/itsmete/fluka-vscode"
@@ -64,7 +65,8 @@
     "test:completion": "npm run compile && node ./out/test/suite/completion.test.js",
     "test:cardhelp": "npm run compile && node ./out/test/suite/cardHelp.test.js",
     "test:constraints": "npm run compile && node ./out/test/suite/constraints.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js"
+    "test:editdistance": "npm run compile && node ./out/test/suite/editDistance.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",

@@ -19,6 +19,7 @@
  * constraint checks are skipped.
  */
 import { CARD_KEYWORDS, FLUKA_COLUMNS, FlukaDiagnostic } from './flukaAnalysis';
+import { nearestMatches } from './editDistance';
 
 /** The data type a numeric/string field is expected to hold. */
 export type FlukaDataType = 'real' | 'integer' | 'name';
@@ -67,11 +68,30 @@ export const CONSTRAINT_RULE = {
   ENUM: 'fluka.sdum-option',
   REQUIRED: 'fluka.required-field',
   SINGLETON: 'fluka.duplicate-card',
-  PAIR: 'fluka.missing-pair'
+  PAIR: 'fluka.missing-pair',
+  UNKNOWN_CARD: 'fluka.unknown-card'
 } as const;
 
 /** Width, in columns, of each WHAT field. */
 const FIELD_WIDTH = 10;
+
+/**
+ * Maps a 0-indexed character column to the field identifier whose fixed-column
+ * span contains it: `WHAT(1)`..`WHAT(6)`, `SDUM`, or `''` for the card-name area.
+ * Used by the quick-fix provider to find which field a diagnostic points at.
+ *
+ * @param column - The 0-indexed column.
+ * @returns The field id, or `''` if the column is in the card-name field.
+ */
+export function fieldIdAtColumn(column: number): string {
+  if (column >= FLUKA_COLUMNS.SDUM_START) {
+    return 'SDUM';
+  }
+  if (column >= FLUKA_COLUMNS.WHAT1_START) {
+    return `WHAT(${Math.floor((column - FLUKA_COLUMNS.WHAT1_START) / FIELD_WIDTH) + 1})`;
+  }
+  return '';
+}
 
 /**
  * Indexes a list of card constraints by canonical name for O(1) lookup.
@@ -294,6 +314,64 @@ function isFreeFormat(records: readonly CardRecord[]): boolean {
   return records.some((record) => record.name === 'FREE' || record.name === 'GLOBAL');
 }
 
+/** Matches a card-name token at the start of a line (a card name starts in column 1 with a letter). */
+const LINE_CARD_TOKEN_RE = /^[A-Za-z][A-Za-z0-9-]*/;
+
+/**
+ * Detects misspelled command cards — a fatal error in FLUKA. A line is only
+ * considered when it starts a command in column 1 (letter-led), is outside a
+ * GEOBEGIN…GEOEND geometry block, and is not the free-text line following a
+ * TITLE. To avoid false positives on filenames, free text and geometry bodies,
+ * an unknown token is reported ONLY when it is a near-miss (small edit distance)
+ * of a real card keyword — in which case the close matches are the suggestion.
+ *
+ * @param lines - The document lines (terminators stripped).
+ * @returns Diagnostics for likely card-name typos.
+ */
+function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
+  const diagnostics: FlukaDiagnostic[] = [];
+  let inGeometry = false;
+  let previousWasTitle = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const match = LINE_CARD_TOKEN_RE.exec(line);
+    const token = match ? match[0].slice(0, FLUKA_COLUMNS.CARD_END).toUpperCase() : '';
+
+    // GEOEND re-opens normal card territory; do this before the check so the
+    // GEOEND line itself is treated as outside the block.
+    if (token === 'GEOEND') {
+      inGeometry = false;
+    }
+
+    if (match && token !== '' && !inGeometry && !previousWasTitle && !CARD_KEYWORDS.has(token)) {
+      // Short tokens demand an exact-ish match (distance 1) to avoid noise;
+      // longer tokens may differ by up to 2 and still be an obvious typo.
+      const maxDistance = token.length <= 5 ? 1 : 2;
+      const suggestions =
+        token.length >= 3 ? nearestMatches(token, CARD_KEYWORDS, { maxDistance, maxResults: 3 }) : [];
+      if (suggestions.length > 0) {
+        diagnostics.push({
+          line: i,
+          startCol: 0,
+          endCol: Math.min(match[0].length, FLUKA_COLUMNS.CARD_END),
+          message: `Unknown FLUKA card "${token}". Did you mean ${suggestions.join(', ')}?`,
+          severity: 'warning',
+          code: CONSTRAINT_RULE.UNKNOWN_CARD
+        });
+      }
+    }
+
+    // GEOBEGIN opens a geometry block for the following lines.
+    if (token === 'GEOBEGIN') {
+      inGeometry = true;
+    }
+    previousWasTitle = token === 'TITLE';
+  }
+
+  return diagnostics;
+}
+
 /**
  * Validates a full FLUKA document against the given card constraints and returns
  * all diagnostics found (field-level type/sign/range/enum/required checks plus
@@ -325,6 +403,9 @@ export function validateFlukaConstraints(
   if (isFreeFormat(records.map((r) => r.record))) {
     return diagnostics;
   }
+
+  // Likely card-name typos (fatal in FLUKA).
+  diagnostics.push(...detectUnknownCards(lines));
 
   // Field-level checks.
   for (const { record, line } of records) {

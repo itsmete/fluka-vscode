@@ -176,6 +176,38 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'flags a misspelled card and suggests the right one',
+    run: () => {
+      const diags = validateFlukaConstraints(card('MATERAIL', ['13.0']), constraints);
+      const unknown = diags.find((d) => d.code === CONSTRAINT_RULE.UNKNOWN_CARD);
+      assert.ok(unknown, 'misspelled MATERAIL not flagged');
+      assert.match(unknown.message, /MATERIAL/, 'did not suggest MATERIAL');
+    }
+  },
+  {
+    name: 'does not flag a non-card token with no close match',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('XYZZY', ['1.0'])), []);
+    }
+  },
+  {
+    name: 'does not flag geometry bodies, region lines or TITLE free text',
+    run: () => {
+      const text = [
+        'TITLE',
+        'My benchmark run number 42',
+        card('GEOBEGIN', [], 'COMBNAME'),
+        'RPP body1     -50.0      50.0     -50.0      50.0       0.0     100.0',
+        'SPH ball       0.0       0.0      50.0      10.0',
+        'END',
+        'REG1         5 +body1 -ball',
+        'END',
+        card('GEOEND')
+      ].join('\n');
+      assert.deepStrictEqual(codesFor(text), []);
+    }
+  },
+  {
     name: 'produces no false positives on a broad valid input',
     run: () => {
       const text = [
