@@ -145,6 +145,58 @@ const CASES: readonly Case[] = [
       const text = '* MATERIAL 13.5 should be ignored in a comment\nRPP body 1 2 3';
       assert.deepStrictEqual(codesFor(text), []);
     }
+  },
+  {
+    name: 'flags an unknown PHYSICS / EMFCUT / OPEN SDUM option',
+    run: () => {
+      assert.ok(codesFor(card('PHYSICS', [], 'NONSENSE')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('PHYSICS', ['1.0'], 'COALESCE')), []);
+      const geo = card('GEOBEGIN', [], 'COMBNAME') + '\n' + card('GEOEND');
+      assert.ok(codesFor(card('EMFCUT', ['1.0E-3'], 'BOGUS')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('EMFCUT', ['1.0E-3'], 'PROD-CUT') + '\n' + geo).filter((c) => c !== CONSTRAINT_RULE.PAIR), []);
+      assert.ok(codesFor(card('OPEN', ['0.0'], 'NEW')).includes(CONSTRAINT_RULE.SIGN));
+      assert.ok(codesFor(card('OPEN', ['21.0'], 'BADMODE')).includes(CONSTRAINT_RULE.ENUM));
+    }
+  },
+  {
+    name: 'accepts a blank SDUM where the manual allows it (BEAMPOSI, EMFCUT)',
+    run: () => {
+      // Blank-SDUM variants are valid; the enum check must not fire on blanks.
+      assert.deepStrictEqual(codesFor(card('BEAMPOSI', ['0.0', '0.0', '-50.0'])), []);
+      assert.deepStrictEqual(codesFor(card('EMFCUT', ['1.0E-3', '1.0E-3'])), []);
+    }
+  },
+  {
+    name: 'flags COMPOUND without a MATERIAL, accepts it with one',
+    run: () => {
+      const lone = card('COMPOUND', ['2.0', 'HYDROGEN', '1.0', 'OXYGEN'], 'WATER');
+      assert.ok(codesFor(lone).includes(CONSTRAINT_RULE.PAIR), 'unpaired COMPOUND not flagged');
+      const paired = lone + '\n' + card('MATERIAL', ['', '', '1.0'], 'WATER');
+      assert.deepStrictEqual(codesFor(paired), []);
+    }
+  },
+  {
+    name: 'produces no false positives on a broad valid input',
+    run: () => {
+      const text = [
+        card('BEAM', ['-3.5'], 'PROTON'),
+        card('BEAMPOSI', ['0.0', '0.0', '-50.0']),
+        card('MATERIAL', ['13.0', '', '2.70', '26.0'], 'ALUMINUM'),
+        card('ASSIGNMA', ['ALUMINUM', 'REG1']),
+        card('MGNFIELD', ['30.0', '0.05', '0.1', '0.0', '0.0', '2.0']),
+        card('PHYSICS', ['1.0'], 'COALESCE'),
+        card('USRBIN', ['10.0', 'ENERGY', '21.0'], 'eDep'),
+        card('RESNUCLE', ['3.0', '-21.0', '30.0', '10.0', 'REG1'], 'resn'),
+        card('DCYSCORE', ['1.0', '', '', 'resn'], 'RESNUCLE'),
+        card('OPEN', ['21.0'], 'NEW'),
+        card('GEOBEGIN', [], 'COMBNAME'),
+        card('GEOEND'),
+        card('RANDOMIZ', ['1.0']),
+        card('START', ['5000.0']),
+        card('STOP')
+      ].join('\n');
+      assert.deepStrictEqual(codesFor(text), []);
+    }
   }
 ];
 

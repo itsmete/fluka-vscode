@@ -16,6 +16,100 @@
     ]
   },
   {
+    "name": "BEAMPOSI",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "NEGATIVE",
+          "SPHE-VOL",
+          "CYLI-VOL",
+          "CART-VOL",
+          "FLOOD"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "BEAMAXES",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "POLARIZA",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
     "name": "MATERIAL",
     "fields": [
       {
@@ -41,6 +135,47 @@
       {
         "id": "SDUM",
         "type": "name"
+      }
+    ]
+  },
+  {
+    "name": "COMPOUND",
+    "pairsWith": "MATERIAL",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "LOW-MAT",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true,
+        "required": true
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "integer"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "integer"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "integer"
       }
     ]
   },
@@ -72,6 +207,100 @@
     ]
   },
   {
+    "name": "ROT-DEFI",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "integer"
+      }
+    ]
+  },
+  {
+    "name": "STEPSIZE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "LATTICE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true,
+        "required": true
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "GEOBEGIN",
+    "singleton": true,
+    "pairsWith": "GEOEND",
+    "fields": [
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "sign": "positive"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "COMBINAT",
+          "COMBNAME",
+          "FLUGG"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "GEOEND",
+    "singleton": true,
+    "pairsWith": "GEOBEGIN"
+  },
+  {
+    "name": "MGNFIELD",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
     "name": "DEFAULTS",
     "singleton": true,
     "fields": [
@@ -91,6 +320,213 @@
           "SHIELDIN",
           "DAMAGE"
         ]
+      }
+    ]
+  },
+  {
+    "name": "PHYSICS",
+    "fields": [
+      {
+        "id": "SDUM",
+        "type": "name",
+        "required": true,
+        "allowed": [
+          "CHARMDEC",
+          "COALESCE",
+          "DECAYS",
+          "DPMTHRES",
+          "EM-DISSO",
+          "EVAPORAT",
+          "IONBRPAI",
+          "IONSPLIT",
+          "LIMITS",
+          "LOWDEU",
+          "NEUTRINO",
+          "PEATHRES",
+          "QMDTHRES",
+          "RQMDFLAG"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "EMFCUT",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PROD-CUT",
+          "PROMPT",
+          "DELAYED",
+          "ELPO-THR",
+          "ANNH-THR",
+          "PHOT-THR",
+          "PHO2-THR"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "DELTARAY",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PRINT",
+          "NOPRINT"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "PART-THR",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "THRESHOL",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "TIME-CUT",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "MULSOPT",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "GLOBAL",
+          "GLOBEMF",
+          "GLOBHAD",
+          "FANO-ON",
+          "FANO-OFF",
+          "MLSH-ON",
+          "MLSH-OFF"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "USRBIN",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "USRBDX",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "USRTRACK",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "USRCOLL",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "USRYIELD",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real"
       }
     ]
   },
@@ -127,29 +563,158 @@
     ]
   },
   {
-    "name": "GEOBEGIN",
-    "singleton": true,
-    "pairsWith": "GEOEND",
+    "name": "IRRPROFI",
     "fields": [
       {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
         "id": "WHAT(2)",
-        "type": "real",
-        "sign": "positive"
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "DCYTIMES",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "DCYSCORE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
       },
       {
         "id": "SDUM",
         "type": "name",
         "allowed": [
-          "COMBINAT",
-          "COMBNAME",
-          "FLUGG"
+          "EVENTBIN",
+          "RESNUCLE",
+          "USRBDX",
+          "USRBIN",
+          "USRCOLL",
+          "USRTRACK",
+          "USRYIELD"
         ]
       }
     ]
   },
   {
-    "name": "GEOEND",
-    "singleton": true,
-    "pairsWith": "GEOBEGIN"
+    "name": "RESNUCLE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "integer"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "integer"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "integer"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "RADDECAY",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "OPEN",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "integer",
+        "sign": "non-zero"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "NEW",
+          "OLD",
+          "UNKNOWN",
+          "SCRATCH",
+          "READONLY"
+        ]
+      }
+    ]
   }
 ]
