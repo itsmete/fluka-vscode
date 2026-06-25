@@ -1,0 +1,155 @@
+[
+  {
+    "name": "BEAM",
+    "singleton": true,
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "required": true,
+        "sign": "non-zero"
+      },
+      {
+        "id": "SDUM",
+        "type": "name"
+      }
+    ]
+  },
+  {
+    "name": "MATERIAL",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "integer",
+        "sign": "non-negative"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "sign": "positive"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "integer",
+        "sign": "positive"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "integer",
+        "sign": "non-negative"
+      },
+      {
+        "id": "SDUM",
+        "type": "name"
+      }
+    ]
+  },
+  {
+    "name": "ASSIGNMA",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true,
+        "required": true
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true,
+        "required": true
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "DEFAULTS",
+    "singleton": true,
+    "fields": [
+      {
+        "id": "SDUM",
+        "type": "name",
+        "required": true,
+        "allowed": [
+          "PRECISIO",
+          "CALORIME",
+          "EM-CASCA",
+          "EET/TRAN",
+          "ICARUS",
+          "HADROTHE",
+          "NEUTRONS",
+          "NEW-DEFA",
+          "SHIELDIN",
+          "DAMAGE"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "START",
+    "singleton": true,
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "sign": "positive"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "sign": "positive"
+      }
+    ]
+  },
+  {
+    "name": "RANDOMIZ",
+    "singleton": true,
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "sign": "positive"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "max": 900000000
+      }
+    ]
+  },
+  {
+    "name": "GEOBEGIN",
+    "singleton": true,
+    "pairsWith": "GEOEND",
+    "fields": [
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "sign": "positive"
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "COMBINAT",
+          "COMBNAME",
+          "FLUGG"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "GEOEND",
+    "singleton": true,
+    "pairsWith": "GEOBEGIN"
+  }
+]

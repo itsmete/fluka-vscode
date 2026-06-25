@@ -25,7 +25,7 @@ export function activate(context: vscode.ExtensionContext): void {
   outputChannel = vscode.window.createOutputChannel('FLUKA');
   context.subscriptions.push(outputChannel);
 
-  registerDiagnostics(context);
+  registerDiagnostics(context, outputChannel);
   registerHover(context, outputChannel);
   registerCompletion(context, outputChannel);
 

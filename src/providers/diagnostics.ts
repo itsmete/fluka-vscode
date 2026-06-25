@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
+import { loadConstraints } from './constraintsResource';
 import { analyzeFlukaDocument, FlukaDiagnostic, FlukaSeverity } from './flukaAnalysis';
+import { CardConstraint, indexConstraints, validateFlukaConstraints } from './flukaConstraints';
 
 /** The VS Code language id contributed for FLUKA input files. */
 const FLUKA_LANGUAGE_ID = 'fluka';
@@ -42,20 +44,28 @@ function toVsDiagnostic(diagnostic: FlukaDiagnostic): vscode.Diagnostic {
 
 /**
  * Recomputes diagnostics for a document and publishes them to the collection.
- * Non-FLUKA documents are ignored.
+ * Non-FLUKA documents are ignored. Both the fixed-column layout rules and, when
+ * available, the card constraint rules are applied.
  *
  * @param document - The document to analyse.
  * @param collection - The diagnostic collection to update.
+ * @param constraints - The card constraint index, or `undefined` when the
+ *   constraint resource could not be loaded.
  */
 function refreshDiagnostics(
   document: vscode.TextDocument,
-  collection: vscode.DiagnosticCollection
+  collection: vscode.DiagnosticCollection,
+  constraints: Map<string, CardConstraint> | undefined
 ): void {
   if (document.languageId !== FLUKA_LANGUAGE_ID) {
     return;
   }
-  const diagnostics = analyzeFlukaDocument(document.getText()).map(toVsDiagnostic);
-  collection.set(document.uri, diagnostics);
+  const text = document.getText();
+  const results: FlukaDiagnostic[] = analyzeFlukaDocument(text);
+  if (constraints) {
+    results.push(...validateFlukaConstraints(text, constraints));
+  }
+  collection.set(document.uri, results.map(toVsDiagnostic));
 }
 
 /**
@@ -68,19 +78,29 @@ function refreshDiagnostics(
  * @returns The diagnostic collection (also pushed onto `context.subscriptions`).
  */
 export function registerDiagnostics(
-  context: vscode.ExtensionContext
+  context: vscode.ExtensionContext,
+  outputChannel?: vscode.OutputChannel
 ): vscode.DiagnosticCollection {
   const collection = vscode.languages.createDiagnosticCollection('fluka');
   context.subscriptions.push(collection);
 
+  // Load the card constraints once; if the resource is unreadable, fall back to
+  // layout-only diagnostics rather than failing activation.
+  let constraints: Map<string, CardConstraint> | undefined;
+  try {
+    constraints = indexConstraints(loadConstraints(context.extensionPath));
+  } catch (err) {
+    outputChannel?.appendLine(`FLUKA: could not load card constraints: ${(err as Error).message}`);
+  }
+
   // Validate documents that are already open when the extension activates.
   for (const document of vscode.workspace.textDocuments) {
-    refreshDiagnostics(document, collection);
+    refreshDiagnostics(document, collection, constraints);
   }
 
   context.subscriptions.push(
-    vscode.workspace.onDidOpenTextDocument((document) => refreshDiagnostics(document, collection)),
-    vscode.workspace.onDidChangeTextDocument((event) => refreshDiagnostics(event.document, collection)),
+    vscode.workspace.onDidOpenTextDocument((document) => refreshDiagnostics(document, collection, constraints)),
+    vscode.workspace.onDidChangeTextDocument((event) => refreshDiagnostics(event.document, collection, constraints)),
     vscode.workspace.onDidCloseTextDocument((document) => collection.delete(document.uri))
   );
 
