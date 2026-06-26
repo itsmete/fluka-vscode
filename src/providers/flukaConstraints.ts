@@ -43,8 +43,48 @@ export interface FieldConstraint {
   readonly max?: number;
   /** Case-insensitive set of permitted values (compared on the ≤8-char form); for SDUM option lists. */
   readonly allowed?: readonly string[];
+  /** Closed set of permitted *numeric* codes, compared numerically (e.g. a binning-type code). */
+  readonly allowedNumbers?: readonly number[];
+  /** Case-insensitive set of values that are *not* permitted here (the inverse of {@link allowed}); for mode-forbidden options. */
+  readonly disallowed?: readonly string[];
+  /** Clarifying phrase appended to an `allowed`/`disallowed` message, e.g. naming the active mode. */
+  readonly note?: string;
   /** When `true`, the field must not be left blank if the card is present. */
   readonly required?: boolean;
+}
+
+/**
+ * Selects when a card variant's field constraints apply, based on the value of
+ * one of the card's own fields (its "mode" selector — usually the SDUM keyword
+ * or a numeric WHAT code). Exactly one kind of condition is given per selector.
+ */
+export interface ModeSelector {
+  /** The field whose value selects the mode: `SDUM` or `WHAT(n)`. */
+  readonly field: string;
+  /** Matches when the selector field is left blank. */
+  readonly blank?: boolean;
+  /** Matches when the selector field, read as a name (≤8-col, case-insensitive), equals one of these. */
+  readonly equals?: readonly string[];
+  /** Matches when the selector field parses as a number ≥ this bound (combined with {@link numMax} for a range). */
+  readonly numMin?: number;
+  /** Matches when the selector field parses as a number ≤ this bound. */
+  readonly numMax?: number;
+}
+
+/**
+ * A mode-dependent set of field constraints, active only when {@link when}
+ * matches. Variant fields override the card's base fields with the same id
+ * (e.g. they add a sign restriction that only holds in one mode), so a card's
+ * WHAT meaning can change with its SDUM or a selector WHAT without false
+ * positives in the other modes.
+ */
+export interface CardVariant {
+  /** The condition under which these field constraints apply. */
+  readonly when: ModeSelector;
+  /** Field constraints active in this mode; merged over the base fields by id. */
+  readonly fields: readonly FieldConstraint[];
+  /** Human-readable label for the mode (documentation only). */
+  readonly label?: string;
 }
 
 /** Constraints on a whole card: its fields plus document-level rules. */
@@ -55,8 +95,10 @@ export interface CardConstraint {
   readonly singleton?: boolean;
   /** Another card that must also be present whenever this one is (e.g. GEOBEGIN ↔ GEOEND). */
   readonly pairsWith?: string;
-  /** Per-field constraints. */
+  /** Per-field constraints that always apply. */
   readonly fields?: readonly FieldConstraint[];
+  /** Mode-dependent field constraints, layered over {@link fields} when their selector matches. */
+  readonly variants?: readonly CardVariant[];
 }
 
 /** Stable diagnostic codes for each constraint rule, surfaced as the diagnostic code. */
@@ -243,22 +285,29 @@ function validateField(
     return;
   }
 
-  // Enumerated SDUM/name options are checked whether or not the token is numeric.
-  if (field.allowed && field.allowed.length > 0) {
-    const allowedKeys = field.allowed.map(enumKey);
-    if (!allowedKeys.includes(enumKey(token.token))) {
-      sink.push({
-        ...base,
-        message: `${card}: ${field.id} = "${token.token}" is not a recognised option. Expected one of: ${field.allowed.join(', ')}.`,
-        code: CONSTRAINT_RULE.ENUM
-      });
-    }
-    return;
-  }
-
   const value = parseFlukaNumber(token.token);
 
   if (value === undefined) {
+    // A name (non-numeric) token. Closed keyword sets and mode-forbidden sets are
+    // checked here; otherwise a name is only valid for name/name-based fields.
+    if (field.allowed && field.allowed.length > 0) {
+      if (!field.allowed.map(enumKey).includes(enumKey(token.token))) {
+        sink.push({
+          ...base,
+          message: `${card}: ${field.id} = "${token.token}" is not a recognised option. Expected one of: ${field.allowed.join(', ')}.`,
+          code: CONSTRAINT_RULE.ENUM
+        });
+      }
+      return;
+    }
+    if (field.disallowed && field.disallowed.length > 0 && field.disallowed.map(enumKey).includes(enumKey(token.token))) {
+      sink.push({
+        ...base,
+        message: `${card}: ${field.id} = "${token.token}" is not allowed${field.note ? ` ${field.note}` : ''}.`,
+        code: CONSTRAINT_RULE.ENUM
+      });
+      return;
+    }
     // A non-numeric token is fine for name fields (or numeric fields that also
     // accept a name in name-based input); otherwise it's a type error.
     if (field.type && field.type !== 'name' && !field.allowName) {
@@ -268,6 +317,26 @@ function validateField(
         code: CONSTRAINT_RULE.TYPE
       });
     }
+    return;
+  }
+
+  // A numeric token. A closed numeric-code set takes precedence; otherwise a
+  // closed *name* set means a number is itself an invalid option.
+  if (field.allowedNumbers && field.allowedNumbers.length > 0) {
+    if (!field.allowedNumbers.includes(value)) {
+      sink.push({
+        ...base,
+        message: `${card}: ${field.id} = ${token.token} is not a valid code. Expected one of: ${field.allowedNumbers.join(', ')}.`,
+        code: CONSTRAINT_RULE.ENUM
+      });
+      return;
+    }
+  } else if (field.allowed && field.allowed.length > 0) {
+    sink.push({
+      ...base,
+      message: `${card}: ${field.id} = "${token.token}" is not a recognised option. Expected one of: ${field.allowed.join(', ')}.`,
+      code: CONSTRAINT_RULE.ENUM
+    });
     return;
   }
 
@@ -312,6 +381,75 @@ function validateField(
  */
 function isFreeFormat(records: readonly CardRecord[]): boolean {
   return records.some((record) => record.name === 'FREE' || record.name === 'GLOBAL');
+}
+
+/**
+ * Returns `true` when the line is the *continuation* card of a two-card option
+ * (USRBIN, USRBDX, DETECT, …), identified by an `&` (or `&&`) in the SDUM field.
+ * On such a line the WHAT columns hold positional data (mesh bounds, region
+ * lists) rather than the first card's fields, so field-level checks are skipped.
+ *
+ * @param record - The parsed card record.
+ */
+function isContinuationLine(record: CardRecord): boolean {
+  const sdum = record.fields.get('SDUM')?.token ?? '';
+  return sdum === '&' || sdum === '&&';
+}
+
+/**
+ * Returns `true` when a card's mode selector matches the given record, i.e. the
+ * selector field is blank / equals a listed keyword / falls in a numeric range.
+ *
+ * @param record - The parsed card record.
+ * @param selector - The mode condition to test.
+ */
+function selectorMatches(record: CardRecord, selector: ModeSelector): boolean {
+  const token = record.fields.get(selector.field)?.token ?? '';
+  if (selector.blank) {
+    return token === '';
+  }
+  if (selector.equals) {
+    return selector.equals.map(enumKey).includes(enumKey(token));
+  }
+  if (selector.numMin !== undefined || selector.numMax !== undefined) {
+    const value = parseFlukaNumber(token);
+    if (value === undefined) {
+      return false;
+    }
+    if (selector.numMin !== undefined && value < selector.numMin) {
+      return false;
+    }
+    if (selector.numMax !== undefined && value > selector.numMax) {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Computes the effective field constraints for a card occurrence: its base
+ * fields, with every matching variant's fields merged on top (by field id, so a
+ * variant can add a sign/enum rule that only holds in its mode).
+ *
+ * @param constraint - The card constraint.
+ * @param record - The parsed card record (its mode selectors are read from this).
+ * @returns The merged field constraints to validate.
+ */
+function effectiveFields(constraint: CardConstraint, record: CardRecord): FieldConstraint[] {
+  const byId = new Map<string, FieldConstraint>();
+  for (const field of constraint.fields ?? []) {
+    byId.set(field.id, field);
+  }
+  for (const variant of constraint.variants ?? []) {
+    if (selectorMatches(record, variant.when)) {
+      for (const field of variant.fields) {
+        const base = byId.get(field.id);
+        byId.set(field.id, base ? { ...base, ...field } : field);
+      }
+    }
+  }
+  return [...byId.values()];
 }
 
 /** Matches a card-name token at the start of a line (a card name starts in column 1 with a letter). */
@@ -395,7 +533,9 @@ export function validateFlukaConstraints(
       continue;
     }
     const record = parseCardRecord(lines[i]);
-    if (record) {
+    // Continuation cards (`&` in SDUM) carry positional data, not first-card
+    // fields, and must not be validated against — or counted for — the card.
+    if (record && !isContinuationLine(record)) {
       records.push({ record, line: i });
     }
   }
@@ -410,10 +550,10 @@ export function validateFlukaConstraints(
   // Field-level checks.
   for (const { record, line } of records) {
     const constraint = constraints.get(record.name);
-    if (!constraint?.fields) {
+    if (!constraint || (!constraint.fields && !constraint.variants)) {
       continue;
     }
-    for (const field of constraint.fields) {
+    for (const field of effectiveFields(constraint, record)) {
       const token = record.fields.get(field.id);
       if (token) {
         validateField(line, record.name, field, token, diagnostics);
