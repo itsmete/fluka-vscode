@@ -66,7 +66,8 @@
     "test:cardhelp": "npm run compile && node ./out/test/suite/cardHelp.test.js",
     "test:constraints": "npm run compile && node ./out/test/suite/constraints.test.js",
     "test:editdistance": "npm run compile && node ./out/test/suite/editDistance.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js"
+    "test:quickfix": "npm run compile && node ./out/test/suite/quickFixHelpers.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js && node ./out/test/suite/quickFixHelpers.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",

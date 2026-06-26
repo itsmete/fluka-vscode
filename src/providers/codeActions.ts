@@ -2,7 +2,15 @@ import * as vscode from 'vscode';
 import { loadConstraints } from './constraintsResource';
 import { CARD_KEYWORDS, FLUKA_COLUMNS, FLUKA_RULE } from './flukaAnalysis';
 import { nearestMatches } from './editDistance';
-import { CardConstraint, CONSTRAINT_RULE, fieldIdAtColumn, indexConstraints } from './flukaConstraints';
+import {
+  CardConstraint,
+  CONSTRAINT_RULE,
+  FieldConstraint,
+  fieldIdAtColumn,
+  indexConstraints,
+  parseFlukaNumber
+} from './flukaConstraints';
+import { nearestNumbers, roundedInt, withoutLeadingSign } from './quickFixHelpers';
 
 /** The VS Code language id contributed for FLUKA input files. */
 const FLUKA_LANGUAGE_ID = 'fluka';
@@ -82,7 +90,19 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
       case CONSTRAINT_RULE.UNKNOWN_CARD:
         return this.suggestionFixes(document, diagnostic, CARD_KEYWORDS, 'card');
       case CONSTRAINT_RULE.ENUM:
-        return this.suggestionFixes(document, diagnostic, this.allowedFor(document, diagnostic), 'option');
+        return this.enumFixes(document, diagnostic);
+      case CONSTRAINT_RULE.SIGN:
+        return this.signFix(document, diagnostic);
+      case CONSTRAINT_RULE.INTEGER:
+        return this.integerFix(document, diagnostic);
+      case CONSTRAINT_RULE.RANGE:
+        return this.rangeFix(document, diagnostic);
+      case CONSTRAINT_RULE.NOT_AVAILABLE:
+        return this.notAvailableFixes(document, diagnostic);
+      case CONSTRAINT_RULE.IGNORED_FIELD:
+        return [
+          makeFix('Clear this field (it is ignored here)', (e) => e.delete(document.uri, diagnostic.range), diagnostic, true)
+        ];
       case CONSTRAINT_RULE.PAIR:
         return this.pairFix(document, diagnostic);
       case FLUKA_RULE.BLANK_SEPARATOR:
@@ -101,15 +121,97 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
   }
 
   /**
-   * Looks up the `allowed` SDUM option list for the card/field a diagnostic
-   * points at, so its options can be offered as replacements.
+   * Resolves the base field constraint a diagnostic points at, from the card name
+   * (columns 1-8) and the column of the diagnostic. Mode-dependent (`allowed`,
+   * `allowedNumbers`, `min`/`max`) keys all live on base fields, so this is enough
+   * to re-derive replacement options for a quick fix.
    */
-  private allowedFor(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): readonly string[] {
+  private fieldFor(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): FieldConstraint | undefined {
     const lineText = document.lineAt(diagnostic.range.start.line).text;
     const card = lineText.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
     const fieldId = fieldIdAtColumn(diagnostic.range.start.character);
-    const field = this.constraints.get(card)?.fields?.find((f) => f.id === fieldId);
-    return field?.allowed ?? [];
+    return this.constraints.get(card)?.fields?.find((f) => f.id === fieldId);
+  }
+
+  /**
+   * Offers replacements for an invalid option: nearest valid numeric codes when
+   * the field is a numeric-code set, otherwise the nearest enumerated keywords.
+   */
+  private enumFixes(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const current = document.getText(diagnostic.range).trim();
+    const field = this.fieldFor(document, diagnostic);
+    const value = parseFlukaNumber(current);
+    if (value !== undefined && field?.allowedNumbers && field.allowedNumbers.length > 0) {
+      return nearestNumbers(value, field.allowedNumbers, 3).map((code, index) =>
+        makeFix(
+          `Change code to ${code}`,
+          (e) => e.replace(document.uri, diagnostic.range, String(code)),
+          diagnostic,
+          index === 0
+        )
+      );
+    }
+    return this.suggestionFixes(document, diagnostic, field?.allowed ?? [], 'option');
+  }
+
+  /**
+   * Offers to drop a leading minus so a value satisfies a positivity rule (the
+   * only sign restrictions the data declares). Skipped when the value is not a
+   * negative number (e.g. a non-zero rule violated by 0 has no obvious fix).
+   */
+  private signFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const current = document.getText(diagnostic.range).trim();
+    const value = parseFlukaNumber(current);
+    if (value === undefined || value >= 0) {
+      return [];
+    }
+    return [
+      makeFix(
+        'Make value positive (remove minus sign)',
+        (e) => e.replace(document.uri, diagnostic.range, withoutLeadingSign(current)),
+        diagnostic,
+        true
+      )
+    ];
+  }
+
+  /** Offers to round a non-integer value to the nearest integer. */
+  private integerFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const value = parseFlukaNumber(document.getText(diagnostic.range).trim());
+    if (value === undefined) {
+      return [];
+    }
+    const rounded = roundedInt(value);
+    return [
+      makeFix(`Round to ${rounded}`, (e) => e.replace(document.uri, diagnostic.range, rounded), diagnostic, true)
+    ];
+  }
+
+  /** Offers to clamp an out-of-range value to the violated bound. */
+  private rangeFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const value = parseFlukaNumber(document.getText(diagnostic.range).trim());
+    const field = this.fieldFor(document, diagnostic);
+    if (value === undefined || !field) {
+      return [];
+    }
+    const bound = field.min !== undefined && value < field.min ? field.min : field.max;
+    if (bound === undefined) {
+      return [];
+    }
+    return [
+      makeFix(`Set to ${bound}`, (e) => e.replace(document.uri, diagnostic.range, String(bound)), diagnostic, true)
+    ];
+  }
+
+  /** Offers to remove or comment out a card that FLUKA does not implement. */
+  private notAvailableFixes(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const line = diagnostic.range.start.line;
+    const fullLine = document.lineAt(line).rangeIncludingLineBreak;
+    const start = new vscode.Position(line, 0);
+    return [
+      makeFix('Remove this card', (e) => e.delete(document.uri, fullLine), diagnostic, true),
+      makeFix('Comment out this card', (e) => e.insert(document.uri, start, '*'), diagnostic)
+    ];
   }
 
   /**
