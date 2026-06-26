@@ -278,6 +278,31 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'flags a not-implemented card (EXPTRANS) and skips its field checks',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('EXPTRANS', ['1.0', '2.0'])), [CONSTRAINT_RULE.NOT_AVAILABLE]);
+    }
+  },
+  {
+    name: 'enforces the USRBDX composite WHAT(1) binning-code set',
+    run: () => {
+      assert.ok(codesFor(card('USRBDX', ['5.0', 'NEUTRON', '-21.0', 'REG1', 'REG2'])).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('USRBDX', ['11.0', 'NEUTRON', '-21.0', 'REG1', 'REG2'])), []);
+      assert.deepStrictEqual(codesFor(card('USRBDX', ['-2.0', 'NEUTRON', '-21.0', 'REG1', 'REG2'])), []);
+    }
+  },
+  {
+    name: 'hints (information) when a value lands in a BEAMPOS field unused by the mode',
+    run: () => {
+      // SPHE-VOL reads WHAT(1-2) only; WHAT(3) and WHAT(4) here are ignored by FLUKA.
+      const codes = codesFor(card('BEAMPOSI', ['0.0', '0.0', '0.0', '1.0'], 'SPHE-VOL'));
+      assert.ok(codes.includes(CONSTRAINT_RULE.IGNORED_FIELD), 'unused BEAMPOS field not hinted');
+      // Blank unused fields are fine, and CART-VOL uses all six WHATs (no hint).
+      assert.deepStrictEqual(codesFor(card('BEAMPOSI', ['1.0', '2.0'], 'SPHE-VOL')), []);
+      assert.deepStrictEqual(codesFor(card('BEAMPOSI', ['1.0', '2.0', '3.0', '4.0', '5.0', '6.0'], 'CART-VOL')), []);
+    }
+  },
+  {
     name: 'produces no false positives on a broad valid input',
     run: () => {
       const text = [

@@ -51,6 +51,12 @@ export interface FieldConstraint {
   readonly note?: string;
   /** When `true`, the field must not be left blank if the card is present. */
   readonly required?: boolean;
+  /**
+   * When `true`, FLUKA does not read this field in the current mode: any value
+   * is silently ignored. Used on variant fields to hint (at `information` level)
+   * that a value placed here has no effect. Never an error.
+   */
+  readonly ignored?: boolean;
 }
 
 /**
@@ -99,6 +105,12 @@ export interface CardConstraint {
   readonly fields?: readonly FieldConstraint[];
   /** Mode-dependent field constraints, layered over {@link fields} when their selector matches. */
   readonly variants?: readonly CardVariant[];
+  /**
+   * When `true`, the card is documented but not implemented in FLUKA itself (the
+   * manual marks it "NOT IMPLEMENTED YET"). Using it has no effect; a warning is
+   * raised and the card's other field/document checks are skipped.
+   */
+  readonly notAvailable?: boolean;
 }
 
 /** Stable diagnostic codes for each constraint rule, surfaced as the diagnostic code. */
@@ -111,7 +123,9 @@ export const CONSTRAINT_RULE = {
   REQUIRED: 'fluka.required-field',
   SINGLETON: 'fluka.duplicate-card',
   PAIR: 'fluka.missing-pair',
-  UNKNOWN_CARD: 'fluka.unknown-card'
+  UNKNOWN_CARD: 'fluka.unknown-card',
+  NOT_AVAILABLE: 'fluka.card-not-available',
+  IGNORED_FIELD: 'fluka.field-ignored'
 } as const;
 
 /** Width, in columns, of each WHAT field. */
@@ -282,6 +296,19 @@ function validateField(
         code: CONSTRAINT_RULE.REQUIRED
       });
     }
+    return;
+  }
+
+  // A value placed in a field FLUKA does not read in the current mode is silently
+  // ignored — never an error, but worth an informational hint, and no other check
+  // is meaningful on it.
+  if (field.ignored) {
+    sink.push({
+      ...base,
+      severity: 'information',
+      message: `${card}: ${field.id} is ignored in this mode${field.note ? ` ${field.note}` : ''}; FLUKA reads no value here.`,
+      code: CONSTRAINT_RULE.IGNORED_FIELD
+    });
     return;
   }
 
@@ -550,7 +577,23 @@ export function validateFlukaConstraints(
   // Field-level checks.
   for (const { record, line } of records) {
     const constraint = constraints.get(record.name);
-    if (!constraint || (!constraint.fields && !constraint.variants)) {
+    if (!constraint) {
+      continue;
+    }
+    // A card documented but not implemented in FLUKA: warn once and skip its
+    // field checks — validating fields of a card that does nothing is just noise.
+    if (constraint.notAvailable) {
+      diagnostics.push({
+        line,
+        startCol: 0,
+        endCol: record.name.length,
+        message: `${record.name} is not available in FLUKA4 — the manual marks this card "NOT IMPLEMENTED YET".`,
+        severity: 'warning',
+        code: CONSTRAINT_RULE.NOT_AVAILABLE
+      });
+      continue;
+    }
+    if (!constraint.fields && !constraint.variants) {
       continue;
     }
     for (const field of effectiveFields(constraint, record)) {
@@ -572,7 +615,7 @@ export function validateFlukaConstraints(
   }
   for (const { record, line } of records) {
     const constraint = constraints.get(record.name);
-    if (!constraint) {
+    if (!constraint || constraint.notAvailable) {
       continue;
     }
     // Report a duplicate only on its second occurrence (not on the first).

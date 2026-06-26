@@ -49,6 +49,113 @@
           "FLOOD"
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "SDUM",
+          "blank": true
+        },
+        "label": "beam spot (blank)",
+        "fields": [
+          {
+            "id": "WHAT(6)",
+            "ignored": true
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "NEGATIVE"
+          ]
+        },
+        "label": "beam spot (NEGATIVE)",
+        "fields": [
+          {
+            "id": "WHAT(6)",
+            "ignored": true
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "SPHE-VOL"
+          ]
+        },
+        "label": "spherical-volume source",
+        "fields": [
+          {
+            "id": "WHAT(3)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(4)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(5)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(6)",
+            "ignored": true
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "CYLI-VOL"
+          ]
+        },
+        "label": "cylindrical-volume source",
+        "fields": [
+          {
+            "id": "WHAT(5)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(6)",
+            "ignored": true
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "FLOOD"
+          ]
+        },
+        "label": "flood source",
+        "fields": [
+          {
+            "id": "WHAT(2)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(3)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(4)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(5)",
+            "ignored": true
+          },
+          {
+            "id": "WHAT(6)",
+            "ignored": true
+          }
+        ]
+      }
     ]
   },
   {
@@ -606,6 +713,28 @@
     "name": "USRBDX",
     "fields": [
       {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          1,
+          -1,
+          2,
+          -2,
+          11,
+          9,
+          12,
+          8,
+          101,
+          99,
+          102,
+          98,
+          111,
+          109,
+          112,
+          108
+        ]
+      },
+      {
         "id": "WHAT(2)",
         "type": "real",
         "allowName": true
@@ -971,6 +1100,7 @@
   },
   {
     "name": "EXPTRANS",
+    "notAvailable": true,
     "fields": [
       {
         "id": "WHAT(3)",

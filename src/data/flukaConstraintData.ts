@@ -124,6 +124,32 @@ function reals(from: number, to: number): FieldConstraint[] {
 }
 
 /**
+ * The closed set of valid USRBDX WHAT(1) codes (manual 7.22.88): the composite
+ * `i1 + i2*10 + i3*100` with `i1 ∈ {1,-1,2,-2}` (binning), `i2 ∈ {0,1}` (one/two
+ * way) and `i3 ∈ {0,1}` (current/fluence). Generated from the formula so the set
+ * is self-documenting and exhaustive (16 values).
+ */
+function usrbdxCodes(): number[] {
+  const codes: number[] = [];
+  for (const i3 of [0, 1]) {
+    for (const i2 of [0, 1]) {
+      for (const i1 of [1, -1, 2, -2]) {
+        codes.push(i1 + i2 * 10 + i3 * 100);
+      }
+    }
+  }
+  return codes;
+}
+
+/** Valid USRBDX WHAT(1) binning codes (see {@link usrbdxCodes}). */
+const USRBDX_CODES = usrbdxCodes();
+
+/** Builds `ignored` field constraints for the given WHAT indices (unused in a mode). */
+function ignoredFields(...indices: number[]): FieldConstraint[] {
+  return indices.map((i) => ({ id: `WHAT(${i})`, ignored: true }));
+}
+
+/**
  * The curated card constraints. Grouped by area; ordered roughly by how common
  * each card is.
  */
@@ -141,10 +167,19 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
   },
   {
     // BEAMPOSit (7.22.6): WHAT(1-5) are coordinates/cosines/radii (numeric, sign
-    // depends on SDUM mode → no sign rule); WHAT(6) not used. SDUM selects the
-    // source shape (blank and the listed volume modes).
+    // depends on SDUM mode → no sign rule); SDUM selects the source shape. Each
+    // mode reads a different subset of the WHATs; the rest are silently ignored by
+    // FLUKA, so a value placed there gets an informational hint (manual lines
+    // 6695/6738/6792/6886). CART-VOL uses all six, so it has no variant.
     name: 'BEAMPOSI',
-    fields: [...reals(1, 5), { id: 'SDUM', type: 'name', allowed: BEAMPOS_MODES }]
+    fields: [...reals(1, 5), { id: 'SDUM', type: 'name', allowed: BEAMPOS_MODES }],
+    variants: [
+      { when: { field: 'SDUM', blank: true }, label: 'beam spot (blank)', fields: ignoredFields(6) },
+      { when: { field: 'SDUM', equals: ['NEGATIVE'] }, label: 'beam spot (NEGATIVE)', fields: ignoredFields(6) },
+      { when: { field: 'SDUM', equals: ['SPHE-VOL'] }, label: 'spherical-volume source', fields: ignoredFields(3, 4, 5, 6) },
+      { when: { field: 'SDUM', equals: ['CYLI-VOL'] }, label: 'cylindrical-volume source', fields: ignoredFields(5, 6) },
+      { when: { field: 'SDUM', equals: ['FLOOD'] }, label: 'flood source', fields: ignoredFields(2, 3, 4, 5, 6) }
+    ]
   },
   {
     // BEAMAXES (7.22.5): WHAT(1-6) are direction cosines (numeric, any sign).
@@ -364,11 +399,12 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // USRBDX (7.22.88): WHAT(1) is a composite code (i1+i2*10+i3*100, dual sign) →
-    // left unconstrained; WHAT(2) particle (name/code); WHAT(3) output unit;
-    // WHAT(4-5) boundary regions (name or index). SDUM is a free detector name.
+    // USRBDX (7.22.88): WHAT(1) is the composite binning code i1+i2*10+i3*100, a
+    // closed 16-value set (see usrbdxCodes); WHAT(2) particle (name/code); WHAT(3)
+    // output unit; WHAT(4-5) boundary regions (name or index). SDUM = detector name.
     name: 'USRBDX',
     fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: USRBDX_CODES },
       { id: 'WHAT(2)', type: 'real', allowName: true },
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true },
@@ -511,9 +547,11 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // EXPTRANS (7.22.27): WHAT(3) is a region-or-name in both sign modes; the
-    // other WHATs flip meaning with the sign of WHAT(1) → left unconstrained.
+    // EXPTRANS (7.22.27): the manual marks this whole card "! NOT IMPLEMENTED YET !"
+    // (line 10817), so it has no effect in FLUKA4 — flagged via notAvailable, which
+    // also suppresses the (now moot) field checks.
     name: 'EXPTRANS',
+    notAvailable: true,
     fields: [{ id: 'WHAT(3)', type: 'real', allowName: true }]
   },
   {
