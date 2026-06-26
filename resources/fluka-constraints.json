@@ -298,6 +298,32 @@
         "id": "WHAT(6)",
         "type": "real"
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "SDUM",
+          "blank": true
+        },
+        "label": "uniform field (blank SDUM)",
+        "fields": [
+          {
+            "id": "WHAT(1)",
+            "type": "real",
+            "sign": "non-negative"
+          },
+          {
+            "id": "WHAT(2)",
+            "type": "real",
+            "sign": "non-negative"
+          },
+          {
+            "id": "WHAT(3)",
+            "type": "real",
+            "sign": "non-negative"
+          }
+        ]
+      }
     ]
   },
   {
@@ -489,8 +515,90 @@
     "name": "USRBIN",
     "fields": [
       {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "WHAT(1)",
+          "numMin": 10
+        },
+        "label": "track-length binning (WHAT(1) ≥ 10)",
+        "fields": [
+          {
+            "id": "WHAT(2)",
+            "type": "real",
+            "allowName": true,
+            "disallowed": [
+              "FISSIONS",
+              "HE-FISS",
+              "LE-FISS",
+              "NEU-BALA",
+              "X-MOMENT",
+              "Y-MOMENT",
+              "Z-MOMENT",
+              "ACTIVITY",
+              "ACTOMASS",
+              "NET-CHRG"
+            ],
+            "note": "with a track-length binning (WHAT(1) ≥ 10); it is only valid for point-wise binning (WHAT(1) < 10)"
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "WHAT(1)",
+          "numMax": 9
+        },
+        "label": "point-wise binning (WHAT(1) < 10)",
+        "fields": [
+          {
+            "id": "WHAT(2)",
+            "type": "real",
+            "allowName": true,
+            "disallowed": [
+              "SI1MEVNE",
+              "HADGT20M",
+              "HEHAD-EQ",
+              "DOSE-EQ",
+              "THNEU-EQ"
+            ],
+            "note": "with a point-wise binning (WHAT(1) < 10); it is only valid for track-length binning (WHAT(1) ≥ 10)"
+          }
+        ]
       }
     ]
   },
@@ -498,8 +606,23 @@
     "name": "USRBDX",
     "fields": [
       {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
       }
     ]
   },
@@ -507,8 +630,26 @@
     "name": "USRTRACK",
     "fields": [
       {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          1,
+          -1
+        ]
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
       }
     ]
   },
@@ -516,8 +657,26 @@
     "name": "USRCOLL",
     "fields": [
       {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          1,
+          -1
+        ]
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
       }
     ]
   },
@@ -525,8 +684,78 @@
     "name": "USRYIELD",
     "fields": [
       {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "EVENTBIN",
+    "fields": [
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "AUXSCORE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "allowed": [
+          "USRBDX",
+          "USRBIN",
+          "EVENTBIN",
+          "USRTRACK",
+          "USRCOLL",
+          "USRYIELD",
+          "RESNUCLE"
+        ]
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
       }
     ]
   },
@@ -713,6 +942,358 @@
           "UNKNOWN",
           "SCRATCH",
           "READONLY"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "BIASING",
+    "fields": [
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PRINT",
+          "NOPRINT",
+          "USER",
+          "NOUSER",
+          "RRPRONLY",
+          "PRIMARY",
+          "NOPRIMAR"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "EXPTRANS",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "LAM-BIAS",
+    "fields": [
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "DCDRBIAS",
+          "DCY-DIRE",
+          "GDECAY",
+          "DECPRI",
+          "DECALL",
+          "INEPRI",
+          "INEALL"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LOW-BIAS",
+    "fields": [
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "sign": "positive",
+        "max": 1
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "WW-FACTO",
+    "fields": [
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "WW-THRES",
+    "fields": [
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PRIMARY",
+          "NOPRIMAR"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "SCORE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "DISCARD",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "HI-PROPE",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "IONTRANS",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "ELCFIELD",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real"
+      }
+    ]
+  },
+  {
+    "name": "MUPHOTON",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          -1,
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "PAIRBREM",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowedNumbers": [
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      }
+    ]
+  },
+  {
+    "name": "PHOTONUC",
+    "fields": [
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "ELECTNUC",
+          "MUMUPAIR",
+          "MUMUPRIM"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "EMFFIX",
+    "fields": [
+      {
+        "id": "WHAT(1)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PRINT",
+          "NOPRINT"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "IONFLUCT",
+    "fields": [
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true
+      },
+      {
+        "id": "SDUM",
+        "type": "name",
+        "allowed": [
+          "PRIM-ION"
         ]
       }
     ]

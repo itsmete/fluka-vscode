@@ -208,6 +208,76 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'skips a USRBIN continuation card (& in SDUM) — no false positives',
+    run: () => {
+      // The second card carries mesh bounds, not first-card fields; WHAT(1)=-50
+      // must NOT be checked against the binning-code set.
+      const first = card('USRBIN', ['10.0', 'ENERGY', '21.0'], 'eDep');
+      const cont = card('USRBIN', ['-50.0', '-50.0', '-10.0', '100.0', '100.0', '60.0'], '&');
+      assert.deepStrictEqual(codesFor(first + '\n' + cont), []);
+    }
+  },
+  {
+    name: 'flags an out-of-range USRBIN binning code and accepts a valid one',
+    run: () => {
+      assert.ok(codesFor(card('USRBIN', ['25.0', 'ENERGY', '21.0'], 'eDep')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('USRBIN', ['11.0', 'ENERGY', '21.0'], 'eDep')), []);
+    }
+  },
+  {
+    name: 'flags mode-forbidden USRBIN WHAT(2)/WHAT(1) combinations',
+    run: () => {
+      // FISSIONS is point-wise only: invalid with track-length binning (WHAT(1) ≥ 10).
+      assert.ok(codesFor(card('USRBIN', ['10.0', 'FISSIONS', '21.0'], 'fis')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('USRBIN', ['0.0', 'FISSIONS', '21.0'], 'fis')), []);
+      // DOSE-EQ is track-length only: invalid with point-wise binning (WHAT(1) < 10).
+      assert.ok(codesFor(card('USRBIN', ['0.0', 'DOSE-EQ', '21.0'], 'deq')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('USRBIN', ['10.0', 'DOSE-EQ', '21.0'], 'deq')), []);
+    }
+  },
+  {
+    name: 'applies MGNFIELD positivity only for a blank (uniform-field) SDUM',
+    run: () => {
+      // Blank SDUM = uniform field: WHAT(1) (max angle) must not be negative.
+      assert.ok(
+        codesFor(card('MGNFIELD', ['-1.0', '0.05', '0.1', '0.0', '0.0', '2.0'])).includes(CONSTRAINT_RULE.SIGN)
+      );
+      assert.deepStrictEqual(codesFor(card('MGNFIELD', ['30.0', '0.05', '0.1', '0.0', '0.0', '2.0'])), []);
+      // Non-blank transformation-name SDUM: WHAT(1) is a signed strength → no sign rule.
+      assert.deepStrictEqual(codesFor(card('MGNFIELD', ['-1.0', '0.0', '2.0'], 'DIPOLE')), []);
+    }
+  },
+  {
+    name: 'enforces the USRTRACK lin/log binning code set',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('USRTRACK', ['-1.0', 'NEUTRON', '-21.0', '3.0'])), []);
+      assert.ok(codesFor(card('USRTRACK', ['2.0', 'NEUTRON', '-21.0', '3.0'])).includes(CONSTRAINT_RULE.ENUM));
+    }
+  },
+  {
+    name: 'accepts AUXSCORE estimator by name or code, flags invalid ones',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('AUXSCORE', ['USRBIN', 'PROTON'], 'AMB74')), []);
+      assert.deepStrictEqual(codesFor(card('AUXSCORE', ['2.0', 'PROTON'])), []);
+      assert.ok(codesFor(card('AUXSCORE', ['9.0', 'PROTON'])).includes(CONSTRAINT_RULE.ENUM));
+      assert.ok(codesFor(card('AUXSCORE', ['NOPE', 'PROTON'])).includes(CONSTRAINT_RULE.ENUM));
+    }
+  },
+  {
+    name: 'validates new biasing/physics SDUM enums and material ranges',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('BIASING', ['1.0', '2.0', '5.0', 'REG1'], 'PRINT')), []);
+      assert.ok(codesFor(card('BIASING', ['1.0', '2.0', '5.0', 'REG1'], 'NONSENSE')).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('LAM-BIAS', [], 'INEPRI')), []);
+      assert.ok(codesFor(card('LAM-BIAS', [], 'BOGUS')).includes(CONSTRAINT_RULE.ENUM));
+      assert.ok(codesFor(card('MUPHOTON', ['3.0'])).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('MUPHOTON', ['2.0', '', '', '3.0', 'LEAD'])), []);
+      // LOW-BIAS survival probability must be ≤ 1.
+      assert.ok(codesFor(card('LOW-BIAS', ['1.0', '5.0', '1.5', 'REG1', 'REG2'])).includes(CONSTRAINT_RULE.RANGE));
+      assert.deepStrictEqual(codesFor(card('LOW-BIAS', ['1.0', '5.0', '0.5', 'REG1', 'REG2'])), []);
+    }
+  },
+  {
     name: 'produces no false positives on a broad valid input',
     run: () => {
       const text = [

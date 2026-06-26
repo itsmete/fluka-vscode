@@ -73,6 +73,44 @@ const ESTIMATOR_TYPES = ['EVENTBIN', 'RESNUCLE', 'USRBDX', 'USRBIN', 'USRCOLL', 
 /** Fortran open-status keywords accepted as the SDUM of OPEN (manual 7.22.53). */
 const OPEN_MODES = ['NEW', 'OLD', 'UNKNOWN', 'SCRATCH', 'READONLY'] as const;
 
+/** SDUM options of BIASING (manual 7.22.7); blank is also valid. */
+const BIASING_OPTIONS = ['PRINT', 'NOPRINT', 'USER', 'NOUSER', 'RRPRONLY', 'PRIMARY', 'NOPRIMAR'] as const;
+
+/** SDUM options of LAM-BIAS (manual 7.22.39); blank selects decay + inelastic biasing. */
+const LAMBIAS_OPTIONS = ['DCDRBIAS', 'DCY-DIRE', 'GDECAY', 'DECPRI', 'DECALL', 'INEPRI', 'INEALL'] as const;
+
+/** SDUM options of WW-THRES (manual 7.22.98); blank defaults to PRIMARY. */
+const WWTHRES_OPTIONS = ['PRIMARY', 'NOPRIMAR'] as const;
+
+/** SDUM options of PHOTONUC (manual 7.22.58); blank selects photonuclear interactions. */
+const PHOTONUC_OPTIONS = ['ELECTNUC', 'MUMUPAIR', 'MUMUPRIM'] as const;
+
+/** Estimator type *names* selectable as WHAT(1) of AUXSCORE (manual 7.22.3); numeric 1-6 also valid. */
+const AUXSCORE_ESTIMATORS = ['USRBDX', 'USRBIN', 'EVENTBIN', 'USRTRACK', 'USRCOLL', 'USRYIELD', 'RESNUCLE'] as const;
+
+/** Estimator type *codes* selectable as WHAT(1) of AUXSCORE (manual 7.22.3): 1=USRBDX … 6=RESNUCLEi. */
+const AUXSCORE_CODES = [1, 2, 3, 4, 5, 6] as const;
+
+/** USRTRACK/USRCOLL WHAT(1): +1 linear, -1 logarithmic energy binning (manual 7.22.94/7.22.90). */
+const LINLOG_BINNING = [1, -1] as const;
+
+/** USRBIN WHAT(1): all valid binning-type codes — 0-9 point-wise, 10-19 track-length (manual 7.22.89). */
+const USRBIN_BINNINGS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] as const;
+
+/**
+ * USRBIN WHAT(2) quantities valid ONLY with point-wise binning (WHAT(1) < 10);
+ * forbidden with track-length binning (manual 7.22.89, lines ~21359-21364).
+ */
+const USRBIN_POINTWISE_ONLY = [
+  'FISSIONS', 'HE-FISS', 'LE-FISS', 'NEU-BALA', 'X-MOMENT', 'Y-MOMENT', 'Z-MOMENT', 'ACTIVITY', 'ACTOMASS', 'NET-CHRG'
+] as const;
+
+/**
+ * USRBIN WHAT(2) quantities valid ONLY with track-length binning (WHAT(1) ≥ 10);
+ * forbidden with point-wise binning (manual 7.22.89, lines ~21281-21284).
+ */
+const USRBIN_TRACK_ONLY = ['SI1MEVNE', 'HADGT20M', 'HEHAD-EQ', 'DOSE-EQ', 'THNEU-EQ'] as const;
+
 /** A shared shape: a numeric output-unit field (always numeric, dual-signed → no sign rule). */
 const OUTPUT_UNIT: FieldConstraint = { id: 'WHAT(3)', type: 'real' };
 
@@ -209,11 +247,26 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
 
   // ----- Fields ------------------------------------------------------------
   {
-    // MGNFIELD (7.22.50): WHAT(1-6) numeric. The step/accuracy fields are only
-    // positive for a blank SDUM (uniform field); for a transformation-name SDUM
-    // the same columns change meaning, so no sign rule is applied.
+    // MGNFIELD (7.22.50): WHAT(1-6) numeric. Mode-dependent on SDUM: with a BLANK
+    // SDUM (uniform field) WHAT(1-3) are a max tracking angle, a boundary-step
+    // accuracy and a min step — none may be negative; WHAT(4-6) are Bx,By,Bz (any
+    // sign, 0 = use MAGFLD routine). With a non-blank transformation-name SDUM the
+    // same columns become a signed field strength / index / flag, so the sign rule
+    // must NOT apply — hence it lives in a blank-SDUM variant. (Manual lines
+    // 14482-14582; 0 is allowed as "use default", so the rule is non-negative.)
     name: 'MGNFIELD',
-    fields: reals(1, 6)
+    fields: reals(1, 6),
+    variants: [
+      {
+        when: { field: 'SDUM', blank: true },
+        label: 'uniform field (blank SDUM)',
+        fields: [
+          { id: 'WHAT(1)', type: 'real', sign: 'non-negative' },
+          { id: 'WHAT(2)', type: 'real', sign: 'non-negative' },
+          { id: 'WHAT(3)', type: 'real', sign: 'non-negative' }
+        ]
+      }
+    ]
   },
 
   // ----- Physics & transport ----------------------------------------------
@@ -271,15 +324,114 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
 
   // ----- Scoring -----------------------------------------------------------
   {
-    // USRBIN (7.22.94): WHAT(3) logical output unit (numeric). Other WHATs change
-    // meaning with the binning type; the SDUM is a free detector name.
+    // USRBIN (7.22.89): WHAT(1) binning-type code (0-9 point-wise, 10-19
+    // track-length); WHAT(2) scored particle/quantity (name or code); WHAT(3)
+    // logical output unit (numeric). Mode-dependent: certain WHAT(2) quantities
+    // are valid only point-wise (< 10) and others only track-length (≥ 10).
     name: 'USRBIN',
-    fields: [OUTPUT_UNIT]
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: USRBIN_BINNINGS },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT
+    ],
+    variants: [
+      {
+        when: { field: 'WHAT(1)', numMin: 10 },
+        label: 'track-length binning (WHAT(1) ≥ 10)',
+        fields: [
+          {
+            id: 'WHAT(2)',
+            type: 'real',
+            allowName: true,
+            disallowed: USRBIN_POINTWISE_ONLY,
+            note: 'with a track-length binning (WHAT(1) ≥ 10); it is only valid for point-wise binning (WHAT(1) < 10)'
+          }
+        ]
+      },
+      {
+        when: { field: 'WHAT(1)', numMax: 9 },
+        label: 'point-wise binning (WHAT(1) < 10)',
+        fields: [
+          {
+            id: 'WHAT(2)',
+            type: 'real',
+            allowName: true,
+            disallowed: USRBIN_TRACK_ONLY,
+            note: 'with a point-wise binning (WHAT(1) < 10); it is only valid for track-length binning (WHAT(1) ≥ 10)'
+          }
+        ]
+      }
+    ]
   },
-  { name: 'USRBDX', fields: [OUTPUT_UNIT] },
-  { name: 'USRTRACK', fields: [OUTPUT_UNIT] },
-  { name: 'USRCOLL', fields: [OUTPUT_UNIT] },
-  { name: 'USRYIELD', fields: [OUTPUT_UNIT] },
+  {
+    // USRBDX (7.22.88): WHAT(1) is a composite code (i1+i2*10+i3*100, dual sign) →
+    // left unconstrained; WHAT(2) particle (name/code); WHAT(3) output unit;
+    // WHAT(4-5) boundary regions (name or index). SDUM is a free detector name.
+    name: 'USRBDX',
+    fields: [
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT,
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // USRTRACK (7.22.94): WHAT(1) = +1 linear / -1 log binning; WHAT(2) particle;
+    // WHAT(3) output unit; WHAT(4) region (name/index, -1 = all regions).
+    name: 'USRTRACK',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: LINLOG_BINNING },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT,
+      { id: 'WHAT(4)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // USRCOLL (7.22.90): same field layout as USRTRACK.
+    name: 'USRCOLL',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: LINLOG_BINNING },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT,
+      { id: 'WHAT(4)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // USRYIELD (7.22.95): WHAT(1) composite (dual sign) → unconstrained; WHAT(2)
+    // particle; WHAT(3) output unit; WHAT(4-5) regions (name/index, negative
+    // sentinels valid). SDUM is a detector name (or BEAMDEF, which re-tasks the
+    // WHATs to numeric beam parameters — still tolerated by name/real fields).
+    name: 'USRYIELD',
+    fields: [
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT,
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // EVENTBIN (7.22.25): mirrors USRBIN but with a sign overload on WHAT(1)
+    // (negative = print only non-zero cells) → WHAT(1) left unconstrained.
+    // WHAT(2) scored particle/quantity; WHAT(3) output unit.
+    name: 'EVENTBIN',
+    fields: [
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      OUTPUT_UNIT
+    ]
+  },
+  {
+    // AUXSCORE (7.22.3): WHAT(1) selects the estimator to attach to — a code 1-6
+    // OR an estimator name; WHAT(2) particle/family filter (name/code, isotope
+    // codes are large negatives → no sign); WHAT(4-5) detector index range
+    // (name/index). SDUM (dose-conversion set) is left free (open list).
+    name: 'AUXSCORE',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: AUXSCORE_CODES, allowed: AUXSCORE_ESTIMATORS },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
 
   // ----- Activation & run --------------------------------------------------
   {
@@ -344,6 +496,159 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     fields: [
       { id: 'WHAT(1)', type: 'integer', sign: 'non-zero' },
       { id: 'SDUM', type: 'name', allowed: OPEN_MODES }
+    ]
+  },
+
+  // ----- Biasing -----------------------------------------------------------
+  {
+    // BIASING (7.22.7): heavily mode-dependent on the sign of WHAT(1), so only
+    // WHAT(4) (region/particle number or name, in both modes) and the SDUM
+    // keyword union are safe to constrain; blank SDUM is valid.
+    name: 'BIASING',
+    fields: [
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'SDUM', type: 'name', allowed: BIASING_OPTIONS }
+    ]
+  },
+  {
+    // EXPTRANS (7.22.27): WHAT(3) is a region-or-name in both sign modes; the
+    // other WHATs flip meaning with the sign of WHAT(1) → left unconstrained.
+    name: 'EXPTRANS',
+    fields: [{ id: 'WHAT(3)', type: 'real', allowName: true }]
+  },
+  {
+    // LAM-BIAS (7.22.39): four SDUM-selected layouts; only the SDUM keyword set
+    // (blank valid) is mode-independent and safe to enumerate.
+    name: 'LAM-BIAS',
+    fields: [{ id: 'SDUM', type: 'name', allowed: LAMBIAS_OPTIONS }]
+  },
+  {
+    // LOW-BIAS (7.22.40): single mode. WHAT(3) survival probability (> 0, ≤ 1);
+    // WHAT(4-5) region range (name or index).
+    name: 'LOW-BIAS',
+    fields: [
+      { id: 'WHAT(3)', type: 'real', sign: 'positive', max: 1 },
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // WW-FACTOr (7.22.96): WHAT(4-5) region range (name or index). SDUM is, by
+    // exception, a NUMBER (the weight-window profile), not a keyword → not
+    // constrained as a name/enum here.
+    name: 'WW-FACTO',
+    fields: [
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // WW-THRESh (7.22.98): WHAT(4-5) particle-number range (name or index); SDUM
+    // = PRIMARY / NOPRIMAR (blank defaults to PRIMARY).
+    name: 'WW-THRES',
+    fields: [
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true },
+      { id: 'SDUM', type: 'name', allowed: WWTHRES_OPTIONS }
+    ]
+  },
+  {
+    // SCORE (7.22.69): WHAT(1-4) are generalised particle/quantity codes or names
+    // (0 = empty slot); WHAT(5-6)/SDUM not used.
+    name: 'SCORE',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowName: true },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      { id: 'WHAT(3)', type: 'real', allowName: true },
+      { id: 'WHAT(4)', type: 'real', allowName: true }
+    ]
+  },
+
+  // ----- Source, ions & particle control ----------------------------------
+  {
+    // DISCARD (7.22.17): WHAT(1-6) are particle ids or names to discard; a
+    // leading minus cancels/undiscards, so no sign rule.
+    name: 'DISCARD',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowName: true },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
+      { id: 'WHAT(3)', type: 'real', allowName: true },
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true },
+      { id: 'WHAT(6)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // HI-PROPErt (7.22.35): WHAT(1) Z, WHAT(2) A, WHAT(3) excitation/isomer. The
+    // manual states only defaults (no explicit sign), and WHAT(3) flips meaning by
+    // sign → numeric type only, no sign rule.
+    name: 'HI-PROPE',
+    fields: reals(1, 3)
+  },
+  {
+    // IONTRANS (7.22.37): WHAT(1) is a discrete ion-transport flag spanning ≥1, 0
+    // and several negative codes → numeric only, no range. SDUM/other WHATs unused.
+    name: 'IONTRANS',
+    fields: [{ id: 'WHAT(1)', type: 'real' }]
+  },
+
+  // ----- Electromagnetic & nuclear physics --------------------------------
+  {
+    // ELCFIELD (7.22.18): WHAT(1-3) tracking-precision params, WHAT(4-6) Ex,Ey,Ez
+    // (any sign, 0 = use ELEFLD routine). All numeric; the manual states no sign
+    // constraint → numeric type only.
+    name: 'ELCFIELD',
+    fields: reals(1, 6)
+  },
+  {
+    // MUPHOTON (7.22.52): WHAT(1) flag in {-1,0,1,2}; WHAT(4-5) material range
+    // (name or index). WHAT(2-3) reserved → unconstrained.
+    name: 'MUPHOTON',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: [-1, 0, 1, 2] },
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // PAIRBREM (7.22.56): WHAT(1) flag in {0,±1,±2,±3}; WHAT(2-3) energy thresholds
+    // (any sign); WHAT(4-5) material range (name or index).
+    name: 'PAIRBREM',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowedNumbers: [-3, -2, -1, 0, 1, 2, 3] },
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true }
+    ]
+  },
+  {
+    // PHOTONUC (7.22.58): WHAT(4-5) material range (name or index); SDUM selects
+    // the interaction class (blank = photonuclear, or a listed keyword).
+    name: 'PHOTONUC',
+    fields: [
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true },
+      { id: 'SDUM', type: 'name', allowed: PHOTONUC_OPTIONS }
+    ]
+  },
+  {
+    // EMFFIX (7.22.22): repeating (material, fraction) triplets — WHAT(1/3/5) are
+    // a material number or name; SDUM = PRINT / NOPRINT (blank valid).
+    name: 'EMFFIX',
+    fields: [
+      { id: 'WHAT(1)', type: 'real', allowName: true },
+      { id: 'WHAT(3)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true },
+      { id: 'SDUM', type: 'name', allowed: ['PRINT', 'NOPRINT'] }
+    ]
+  },
+  {
+    // IONFLUCT (7.22.36): WHAT(4-5) material range (name or index); SDUM blank or
+    // PRIM-ION. The flag WHATs use tri-state/reset semantics → unconstrained.
+    name: 'IONFLUCT',
+    fields: [
+      { id: 'WHAT(4)', type: 'real', allowName: true },
+      { id: 'WHAT(5)', type: 'real', allowName: true },
+      { id: 'SDUM', type: 'name', allowed: ['PRIM-ION'] }
     ]
   }
 ];

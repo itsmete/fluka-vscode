@@ -2,7 +2,7 @@
   "name": "fluka-vscode",
   "displayName": "FLUKA",
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, diagnostics, hover and completion.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "mcakir",
   "icon" : "images/icon.png",
   "repository": {
