@@ -10,7 +10,7 @@ import {
   indexConstraints,
   parseFlukaNumber
 } from './flukaConstraints';
-import { nearestNumbers, roundedInt, withoutLeadingSign } from './quickFixHelpers';
+import { fieldBoxAtColumn, nearestNumbers, padFieldValue, roundedInt, withoutLeadingSign } from './quickFixHelpers';
 
 /** The VS Code language id contributed for FLUKA input files. */
 const FLUKA_LANGUAGE_ID = 'fluka';
@@ -100,8 +100,29 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
       case CONSTRAINT_RULE.NOT_AVAILABLE:
         return this.notAvailableFixes(document, diagnostic);
       case CONSTRAINT_RULE.IGNORED_FIELD:
+        // Blank the value with equal-length spaces — deleting it would slide the
+        // trailing fields/SDUM out of their fixed columns.
         return [
-          makeFix('Clear this field (it is ignored here)', (e) => e.delete(document.uri, diagnostic.range), diagnostic, true)
+          makeFix(
+            'Clear this unused field',
+            (e) =>
+              e.replace(
+                document.uri,
+                diagnostic.range,
+                ' '.repeat(diagnostic.range.end.character - diagnostic.range.start.character)
+              ),
+            diagnostic,
+            true
+          )
+        ];
+      case CONSTRAINT_RULE.SINGLETON:
+        return [
+          makeFix(
+            'Remove this duplicate card',
+            (e) => e.delete(document.uri, document.lineAt(diagnostic.range.start.line).rangeIncludingLineBreak),
+            diagnostic,
+            true
+          )
         ];
       case CONSTRAINT_RULE.PAIR:
         return this.pairFix(document, diagnostic);
@@ -122,15 +143,44 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
 
   /**
    * Resolves the base field constraint a diagnostic points at, from the card name
-   * (columns 1-8) and the column of the diagnostic. Mode-dependent (`allowed`,
-   * `allowedNumbers`, `min`/`max`) keys all live on base fields, so this is enough
-   * to re-derive replacement options for a quick fix.
+   * (columns 1-8) and the column of the diagnostic. The replacement-deriving keys
+   * (`allowed`, `allowedNumbers`, `min`/`max`) all live on base fields, so this is
+   * enough to re-derive a quick fix; variant-only keys (`ignored`/`sign`/
+   * `disallowed`) intentionally yield no replacement option.
    */
   private fieldFor(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): FieldConstraint | undefined {
     const lineText = document.lineAt(diagnostic.range.start.line).text;
     const card = lineText.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
     const fieldId = fieldIdAtColumn(diagnostic.range.start.character);
     return this.constraints.get(card)?.fields?.find((f) => f.id === fieldId);
+  }
+
+  /**
+   * Builds a width-preserving replacement that rewrites the *entire* fixed-column
+   * field the diagnostic points at, padded so the value fills it — so a
+   * length-changing edit never slides downstream WHAT/SDUM fields out of their
+   * columns. Returns `undefined` (fix declined) if the value is wider than the field.
+   *
+   * @param justify - `'right'` for numeric values (E10.0 convention), `'left'` for names.
+   */
+  private fieldReplaceFix(
+    document: vscode.TextDocument,
+    diagnostic: vscode.Diagnostic,
+    value: string,
+    justify: 'left' | 'right',
+    title: string,
+    preferred: boolean
+  ): vscode.CodeAction | undefined {
+    const box = fieldBoxAtColumn(diagnostic.range.start.character);
+    const padded = padFieldValue(value, box.width, justify);
+    if (padded === undefined) {
+      return undefined;
+    }
+    const line = diagnostic.range.start.line;
+    const lineLength = document.lineAt(line).text.length;
+    const end = Math.min(box.start + box.width, Math.max(lineLength, box.start));
+    const range = new vscode.Range(line, box.start, line, end);
+    return makeFix(title, (e) => e.replace(document.uri, range, padded), diagnostic, preferred);
   }
 
   /**
@@ -142,14 +192,11 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
     const field = this.fieldFor(document, diagnostic);
     const value = parseFlukaNumber(current);
     if (value !== undefined && field?.allowedNumbers && field.allowedNumbers.length > 0) {
-      return nearestNumbers(value, field.allowedNumbers, 3).map((code, index) =>
-        makeFix(
-          `Change code to ${code}`,
-          (e) => e.replace(document.uri, diagnostic.range, String(code)),
-          diagnostic,
-          index === 0
+      return nearestNumbers(value, field.allowedNumbers, 3)
+        .map((code, index) =>
+          this.fieldReplaceFix(document, diagnostic, String(code), 'right', `Change code to ${code}`, index === 0)
         )
-      );
+        .filter((action): action is vscode.CodeAction => action !== undefined);
     }
     return this.suggestionFixes(document, diagnostic, field?.allowed ?? [], 'option');
   }
@@ -165,14 +212,15 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
     if (value === undefined || value >= 0) {
       return [];
     }
-    return [
-      makeFix(
-        'Make value positive (remove minus sign)',
-        (e) => e.replace(document.uri, diagnostic.range, withoutLeadingSign(current)),
-        diagnostic,
-        true
-      )
-    ];
+    const fix = this.fieldReplaceFix(
+      document,
+      diagnostic,
+      withoutLeadingSign(current),
+      'right',
+      'Make value positive (remove minus sign)',
+      true
+    );
+    return fix ? [fix] : [];
   }
 
   /** Offers to round a non-integer value to the nearest integer. */
@@ -182,9 +230,8 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
       return [];
     }
     const rounded = roundedInt(value);
-    return [
-      makeFix(`Round to ${rounded}`, (e) => e.replace(document.uri, diagnostic.range, rounded), diagnostic, true)
-    ];
+    const fix = this.fieldReplaceFix(document, diagnostic, rounded, 'right', `Round to ${rounded}`, true);
+    return fix ? [fix] : [];
   }
 
   /** Offers to clamp an out-of-range value to the violated bound. */
@@ -194,13 +241,14 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
     if (value === undefined || !field) {
       return [];
     }
-    const bound = field.min !== undefined && value < field.min ? field.min : field.max;
+    const hitMin = field.min !== undefined && value < field.min;
+    const bound = hitMin ? field.min : field.max;
     if (bound === undefined) {
       return [];
     }
-    return [
-      makeFix(`Set to ${bound}`, (e) => e.replace(document.uri, diagnostic.range, String(bound)), diagnostic, true)
-    ];
+    const title = `Clamp to ${hitMin ? 'minimum' : 'maximum'} (${bound})`;
+    const fix = this.fieldReplaceFix(document, diagnostic, String(bound), 'right', title, true);
+    return fix ? [fix] : [];
   }
 
   /** Offers to remove or comment out a card that FLUKA does not implement. */
@@ -226,19 +274,18 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
   ): vscode.CodeAction[] {
     const current = document.getText(diagnostic.range).trim();
     const suggestions = nearestMatches(current, candidates, { maxDistance: 100, maxResults: 3 });
-    return suggestions.map((suggestion, index) =>
-      makeFix(
-        `Change ${noun} to "${suggestion}"`,
-        (e) => e.replace(document.uri, diagnostic.range, suggestion),
-        diagnostic,
-        index === 0
+    return suggestions
+      .map((suggestion, index) =>
+        this.fieldReplaceFix(document, diagnostic, suggestion, 'left', `Change ${noun} to "${suggestion}"`, index === 0)
       )
-    );
+      .filter((action): action is vscode.CodeAction => action !== undefined);
   }
 
   /**
-   * Offers to insert the missing paired card (e.g. add GEOEND for GEOBEGIN) at
-   * the end of the document.
+   * Offers to insert the missing paired card (e.g. add GEOEND for GEOBEGIN, or a
+   * MATERIAL for a COMPOUND) at the end of the document, using the document's own
+   * line ending. GEOEND must terminate the geometry block, so its placement at
+   * EOF is flagged for review in the action title.
    */
   private pairFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
     const card = document.lineAt(diagnostic.range.start.line).text.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
@@ -246,10 +293,10 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
     if (!pair) {
       return [];
     }
+    const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+    const title = pair === 'GEOEND' ? 'Add a GEOEND card (review placement)' : `Add a ${pair} card`;
     const end = document.lineAt(document.lineCount - 1).range.end;
-    return [
-      makeFix(`Add a ${pair} card`, (e) => e.insert(document.uri, end, `\n${pair}`), diagnostic, true)
-    ];
+    return [makeFix(title, (e) => e.insert(document.uri, end, `${eol}${pair}`), diagnostic, true)];
   }
 
   /** Offers to replace a tab with spaces up to the next FLUKA tab stop. */

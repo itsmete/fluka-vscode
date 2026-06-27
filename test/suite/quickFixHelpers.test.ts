@@ -4,7 +4,13 @@
  * `npm run test:quickfix`.
  */
 import * as assert from 'assert';
-import { nearestNumbers, roundedInt, withoutLeadingSign } from '../../src/providers/quickFixHelpers';
+import {
+  fieldBoxAtColumn,
+  nearestNumbers,
+  padFieldValue,
+  roundedInt,
+  withoutLeadingSign
+} from '../../src/providers/quickFixHelpers';
 
 /** A named test case, run sequentially with a shared pass/fail tally. */
 interface Case {
@@ -45,6 +51,28 @@ const CASES: readonly Case[] = [
       assert.strictEqual(roundedInt(13.5), '14');
       assert.strictEqual(roundedInt(13.4), '13');
       assert.strictEqual(roundedInt(-2.6), '-3');
+    }
+  },
+  {
+    name: 'fieldBoxAtColumn maps a column to its fixed-column field',
+    run: () => {
+      assert.deepStrictEqual(fieldBoxAtColumn(0), { start: 0, width: 8 }); // card name
+      assert.deepStrictEqual(fieldBoxAtColumn(5), { start: 0, width: 8 });
+      assert.deepStrictEqual(fieldBoxAtColumn(10), { start: 10, width: 10 }); // WHAT(1)
+      assert.deepStrictEqual(fieldBoxAtColumn(15), { start: 10, width: 10 });
+      assert.deepStrictEqual(fieldBoxAtColumn(20), { start: 20, width: 10 }); // WHAT(2)
+      assert.deepStrictEqual(fieldBoxAtColumn(65), { start: 60, width: 10 }); // WHAT(6)
+      assert.deepStrictEqual(fieldBoxAtColumn(70), { start: 70, width: 10 }); // SDUM
+      assert.deepStrictEqual(fieldBoxAtColumn(79), { start: 70, width: 10 });
+    }
+  },
+  {
+    name: 'padFieldValue fills the field and declines overflow',
+    run: () => {
+      assert.strictEqual(padFieldValue('5', 10, 'right'), '         5');
+      assert.strictEqual(padFieldValue('PROTON', 10, 'left'), 'PROTON    ');
+      assert.strictEqual(padFieldValue('MATERIAL', 8, 'left'), 'MATERIAL');
+      assert.strictEqual(padFieldValue('TOOLONGVALUE', 8, 'left'), undefined);
     }
   }
 ];
