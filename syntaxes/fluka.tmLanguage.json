@@ -36,12 +36,12 @@
     "keywords": {
       "comment": "FLUKA command (card) keywords in columns 1-8. Listed longest-first; the trailing negative lookahead ensures the full token matches and is not a prefix of a longer name. GEOBEGIN/GEOEND are handled by the geometry block instead.",
       "name": "keyword.control.fluka",
-      "match": "^(ASSIGNMA|AUTOIMBS|AUXSCORE|BEAMAXES|BEAMPOSI|COMPOUND|CORRFACT|DCYSCORE|DCYTIMES|DEFAULTS|DELTARAY|ELCFIELD|EMF-BIAS|EVENTBIN|EVENTDAT|EXPTRANS|FLUKAFIX|HI-PROPE|IONFLUCT|IONTRANS|IRRPROFI|LAM-BIAS|LOW-BIAS|LOW-DOWN|LOW-NEUT|LOW-PWXS|MAT-PROP|MATERIAL|MCSTHRES|MGNCREAT|MGNFIELD|MUPHOTON|OPT-PROD|OPT-PROP|PAIRBREM|PART-THR|PHOTONUC|PLOTGEOM|POLARIZA|RAD-BIOL|RADDECAY|RANDOMIZ|RESNUCLE|ROT-DEFI|ROTPRBIN|SPECSOUR|SPOTBEAM|SPOTTRAN|STEPSIZE|STERNHEI|SYRASTEP|TCQUENCH|THRESHOL|TIME-CUT|TPSSCORE|USERDUMP|USERWEIG|USRGCALL|USRICALL|USROCALL|USRTRACK|USRYIELD|WW-FACTO|WW-PROFI|WW-THRES|BIASING|CRYSTAL|DISCARD|EMFFLUO|GCR-SPE|LOW-MAT|MGNDATA|MULSOPT|PHYSICS|PROFILE|SPOTDIR|SPOTPOS|USRCOLL|DETECT|DETGEB|EMFCUT|EMFFIX|EMFRAY|GLOBAL|SOURCE|USRBDX|USRBIN|FIXED|SCORE|START|TITLE|BEAM|FREE|OPEN|STOP|EMF)(?![A-Za-z0-9-])"
+      "match": "^(ASSIGNMA|AUTOIMBS|AUXSCORE|BEAMAXES|BEAMPOSI|BEAMPOS|COMPOUND|CORRFACT|DCYSCORE|DCYTIMES|DEFAULTS|DELTARAY|ELCFIELD|EMF-BIAS|EVENTBIN|EVENTDAT|EXPTRANS|FLUKAFIX|HI-PROPE|IONFLUCT|IONTRANS|IRRPROFI|LAM-BIAS|LOW-BIAS|LOW-DOWN|LOW-NEUT|LOW-PWXS|MAT-PROP|MATERIAL|MCSTHRES|MGNCREAT|MGNFIELD|MUPHOTON|OPT-PROD|OPT-PROP|PAIRBREM|PART-THR|PHOTONUC|PLOTGEOM|POLARIZA|RAD-BIOL|RADDECAY|RANDOMIZ|RESNUCLE|ROT-DEFI|ROTPRBIN|SPECSOUR|SPOTBEAM|SPOTTRAN|STEPSIZE|STERNHEI|SYRASTEP|TCQUENCH|THRESHOL|TIME-CUT|TPSSCORE|USERDUMP|USERWEIG|USRGCALL|USRICALL|USROCALL|USRTRACK|USRYIELD|WW-FACTO|WW-PROFI|WW-THRES|BIASING|CRYSTAL|DISCARD|EMFFLUO|GCR-SPE|LOW-MAT|MGNDATA|MULSOPT|PHYSICS|PROFILE|SPOTDIR|SPOTPOS|USRCOLL|DETECT|DETGEB|EMFCUT|EMFFIX|EMFRAY|GLOBAL|SOURCE|USRBDX|USRBIN|VOXELS|FIXED|SCORE|START|TITLE|BEAM|FREE|OPEN|STOP|EMF)(?![A-Za-z0-9-])"
     },
     "defaults-constants": {
-      "comment": "Well-known SDUM keywords for the DEFAULTS card (Chapter 7) and other option selectors; highlighted as language constants.",
+      "comment": "Well-known SDUM keywords for the DEFAULTS card (Chapter 7) and other option selectors; highlighted as language constants. Deliberately a loose, representative set matched anywhere — not column- or card-restricted.",
       "name": "constant.language.fluka",
-      "match": "\\b(PRECISIO|EM-CASCA|NEW-DEFA|CALORIME|HADROTHE|SHIELDIN|ICARUS|NEUTRONS|EET-TRAN)\\b"
+      "match": "\\b(PRECISIO|EM-CASCA|NEW-DEFA|CALORIME|HADROTHE|SHIELDIN|ICARUS|NEUTRONS|EET/TRAN|DAMAGE)\\b"
     },
     "materials": {
       "comment": "Pre-defined FLUKA materials (Chapter 5.2): 25 single-element materials plus the ICRU compounds. Matched as whole words anywhere they appear (e.g. on ASSIGNMA, MATERIAL or COMPOUND cards).",
@@ -54,7 +54,7 @@
       "match": "(?<![A-Za-z0-9_.])[-+]?(?:\\d+\\.\\d*|\\.\\d+|\\d+)(?:[eEdD][-+]?\\d+)?(?![A-Za-z0-9_])"
     },
     "sdum-column": {
-      "comment": "SDUM string field occupies columns 71-80. The fixed-length, line-anchored lookbehind asserts exactly 70 preceding characters (column 71); leading blanks inside the field are skipped and trailing blanks trimmed, so only the SDUM token is captured.",
+      "comment": "SDUM string field occupies columns 71-80. The fixed-length, line-anchored lookbehind asserts exactly 70 preceding characters (column 71); leading blanks inside the field are skipped and trailing blanks trimmed, so only the SDUM token is captured. This is position-only (not card-aware), so columns 71-80 of any line longer than 70 characters are coloured as a string — an accepted cosmetic limitation.",
       "match": "(?<=^.{70})\\s*(\\S.*?)\\s*$",
       "captures": {
         "1": { "name": "string.unquoted.sdum.fluka" }
@@ -84,9 +84,14 @@
           "match": "(\\bOR\\b|\\|)"
         },
         {
-          "comment": "LATTICE card may appear inside the geometry block (Chapter 8.2.10).",
+          "comment": "LATTICE / VOXELS cards may appear inside the geometry block (Chapter 8.2.10 / 8.2.11).",
           "name": "keyword.control.geometry.fluka",
-          "match": "^(LATTICE)(?![A-Za-z0-9-])"
+          "match": "^(LATTICE|VOXELS)(?![A-Za-z0-9-])"
+        },
+        {
+          "comment": "A bare END line terminates the body and region sections inside the geometry block. Scoped to the geometry block only, so it never colours an END substring elsewhere.",
+          "name": "keyword.control.geometry.fluka",
+          "match": "^\\s*END\\s*$"
         },
         { "include": "#inline-comment" },
         { "include": "#materials" },
