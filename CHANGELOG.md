@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to the FLUKA VS Code extension are documented here. The
+format is based on [Keep a Changelog](https://keepachangelog.com/), and the
+project follows semantic versioning.
+
+## [0.4.0]
+
+Correctness and robustness pass from a full audit of the extension.
+
+### Fixed
+
+- **Card recognition** — the common 7-character short form `BEAMPOS` is now
+  recognised (previously flagged "unknown card", never validated and not
+  highlighted). Added a card-name alias map and `VOXELS` highlighting.
+- **Free-format handling** — a `GLOBAL` card no longer silently disables all
+  validation; free format is now gated on `GLOBAL` WHAT(4)=2/3, and `FREE`/`FIXED`
+  toggle validation per region instead of for the whole document.
+- **In-line comments** — text after a `!` is stripped before parsing, so a
+  trailing comment is no longer read as WHAT/SDUM data or counted toward the line
+  length.
+- **Quick fixes** — value and option fixes now rewrite the whole 10-column field
+  (padded to width) instead of the trimmed token, so they never shift downstream
+  fields out of their columns. Added "Remove this duplicate card" and made paired
+  -card insertion respect the document's line ending.
+- **False positives removed** — relaxed rules the manual does not require:
+  `GEOBEGIN` WHAT(2)=0, `LATTICE` WHAT(4)/`ASSIGNMA` WHAT(1)-(2) blank,
+  `USRTRACK`/`USRCOLL` binning magnitude, `LOW-BIAS` WHAT(3)=0, `IONFLUCT` SDUM,
+  unsupported `BEAM`/`RANDOMIZ`/`START` singletons and `START` sign rules. The
+  >80-column check now ignores trailing whitespace, and `parseFlukaNumber` accepts
+  Fortran implicit-exponent reals (`1.5+3`). A free-text filename line after
+  `OPEN`/`PLOTGEOM` is no longer mistaken for a card typo.
+- **Hover text** — fixed garbled summaries (stray "No", absorbed continuation
+  /sub-header text) in the generated card documentation.
+- **Messages** — clearer, consistent wording (single product name, grammatical
+  suggestion lists, mode-labelled ignored-field hints).
+
+### Added
+
+- End-to-end test asserting the sample fixture produces zero diagnostics, and a
+  parity test guarding that the shipped JSON resources match their sources.
+- README, this changelog, an `.editorconfig`, and a CI workflow.
+
+### Changed
+
+- Default `npm test` now runs the unit suite (the previous target referenced a
+  non-existent runner); the package build regenerates resources first.
+
+## [0.3.0]
+
+- Mode-dependent constraint engine and expansion to 53 cards.
+- Flag not-implemented cards and mode-unused fields; enriched quick fixes.
+
+## [0.2.0]
+
+- Card-name typo detection with quick fixes; constraint coverage to 35 cards.
+
+## [0.1.0]
+
+- Initial release: TextMate grammar, fixed-column diagnostics, hover from the
+  FLUKA manual, and card-name completion with templates.

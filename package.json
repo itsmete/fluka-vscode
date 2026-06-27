@@ -2,7 +2,7 @@
   "name": "fluka-vscode",
   "displayName": "FLUKA",
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, diagnostics, hover and completion.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "mcakir",
   "icon" : "images/icon.png",
   "repository": {
@@ -52,13 +52,13 @@
     ]
   },
   "scripts": {
-    "vscode:prepublish": "npm run compile",
+    "vscode:prepublish": "npm run gen:constraints && npm run gen:docs && npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "gen:docs": "tsc -p ./ && node ./out/scripts/generateCardDocs.js",
     "gen:constraints": "tsc -p ./ && node ./out/scripts/generateConstraints.js",
     "pretest": "npm run compile",
-    "test": "node ./out/test/runTest.js",
+    "test": "npm run test:unit",
     "test:grammar": "npm run compile && node ./out/test/suite/grammar.test.js",
     "test:diagnostics": "npm run compile && node ./out/test/suite/diagnostics.test.js",
     "test:hover": "npm run compile && node ./out/test/suite/hover.test.js",
@@ -67,7 +67,8 @@
     "test:constraints": "npm run compile && node ./out/test/suite/constraints.test.js",
     "test:editdistance": "npm run compile && node ./out/test/suite/editDistance.test.js",
     "test:quickfix": "npm run compile && node ./out/test/suite/quickFixHelpers.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js && node ./out/test/suite/quickFixHelpers.test.js"
+    "test:e2e": "npm run compile && node ./out/test/suite/e2e.test.js",
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js && node ./out/test/suite/quickFixHelpers.test.js && node ./out/test/suite/e2e.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",

@@ -19,7 +19,7 @@ END
 GEOEND
 ASSIGNMA    BLCKHOLE     BLACK
 ASSIGNMA    BERYLLIU    TARGET
-MATERIAL          4.0                 1.848                          BERYLLIU
+MATERIAL          4.0                 1.848                           BERYLLIU
 RANDOMIZ          1.0
 START        5000.0
 STOP

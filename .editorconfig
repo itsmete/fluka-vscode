@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{ts,js,json}]
+indent_size = 2
+
+# FLUKA input is a fixed-column format: never use tabs, keep lines within 80
+# columns, and do not trim trailing whitespace (column padding can be intentional).
+[*.inp]
+indent_style = space
+trim_trailing_whitespace = false
+max_line_length = 80

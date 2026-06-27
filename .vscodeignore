@@ -11,6 +11,8 @@ out/scripts/**
 .gitattributes
 tsconfig.json
 .claude/**
+.github/**
+.editorconfig
 CLAUDE.md
 FLUKA_Manual.txt
 **/.eslintrc.json
