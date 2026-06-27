@@ -248,10 +248,13 @@ const CASES: readonly Case[] = [
     }
   },
   {
-    name: 'enforces the USRTRACK lin/log binning code set',
+    name: 'accepts any-magnitude USRTRACK/USRCOLL binning sign (no closed code set)',
     run: () => {
+      // WHAT(1) sign selects linear (>0) / logarithmic (<0); the magnitude is
+      // free, so 2.0 is a valid linear binning and must not be flagged.
       assert.deepStrictEqual(codesFor(card('USRTRACK', ['-1.0', 'NEUTRON', '-21.0', '3.0'])), []);
-      assert.ok(codesFor(card('USRTRACK', ['2.0', 'NEUTRON', '-21.0', '3.0'])).includes(CONSTRAINT_RULE.ENUM));
+      assert.deepStrictEqual(codesFor(card('USRTRACK', ['2.0', 'NEUTRON', '-21.0', '3.0'])), []);
+      assert.deepStrictEqual(codesFor(card('USRCOLL', ['1.0', 'NEUTRON', '-21.0', '3.0'])), []);
     }
   },
   {
@@ -300,6 +303,65 @@ const CASES: readonly Case[] = [
       // Blank unused fields are fine, and CART-VOL uses all six WHATs (no hint).
       assert.deepStrictEqual(codesFor(card('BEAMPOSI', ['1.0', '2.0'], 'SPHE-VOL')), []);
       assert.deepStrictEqual(codesFor(card('BEAMPOSI', ['1.0', '2.0', '3.0', '4.0', '5.0', '6.0'], 'CART-VOL')), []);
+    }
+  },
+  {
+    name: 'parseFlukaNumber accepts Fortran implicit-exponent reals',
+    run: () => {
+      assert.strictEqual(parseFlukaNumber('1.5+3'), 1500);
+      assert.strictEqual(parseFlukaNumber('6.02-7'), 6.02e-7);
+      assert.strictEqual(parseFlukaNumber('-50.0'), -50);
+    }
+  },
+  {
+    name: 'recognises the BEAMPOS short form and validates it as BEAMPOSI',
+    run: () => {
+      // BEAMPOS (7-char) must NOT be flagged unknown and must get BEAMPOSI rules.
+      assert.deepStrictEqual(codesFor(card('BEAMPOS', ['0.0', '0.0', '-50.0'])), []);
+      const codes = codesFor(card('BEAMPOS', ['0.0', '0.0', '0.0', '1.0'], 'SPHE-VOL'));
+      assert.ok(codes.includes(CONSTRAINT_RULE.IGNORED_FIELD), 'alias did not inherit BEAMPOSI variants');
+    }
+  },
+  {
+    name: 'accepts GEOBEGIN WHAT(2) = 0.0 (request the default accuracy)',
+    run: () => {
+      const text = card('GEOBEGIN', ['', '0.0'], 'COMBNAME') + '\n' + card('GEOEND');
+      assert.deepStrictEqual(codesFor(text), []);
+    }
+  },
+  {
+    name: 'GLOBAL disables checks only when WHAT(4) requests free format',
+    run: () => {
+      // Fixed-format GLOBAL (WHAT(4) blank): the rest of the document is still checked.
+      const fixed = card('GLOBAL', ['20000.0']) + '\n' + card('DEFAULTS', [], 'NOPE');
+      assert.ok(codesFor(fixed).includes(CONSTRAINT_RULE.ENUM), 'fixed GLOBAL wrongly disabled checks');
+      // GLOBAL WHAT(4)=2 requests free format: column checks are skipped.
+      const free = card('GLOBAL', ['', '', '', '2.0']) + '\n' + card('DEFAULTS', [], 'NOPE');
+      assert.deepStrictEqual(codesFor(free), []);
+    }
+  },
+  {
+    name: 'FREE disables checks until a FIXED card re-enables them',
+    run: () => {
+      const text = ['FREE', card('DEFAULTS', [], 'NOPE'), 'FIXED', card('MATERIAL', ['13.5'], 'X')].join('\n');
+      const codes = codesFor(text);
+      assert.ok(!codes.includes(CONSTRAINT_RULE.ENUM), 'free-format DEFAULTS should be skipped');
+      assert.ok(codes.includes(CONSTRAINT_RULE.INTEGER), 'post-FIXED MATERIAL should be checked');
+    }
+  },
+  {
+    name: 'strips an in-line ! comment before parsing card fields',
+    run: () => {
+      // Without stripping, "!density…" lands in WHAT(3) and TYPE-errors on a real field.
+      const line = 'MATERIAL'.padEnd(10, ' ') + '13.0'.padEnd(20, ' ') + '!density 2.70 comment';
+      assert.deepStrictEqual(codesFor(line), []);
+    }
+  },
+  {
+    name: 'does not flag a free-text filename line after OPEN (but does after SCRATCH)',
+    run: () => {
+      assert.deepStrictEqual(codesFor(card('OPEN', ['21.0'], 'NEW') + '\nrandom.out'), []);
+      assert.ok(codesFor(card('OPEN', ['21.0'], 'SCRATCH') + '\nMATERAIL').includes(CONSTRAINT_RULE.UNKNOWN_CARD));
     }
   },
   {

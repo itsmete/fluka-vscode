@@ -36,7 +36,7 @@ export const FLUKA_COLUMNS = {
  * applies to a line (text/continuation/region lines are not commands).
  */
 export const CARD_KEYWORDS: ReadonlySet<string> = new Set([
-  'ASSIGNMA', 'AUTOIMBS', 'AUXSCORE', 'BEAM', 'BEAMAXES', 'BEAMPOSI', 'BIASING',
+  'ASSIGNMA', 'AUTOIMBS', 'AUXSCORE', 'BEAM', 'BEAMAXES', 'BEAMPOS', 'BEAMPOSI', 'BIASING',
   'COMPOUND', 'CORRFACT', 'CRYSTAL', 'DCYSCORE', 'DCYTIMES', 'DEFAULTS',
   'DELTARAY', 'DETECT', 'DETGEB', 'DISCARD', 'ELCFIELD', 'EMF', 'EMF-BIAS',
   'EMFCUT', 'EMFFIX', 'EMFFLUO', 'EMFRAY', 'EVENTBIN', 'EVENTDAT', 'EXPTRANS',
@@ -53,6 +53,41 @@ export const CARD_KEYWORDS: ReadonlySet<string> = new Set([
   'USRICALL', 'USROCALL', 'USRTRACK', 'USRYIELD', 'WW-FACTO', 'WW-PROFI',
   'WW-THRES'
 ]);
+
+/**
+ * Card-name aliases: short spellings FLUKA accepts that are not the ≤8-column
+ * truncation used as a constraint key. A FLUKA card keyword is the part inside
+ * the manual's `{...}` braces; the lowercase suffix is optional. For BEAMPOSit
+ * the minimal keyword is the 7-character `BEAMPOS`, while the constraint table is
+ * keyed by the 8-column truncation `BEAMPOSI`, so the two must be reconciled.
+ */
+export const CARD_ALIASES: ReadonlyMap<string, string> = new Map([['BEAMPOS', 'BEAMPOSI']]);
+
+/**
+ * Maps a recognised card name to its canonical (constraint-table) name, so a
+ * valid short spelling resolves to the same rules as its full form.
+ *
+ * @param name - A card name already known to be in {@link CARD_KEYWORDS}.
+ * @returns The canonical card name (unchanged when there is no alias).
+ */
+export function canonicalCardName(name: string): string {
+  return CARD_ALIASES.get(name) ?? name;
+}
+
+/**
+ * Strips an in-line comment from a single line. In FLUKA, an exclamation mark
+ * replaces everything from it to end-of-line with blanks (FLUKA_Manual.txt
+ * §1.2), so the text after `!` is a comment and must not be parsed as data or
+ * counted toward the line length. Truncating at the first `!` is equivalent to
+ * blank-filling for parsing, since trailing blanks are trimmed.
+ *
+ * @param line - The raw line text (line terminator already stripped).
+ * @returns The line with any in-line comment removed.
+ */
+export function stripInlineComment(line: string): string {
+  const bang = line.indexOf('!');
+  return bang === -1 ? line : line.slice(0, bang);
+}
 
 /** Severity of a FLUKA diagnostic, decoupled from `vscode.DiagnosticSeverity`. */
 export type FlukaSeverity = 'error' | 'warning' | 'information';
@@ -115,20 +150,24 @@ function analyzeLine(line: string, lineNumber: number, sink: FlukaDiagnostic[]):
         line: lineNumber,
         startCol: i,
         endCol: i + 1,
-        message: 'Tab character breaks FLUKA fixed-column format. Use spaces so columns stay aligned.',
+        message: 'Tab character breaks the FLUKA4 fixed-column format. Use spaces so columns stay aligned.',
         severity: 'error',
         code: FLUKA_RULE.TAB
       });
     }
   }
 
-  // Rule 2 — characters beyond column 80 are silently ignored by FLUKA.
-  if (line.length > FLUKA_COLUMNS.MAX_LENGTH) {
+  // Rule 2 — characters beyond column 80 are silently ignored by FLUKA4. Trailing
+  // whitespace is harmless (FLUKA4 ignores it), so the check is based on the last
+  // non-blank column, not the raw length — a card padded past column 80 with only
+  // spaces must not be flagged.
+  const significantLength = line.replace(/\s+$/, '').length;
+  if (significantLength > FLUKA_COLUMNS.MAX_LENGTH) {
     sink.push({
       line: lineNumber,
       startCol: FLUKA_COLUMNS.MAX_LENGTH,
-      endCol: line.length,
-      message: `Line exceeds ${FLUKA_COLUMNS.MAX_LENGTH} columns; FLUKA ignores everything past column ${FLUKA_COLUMNS.MAX_LENGTH}.`,
+      endCol: significantLength,
+      message: `Line exceeds ${FLUKA_COLUMNS.MAX_LENGTH} columns; FLUKA4 ignores everything past column ${FLUKA_COLUMNS.MAX_LENGTH}.`,
       severity: 'warning',
       code: FLUKA_RULE.LINE_LENGTH
     });
@@ -161,9 +200,11 @@ export function analyzeFlukaDocument(text: string): FlukaDiagnostic[] {
   const diagnostics: FlukaDiagnostic[] = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
-    // Strip a trailing CR so CRLF documents are not reported as one column too long.
-    const line = lines[i].endsWith('\r') ? lines[i].slice(0, -1) : lines[i];
-    analyzeLine(line, i, diagnostics);
+    // Strip a trailing CR so CRLF documents are not reported as one column too
+    // long, then drop any in-line `!` comment so its text is not analysed as
+    // data (and tabs inside a comment are not flagged).
+    const bare = lines[i].endsWith('\r') ? lines[i].slice(0, -1) : lines[i];
+    analyzeLine(stripInlineComment(bare), i, diagnostics);
   }
   return diagnostics;
 }

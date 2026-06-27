@@ -18,7 +18,7 @@
  * input (a FREE or GLOBAL card), fixed-column parsing is unreliable and all
  * constraint checks are skipped.
  */
-import { CARD_KEYWORDS, FLUKA_COLUMNS, FlukaDiagnostic } from './flukaAnalysis';
+import { canonicalCardName, CARD_KEYWORDS, FLUKA_COLUMNS, FlukaDiagnostic, stripInlineComment } from './flukaAnalysis';
 import { nearestMatches } from './editDistance';
 
 /** The data type a numeric/string field is expected to hold. */
@@ -164,16 +164,21 @@ export function indexConstraints(constraints: readonly CardConstraint[]): Map<st
 }
 
 /**
- * Parses a FLUKA fixed-format real, accepting Fortran `D` exponents.
+ * Parses a FLUKA fixed-format real. Accepts Fortran `D` exponents and the
+ * letter-less implicit-exponent form a Fortran E-field reader allows
+ * (e.g. `1.5+3` = 1.5e3, `6.02-7` = 6.02e-7).
  *
  * @param token - A trimmed, non-empty field token.
  * @returns The numeric value, or `undefined` if the token is not a number.
  */
 export function parseFlukaNumber(token: string): number | undefined {
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+)?$/.test(token)) {
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+|[+-]\d+)?$/.test(token)) {
     return undefined;
   }
-  return Number(token.replace(/[dD]/, 'e'));
+  // Normalise Fortran exponents: `D`/`d` -> `e`, and a bare trailing signed
+  // exponent (digit/dot immediately followed by `+`/`-` and digits) -> `…e±n`.
+  const normalized = token.replace(/[dD]/, 'e').replace(/([0-9.])([+-]\d+)$/, '$1e$2');
+  return Number(normalized);
 }
 
 /** A field token together with the column span it occupies on its line. */
@@ -214,8 +219,8 @@ interface CardRecord {
  * @returns The parsed record, or `undefined` if the line is not a command card.
  */
 function parseCardRecord(line: string): CardRecord | undefined {
-  const name = line.slice(0, FLUKA_COLUMNS.CARD_END).trim();
-  if (!CARD_KEYWORDS.has(name)) {
+  const rawName = line.slice(0, FLUKA_COLUMNS.CARD_END).trim();
+  if (!CARD_KEYWORDS.has(rawName)) {
     return undefined;
   }
   const fields = new Map<string, FieldToken>();
@@ -224,7 +229,8 @@ function parseCardRecord(line: string): CardRecord | undefined {
     fields.set(`WHAT(${i + 1})`, readField(line.slice(start, start + FIELD_WIDTH), start));
   }
   fields.set('SDUM', readField(line.slice(FLUKA_COLUMNS.SDUM_START, FLUKA_COLUMNS.MAX_LENGTH), FLUKA_COLUMNS.SDUM_START));
-  return { name, fields };
+  // Resolve short spellings (e.g. BEAMPOS) to the canonical constraint key.
+  return { name: canonicalCardName(rawName), fields };
 }
 
 /**
@@ -292,7 +298,7 @@ function validateField(
     if (field.required) {
       sink.push({
         ...base,
-        message: `${card}: ${field.id} is required and must not be left blank.`,
+        message: `${card}: ${field.id} is required.`,
         code: CONSTRAINT_RULE.REQUIRED
       });
     }
@@ -301,12 +307,12 @@ function validateField(
 
   // A value placed in a field FLUKA does not read in the current mode is silently
   // ignored — never an error, but worth an informational hint, and no other check
-  // is meaningful on it.
+  // is meaningful on it. `note` carries the active mode's label (see effectiveFields).
   if (field.ignored) {
     sink.push({
       ...base,
       severity: 'information',
-      message: `${card}: ${field.id} is ignored in this mode${field.note ? ` ${field.note}` : ''}; FLUKA reads no value here.`,
+      message: `${card}: ${field.id} is not used${field.note ? ` for the ${field.note} option` : ''} and is silently ignored by FLUKA4.`,
       code: CONSTRAINT_RULE.IGNORED_FIELD
     });
     return;
@@ -330,7 +336,7 @@ function validateField(
     if (field.disallowed && field.disallowed.length > 0 && field.disallowed.map(enumKey).includes(enumKey(token.token))) {
       sink.push({
         ...base,
-        message: `${card}: ${field.id} = "${token.token}" is not allowed${field.note ? ` ${field.note}` : ''}.`,
+        message: `${card}: ${field.id} = "${token.token}" is not allowed here${field.note ? ` ${field.note}` : ''}.`,
         code: CONSTRAINT_RULE.ENUM
       });
       return;
@@ -353,7 +359,7 @@ function validateField(
     if (!field.allowedNumbers.includes(value)) {
       sink.push({
         ...base,
-        message: `${card}: ${field.id} = ${token.token} is not a valid code. Expected one of: ${field.allowedNumbers.join(', ')}.`,
+        message: `${card}: ${field.id} = ${token.token} is not a recognised option. Expected one of: ${field.allowedNumbers.join(', ')}.`,
         code: CONSTRAINT_RULE.ENUM
       });
       return;
@@ -400,14 +406,21 @@ function validateField(
 }
 
 /**
- * Returns `true` when the document uses free-format input, in which case the
- * fixed-column parsing this engine relies on is invalid and all checks are
- * skipped. A FREE card, or a GLOBAL card requesting free format, triggers this.
+ * Returns `true` when a GLOBAL card requests free-format input for all commands
+ * (WHAT(4) = 2 or 3, manual 7.22.31). A GLOBAL with the default WHAT(4) (1 =
+ * name-based fixed) or 4 (numeric fixed) keeps the document in fixed format, so
+ * its mere presence must NOT disable the column-based checks.
  *
  * @param records - The parsed card records of the document.
  */
-function isFreeFormat(records: readonly CardRecord[]): boolean {
-  return records.some((record) => record.name === 'FREE' || record.name === 'GLOBAL');
+function globalRequestsFreeFormat(records: readonly CardRecord[]): boolean {
+  return records.some((record) => {
+    if (record.name !== 'GLOBAL') {
+      return false;
+    }
+    const w4 = parseFlukaNumber(record.fields.get('WHAT(4)')?.token ?? '');
+    return w4 === 2 || w4 === 3;
+  });
 }
 
 /**
@@ -472,7 +485,13 @@ function effectiveFields(constraint: CardConstraint, record: CardRecord): FieldC
     if (selectorMatches(record, variant.when)) {
       for (const field of variant.fields) {
         const base = byId.get(field.id);
-        byId.set(field.id, base ? { ...base, ...field } : field);
+        let merged = base ? { ...base, ...field } : { ...field };
+        // For a field unused in this mode, carry the mode's label in `note` so the
+        // hint can name the concrete option instead of an abstract "mode".
+        if (merged.ignored && merged.note === undefined && variant.label !== undefined) {
+          merged = { ...merged, note: variant.label };
+        }
+        byId.set(field.id, merged);
       }
     }
   }
@@ -481,6 +500,22 @@ function effectiveFields(constraint: CardConstraint, record: CardRecord): FieldC
 
 /** Matches a card-name token at the start of a line (a card name starts in column 1 with a letter). */
 const LINE_CARD_TOKEN_RE = /^[A-Za-z][A-Za-z0-9-]*/;
+
+/**
+ * Joins choices into a grammatical English list: `a`, `a or b`, `a, b, or c`.
+ *
+ * @param items - The choices, in preferred order.
+ * @returns The formatted list.
+ */
+function formatChoices(items: readonly string[]): string {
+  if (items.length <= 1) {
+    return items[0] ?? '';
+  }
+  if (items.length === 2) {
+    return `${items[0]} or ${items[1]}`;
+  }
+  return `${items.slice(0, -1).join(', ')}, or ${items[items.length - 1]}`;
+}
 
 /**
  * Detects misspelled command cards — a fatal error in FLUKA. A line is only
@@ -497,6 +532,9 @@ function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
   const diagnostics: FlukaDiagnostic[] = [];
   let inGeometry = false;
   let previousWasTitle = false;
+  // A card whose following line is free text (not a card): OPEN's filename line
+  // and PLOTGEOM's title line. Such a line must not be near-miss checked.
+  let previousOpensFreeText = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -509,7 +547,8 @@ function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
       inGeometry = false;
     }
 
-    if (match && token !== '' && !inGeometry && !previousWasTitle && !CARD_KEYWORDS.has(token)) {
+    const onFreeTextLine = previousWasTitle || previousOpensFreeText;
+    if (match && token !== '' && !inGeometry && !onFreeTextLine && !CARD_KEYWORDS.has(token)) {
       // Short tokens demand an exact-ish match (distance 1) to avoid noise;
       // longer tokens may differ by up to 2 and still be an obvious typo.
       const maxDistance = token.length <= 5 ? 1 : 2;
@@ -520,7 +559,9 @@ function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
           line: i,
           startCol: 0,
           endCol: Math.min(match[0].length, FLUKA_COLUMNS.CARD_END),
-          message: `Unknown FLUKA card "${token}". Did you mean ${suggestions.join(', ')}?`,
+          message: `Unknown FLUKA4 card "${token}". Did you mean ${formatChoices(suggestions)}?`,
+          // 'warning', not 'error': this is a fuzzy near-miss guess, so a false
+          // positive must not look like a hard failure.
           severity: 'warning',
           code: CONSTRAINT_RULE.UNKNOWN_CARD
         });
@@ -532,6 +573,10 @@ function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
       inGeometry = true;
     }
     previousWasTitle = token === 'TITLE';
+    // PLOTGEOM is followed by a title line; OPEN by a filename line, except in
+    // SCRATCH mode (no filename). Read OPEN's SDUM from columns 71-80.
+    const openSdum = line.slice(FLUKA_COLUMNS.SDUM_START, FLUKA_COLUMNS.MAX_LENGTH).trim().toUpperCase();
+    previousOpensFreeText = token === 'PLOTGEOM' || (token === 'OPEN' && openSdum !== 'SCRATCH');
   }
 
   return diagnostics;
@@ -551,7 +596,9 @@ export function validateFlukaConstraints(
   constraints: Map<string, CardConstraint>
 ): FlukaDiagnostic[] {
   const diagnostics: FlukaDiagnostic[] = [];
-  const lines = text.split('\n').map((l) => (l.endsWith('\r') ? l.slice(0, -1) : l));
+  // Strip CR (CRLF) and any in-line `!` comment so comment text is never parsed
+  // as card data.
+  const lines = text.split('\n').map((l) => stripInlineComment(l.endsWith('\r') ? l.slice(0, -1) : l));
 
   // First pass: parse all command-card lines (skipping comments/continuations).
   const records: { record: CardRecord; line: number }[] = [];
@@ -567,15 +614,26 @@ export function validateFlukaConstraints(
     }
   }
 
-  if (isFreeFormat(records.map((r) => r.record))) {
-    return diagnostics;
-  }
-
-  // Likely card-name typos (fatal in FLUKA).
+  // Likely card-name typos (fatal in FLUKA) — format-independent, so always run.
   diagnostics.push(...detectUnknownCards(lines));
 
-  // Field-level checks.
+  // Field-level checks run only on fixed-format records: a GLOBAL WHAT(4)=2/3
+  // requests free format document-wide, and a FREE card switches to free format
+  // until a FIXED card switches back. In free format the fixed columns this
+  // engine relies on are no longer authoritative, so those records are skipped.
+  let freeFormat = globalRequestsFreeFormat(records.map((r) => r.record));
   for (const { record, line } of records) {
+    if (record.name === 'FREE') {
+      freeFormat = true;
+      continue;
+    }
+    if (record.name === 'FIXED') {
+      freeFormat = false;
+      continue;
+    }
+    if (freeFormat) {
+      continue;
+    }
     const constraint = constraints.get(record.name);
     if (!constraint) {
       continue;

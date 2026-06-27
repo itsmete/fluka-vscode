@@ -43,15 +43,32 @@ const CASES: readonly Case[] = [
     }
   },
   {
-    name: 'warns when a line exceeds 80 columns and ranges from column 80 to end',
+    name: 'warns when a non-blank character sits past column 80',
     run: () => {
-      const line = 'BEAM'.padEnd(85, ' ');
+      const line = 'BEAM'.padEnd(80, ' ') + 'XYZ';
       const diags = analyzeFlukaDocument(line);
       const long = onLine(diags, 0, FLUKA_RULE.LINE_LENGTH);
       assert.strictEqual(long.length, 1);
       assert.strictEqual(long[0].severity, 'warning');
       assert.strictEqual(long[0].startCol, 80);
-      assert.strictEqual(long[0].endCol, 85);
+      assert.strictEqual(long[0].endCol, 83);
+    }
+  },
+  {
+    name: 'does not warn for trailing whitespace past column 80',
+    run: () => {
+      // FLUKA ignores trailing blanks, so a space-padded line is not over-long.
+      assert.strictEqual(onLine(analyzeFlukaDocument('BEAM'.padEnd(90, ' ')), 0, FLUKA_RULE.LINE_LENGTH).length, 0);
+    }
+  },
+  {
+    name: 'ignores an in-line ! comment for length and tab checks',
+    run: () => {
+      // Comment text past column 80 must not warn about length.
+      const longComment = 'BEAM        -50.0' + ' '.repeat(50) + '! a trailing comment well past column 80 of the line';
+      assert.strictEqual(onLine(analyzeFlukaDocument(longComment), 0, FLUKA_RULE.LINE_LENGTH).length, 0);
+      // A tab inside the comment (after !) must not be flagged.
+      assert.strictEqual(onLine(analyzeFlukaDocument('BEAM      -50.0   ! note\twith tab'), 0, FLUKA_RULE.TAB).length, 0);
     }
   },
   {

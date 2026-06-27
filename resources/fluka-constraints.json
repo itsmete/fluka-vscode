@@ -1,7 +1,6 @@
 [
   {
     "name": "BEAM",
-    "singleton": true,
     "fields": [
       {
         "id": "WHAT(1)",
@@ -292,14 +291,12 @@
       {
         "id": "WHAT(1)",
         "type": "real",
-        "allowName": true,
-        "required": true
+        "allowName": true
       },
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true,
-        "required": true
+        "allowName": true
       },
       {
         "id": "WHAT(3)",
@@ -347,8 +344,7 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true,
-        "required": true
+        "allowName": true
       }
     ]
   },
@@ -359,8 +355,7 @@
     "fields": [
       {
         "id": "WHAT(2)",
-        "type": "real",
-        "sign": "positive"
+        "type": "real"
       },
       {
         "id": "SDUM",
@@ -760,11 +755,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "type": "real",
-        "allowedNumbers": [
-          1,
-          -1
-        ]
+        "type": "real"
       },
       {
         "id": "WHAT(2)",
@@ -787,11 +778,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "type": "real",
-        "allowedNumbers": [
-          1,
-          -1
-        ]
+        "type": "real"
       },
       {
         "id": "WHAT(2)",
@@ -890,23 +877,19 @@
   },
   {
     "name": "START",
-    "singleton": true,
     "fields": [
       {
         "id": "WHAT(1)",
-        "type": "real",
-        "sign": "positive"
+        "type": "real"
       },
       {
         "id": "WHAT(3)",
-        "type": "real",
-        "sign": "positive"
+        "type": "real"
       }
     ]
   },
   {
     "name": "RANDOMIZ",
-    "singleton": true,
     "fields": [
       {
         "id": "WHAT(1)",
@@ -1133,7 +1116,7 @@
       {
         "id": "WHAT(3)",
         "type": "real",
-        "sign": "positive",
+        "sign": "non-negative",
         "max": 1
       },
       {
@@ -1421,10 +1404,7 @@
       },
       {
         "id": "SDUM",
-        "type": "name",
-        "allowed": [
-          "PRIM-ION"
-        ]
+        "type": "name"
       }
     ]
   }

@@ -49,7 +49,7 @@ const EMFCUT_OPTIONS = ['PROD-CUT', 'PROMPT', 'DELAYED', 'ELPO-THR', 'ANNH-THR',
 /** SDUM options of MULSOPT (manual 7.22.49); blank (per-material mode) is also valid. */
 const MULSOPT_OPTIONS = ['GLOBAL', 'GLOBEMF', 'GLOBHAD', 'FANO-ON', 'FANO-OFF', 'MLSH-ON', 'MLSH-OFF'] as const;
 
-/** SDUM processes selected by the PHYSICS card (manual 7.22.57). */
+/** SDUM processes selected by the PHYSICS card (manual 7.22.59). */
 const PHYSICS_OPTIONS = [
   'CHARMDEC',
   'COALESCE',
@@ -90,9 +90,6 @@ const AUXSCORE_ESTIMATORS = ['USRBDX', 'USRBIN', 'EVENTBIN', 'USRTRACK', 'USRCOL
 
 /** Estimator type *codes* selectable as WHAT(1) of AUXSCORE (manual 7.22.3): 1=USRBDX … 6=RESNUCLEi. */
 const AUXSCORE_CODES = [1, 2, 3, 4, 5, 6] as const;
-
-/** USRTRACK/USRCOLL WHAT(1): +1 linear, -1 logarithmic energy binning (manual 7.22.94/7.22.90). */
-const LINLOG_BINNING = [1, -1] as const;
 
 /** USRBIN WHAT(1): all valid binning-type codes — 0-9 point-wise, 10-19 track-length (manual 7.22.89). */
 const USRBIN_BINNINGS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] as const;
@@ -159,7 +156,6 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // BEAM (7.22.4): WHAT(1) imperatively required (>0 momentum / <0 energy);
     // must be present and non-zero. SDUM is the beam particle name.
     name: 'BEAM',
-    singleton: true,
     fields: [
       { id: 'WHAT(1)', type: 'real', required: true, sign: 'non-zero' },
       { id: 'SDUM', type: 'name' }
@@ -170,7 +166,9 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // depends on SDUM mode → no sign rule); SDUM selects the source shape. Each
     // mode reads a different subset of the WHATs; the rest are silently ignored by
     // FLUKA, so a value placed there gets an informational hint (manual lines
-    // 6695/6738/6792/6886). CART-VOL uses all six, so it has no variant.
+    // 6695/6738/6792/6886). CART-VOL uses all six, so it has no variant. The
+    // common 7-character spelling BEAMPOS resolves here via the card-name alias
+    // map in flukaAnalysis.ts (canonicalCardName).
     name: 'BEAMPOSI',
     fields: [...reals(1, 5), { id: 'SDUM', type: 'name', allowed: BEAMPOS_MODES }],
     variants: [
@@ -229,11 +227,13 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // ASSIGNMAt (7.22.1): material and region given by index or name.
+    // ASSIGNMAt (7.22.1): material and region given by index or name. Both
+    // WHAT(1) (material, default 1.0=BLCKHOLE) and WHAT(2) (lower region, default
+    // 2.0) have documented defaults, so neither is marked required.
     name: 'ASSIGNMA',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true, required: true },
-      { id: 'WHAT(2)', type: 'real', allowName: true, required: true },
+      { id: 'WHAT(1)', type: 'real', allowName: true },
+      { id: 'WHAT(2)', type: 'real', allowName: true },
       { id: 'WHAT(3)', type: 'real', allowName: true },
       { id: 'WHAT(4)', type: 'real', allowName: true }
     ]
@@ -254,22 +254,26 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // LATTICE (8.2.10): WHAT(1) container region and WHAT(4) lattice number are
-    // required (no default) and may be given by name.
+    // LATTICE (8.2.10): WHAT(1) container region is always given (and may be a
+    // name). WHAT(4) is the lattice cell identifier, but the manual's Example 2
+    // identifies the cell via the SDUM transformation and leaves WHAT(4) blank,
+    // so it is not marked required.
     name: 'LATTICE',
     fields: [
       { id: 'WHAT(1)', type: 'real', allowName: true, required: true },
-      { id: 'WHAT(4)', type: 'real', allowName: true, required: true }
+      { id: 'WHAT(4)', type: 'real', allowName: true }
     ]
   },
   {
-    // GEOBEGIN (7.22.32): WHAT(2) absolute accuracy (> 0); SDUM selects the
-    // geometry format. Must be paired with a GEOEND card.
+    // GEOBEGIN (7.22.32): WHAT(2) absolute accuracy (numeric; 0 = use the default
+    // 0.0001, which is what the manual's own examples and Flair-generated input
+    // write, so no sign rule); SDUM selects the geometry format. Must be paired
+    // with a GEOEND card.
     name: 'GEOBEGIN',
     singleton: true,
     pairsWith: 'GEOEND',
     fields: [
-      { id: 'WHAT(2)', type: 'real', sign: 'positive' },
+      { id: 'WHAT(2)', type: 'real' },
       { id: 'SDUM', type: 'name', allowed: GEOBEGIN_FORMATS }
     ]
   },
@@ -412,11 +416,13 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // USRTRACK (7.22.94): WHAT(1) = +1 linear / -1 log binning; WHAT(2) particle;
+    // USRTRACK (7.22.94): WHAT(1) sign selects linear (>0) / logarithmic (<0)
+    // energy binning — any magnitude is valid, so it is left unconstrained (a
+    // closed {1,-1} set would wrongly reject e.g. 2.0); WHAT(2) particle;
     // WHAT(3) output unit; WHAT(4) region (name/index, -1 = all regions).
     name: 'USRTRACK',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowedNumbers: LINLOG_BINNING },
+      { id: 'WHAT(1)', type: 'real' },
       { id: 'WHAT(2)', type: 'real', allowName: true },
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true }
@@ -426,7 +432,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // USRCOLL (7.22.90): same field layout as USRTRACK.
     name: 'USRCOLL',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowedNumbers: LINLOG_BINNING },
+      { id: 'WHAT(1)', type: 'real' },
       { id: 'WHAT(2)', type: 'real', allowName: true },
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true }
@@ -471,19 +477,19 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
 
   // ----- Activation & run --------------------------------------------------
   {
-    // START (7.22.76): WHAT(1) max primary histories (> 0); WHAT(3) termination
-    // time in seconds (> 0).
+    // START (7.22.76): WHAT(1) max primary histories; WHAT(3) termination time in
+    // seconds. The manual states only defaults (no sign constraint and no
+    // uniqueness), so both fields are plain reals and the card is not a singleton.
     name: 'START',
-    singleton: true,
     fields: [
-      { id: 'WHAT(1)', type: 'real', sign: 'positive' },
-      { id: 'WHAT(3)', type: 'real', sign: 'positive' }
+      { id: 'WHAT(1)', type: 'real' },
+      { id: 'WHAT(3)', type: 'real' }
     ]
   },
   {
     // RANDOMIZe (7.22.65): WHAT(1) logical file unit (> 0); WHAT(2) seed < 9.E8.
+    // The manual does not state RANDOMIZ must be unique, so it is not a singleton.
     name: 'RANDOMIZ',
-    singleton: true,
     fields: [
       { id: 'WHAT(1)', type: 'real', sign: 'positive' },
       { id: 'WHAT(2)', type: 'real', max: 9e8 }
@@ -561,11 +567,11 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     fields: [{ id: 'SDUM', type: 'name', allowed: LAMBIAS_OPTIONS }]
   },
   {
-    // LOW-BIAS (7.22.40): single mode. WHAT(3) survival probability (> 0, ≤ 1);
-    // WHAT(4-5) region range (name or index).
+    // LOW-BIAS (7.22.40): single mode. WHAT(3) survival probability (0 = use
+    // default, ≤ 1); WHAT(4-5) region range (name or index).
     name: 'LOW-BIAS',
     fields: [
-      { id: 'WHAT(3)', type: 'real', sign: 'positive', max: 1 },
+      { id: 'WHAT(3)', type: 'real', sign: 'non-negative', max: 1 },
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'WHAT(5)', type: 'real', allowName: true }
     ]
@@ -680,13 +686,15 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // IONFLUCT (7.22.36): WHAT(4-5) material range (name or index); SDUM blank or
-    // PRIM-ION. The flag WHATs use tri-state/reset semantics → unconstrained.
+    // IONFLUCT (7.22.36): WHAT(4-5) material range (name or index); SDUM is a
+    // PRIM-ION / not-PRIM-ION switch (only PRIM-ION selects primary-ionisation
+    // mode), so it is not a closed enum. The flag WHATs use tri-state/reset
+    // semantics → unconstrained.
     name: 'IONFLUCT',
     fields: [
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'WHAT(5)', type: 'real', allowName: true },
-      { id: 'SDUM', type: 'name', allowed: ['PRIM-ION'] }
+      { id: 'SDUM', type: 'name' }
     ]
   }
 ];
