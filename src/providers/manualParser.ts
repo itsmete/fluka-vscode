@@ -86,6 +86,14 @@ const FIELD_DEFAULT_RE = /^\s*\*Default\*\s*=\s*(.+?)\s*$/;
 /** Matches column-1 markers that terminate the `*Options:*` block (notes / "not requested" default). */
 const OPTIONS_END_RE = /^\*(Notes|Default|See also)\b/;
 /**
+ * Matches a mode/continuation sub-header inside a field body (e.g. "continuation
+ * card", "For SDUM = …", "for any other …"). These introduce a different option
+ * mode, not a description of the current field, so the field body ends here.
+ * Scoped narrowly so it cannot truncate ordinary prose that merely begins "For".
+ */
+const SUBHEADER_END_RE =
+  /^\*?\s*(?:(?:first|second|third|fourth|fifth)\s+)?continuation card\b|^\*?\s*for\s+(?:all other|any other|sdum\b|what\s*\()/i;
+/**
  * Matches a short, trailing inline default note written as prose (e.g.
  * `... by MAT-PROP. Default: no default`) rather than as a `*Default* =` line.
  * The value is captured without internal periods so only a short tail is taken.
@@ -311,7 +319,11 @@ function summarizeField(bodyLines: readonly string[]): { summary: string; defaul
     i = j - 1;
   }
 
-  const meaningful = toParagraphs(prose).filter((p) => p !== '' && !BOILERPLATE_RE.test(p));
+  // Drop bare "No default" / "not used" marker paragraphs: they carry no field
+  // meaning and would otherwise leave a stray "No" tail after summarising.
+  const meaningful = toParagraphs(prose).filter(
+    (p) => p !== '' && !BOILERPLATE_RE.test(p) && !EMPTY_DEFAULT_RE.test(p)
+  );
   let summaryText = meaningful.join(' ');
 
   // Some cards state the default inline ("... Default: 0.0") instead of on a
@@ -321,6 +333,22 @@ function summarizeField(bodyLines: readonly string[]): { summary: string; defaul
     if (inline) {
       summaryText = summaryText.slice(0, inline.index).trim();
       const value = inline[1].trim();
+      if (value !== '' && !EMPTY_DEFAULT_RE.test(value)) {
+        defaultValue = compactDefault(value);
+      }
+    }
+  }
+
+  // Also lift a parenthesised mid-prose default — "(Default: X)" — out of the
+  // summary. Restricted to the parenthesised form so conditional clauses such as
+  // "Default (option not requested): …" are never misread as a value.
+  if (defaultValue === undefined) {
+    const paren = /\(\s*Default\s*[:=]\s*([^)]+?)\s*\)/i.exec(summaryText);
+    if (paren) {
+      const value = paren[1].trim();
+      summaryText = (summaryText.slice(0, paren.index) + summaryText.slice(paren.index + paren[0].length))
+        .replace(/\s+/g, ' ')
+        .trim();
       if (value !== '' && !EMPTY_DEFAULT_RE.test(value)) {
         defaultValue = compactDefault(value);
       }
@@ -360,7 +388,7 @@ function parseFields(sectionLines: readonly string[], optionsIndex: number): Car
     let j = i + 1;
     for (; j < sectionLines.length; j++) {
       const line = sectionLines[j];
-      if (FIELD_HEADER_RE.test(line) || OPTIONS_END_RE.test(line)) {
+      if (FIELD_HEADER_RE.test(line) || OPTIONS_END_RE.test(line) || SUBHEADER_END_RE.test(line)) {
         break;
       }
       body.push(line);

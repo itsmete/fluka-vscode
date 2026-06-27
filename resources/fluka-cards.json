@@ -44,7 +44,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "ASSIGNMAt WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -117,7 +117,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -234,7 +234,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "BEAMAXES WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -282,7 +282,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "SDUM",
@@ -397,7 +397,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -416,7 +416,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "CORRFACT WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -547,7 +547,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "DCYTIMES WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -656,7 +656,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Detector name (max. 10 characters) unless the character & is present. Continuation card (if present):"
+        "summary": "Detector name (max. 10 characters) unless the character & is present."
       }
     ],
     "template": "DETECT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -714,7 +714,7 @@
     "fields": [
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "DISCARD SDUM"
@@ -960,12 +960,12 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6) not used",
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6)",
         "default": "1.0"
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "EMFFLUO WHAT(1) WHAT(2) WHAT(3) WHAT(4) SDUM"
@@ -997,12 +997,12 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6) not used",
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6)",
         "default": "1.0"
       },
       {
         "id": "SDUM",
-        "summary": "not used Default (option EMFRAY not requested): If option DEFAULTS is used with SDUM = CALORIMEtry, EM-CASCAde, ICARUS, HADROTHErapy, PRECISIOn or DAMAGE, Rayleigh scattering, binding corrections and profile…"
+        "summary": "Default (option EMFRAY not requested): If option DEFAULTS is used with SDUM = CALORIMEtry, EM-CASCAde, ICARUS, HADROTHErapy, PRECISIOn or DAMAGE, Rayleigh scattering, binding corrections and profile function…"
       }
     ],
     "template": "EMFRAY WHAT(1) WHAT(2) WHAT(3) WHAT(4) SDUM"
@@ -1035,7 +1035,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Output unit. If < 0, the output is unformatted. Values of |WHAT(1)| < 21 should be avoided (with the exception of +11). WHAT(2-6) not used",
+        "summary": "Output unit. If < 0, the output is unformatted. Values of |WHAT(1)| < 21 should be avoided (with the exception of +11). WHAT(2-6)",
         "default": "11 (standard output)"
       },
       {
@@ -1081,11 +1081,11 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "SDUM",
-        "summary": "not used For WHAT(1) < 0:"
+        "summary": "For WHAT(1) < 0:"
       }
     ],
     "template": "EXPTRANS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1148,7 +1148,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "FLUKAFIX WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1181,7 +1181,7 @@
       {
         "id": "WHAT(1)",
         "summary": "Value equal to i0 + 1000 i1. Value of i0: = 0: Centered dipole field, geomagnetic coordinates (used also for computing rigidity cut-off's in the spectrum generating routine). = 1: Exact multipole fields…",
-        "default": "centered dipole field, 100 shells WHAT(2-3) not used"
+        "default": "centered dipole field, 100 shells WHAT(2-3)"
       },
       {
         "id": "WHAT(4)",
@@ -1193,7 +1193,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "SDUM",
@@ -1235,7 +1235,8 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "Parentheses optimisation level (= i0 + i1 x 1000). Value of i0: = 1: Logical optimisation only activated. = 2: Logical + plane optimisation activated. = 3: (Default) logical + plane + bounding box optimisation…"
+        "summary": "Parentheses optimisation level (= i0 + i1 x 1000). Value of i0: = 1: Logical optimisation only activated. = 2: Logical + plane optimisation activated. = 3: (Default) logical + plane + bounding box optimisation…",
+        "default": "0"
       },
       {
         "id": "WHAT(6)",
@@ -1333,11 +1334,11 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Excitation energy of the heavy ion above ground state if > 0 (not yet implemented), isomeric state of the heavy ion if < 0. Default: 0.0 WHAT(4-6) not used"
+        "summary": "Excitation energy of the heavy ion above ground state if > 0 (not yet implemented), isomeric state of the heavy ion if < 0. Default: 0.0 WHAT(4-6)"
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "HI-PROPErt WHAT(1) WHAT(2) WHAT(3) SDUM"
@@ -1398,7 +1399,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "IONTRANS WHAT(1) SDUM"
@@ -1444,7 +1445,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "IRRPROFIle WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1482,7 +1483,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning numbers. (\"...in steps of WHAT(6).\") For all other SDUM:",
+        "summary": "Step length in assigning numbers. (\"...in steps of WHAT(6).\")",
         "default": "1.0"
       },
       {
@@ -1534,7 +1535,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "LOW-BIAS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1563,7 +1564,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -1582,7 +1583,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "LOW-DOWN WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1672,7 +1673,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "LOW-NEUT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1834,7 +1835,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "MCSTHRESh WHAT(1) WHAT(2) SDUM"
@@ -1878,7 +1879,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "User-defined field name (up to 10 characters). Continuation card:"
+        "summary": "User-defined field name (up to 10 characters)."
       }
     ],
     "template": "MGNCREATe WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1960,7 +1961,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "blank For any other SDUM:"
+        "summary": "blank"
       }
     ],
     "template": "MGNFIELD WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2046,7 +2047,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "MUPHOTON WHAT(1) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2062,7 +2063,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0: Logical unit number of a formatted file to be opened. < 0: Logical unit number of an unformatted file to be opened. Default: No default (WHAT(1) must not be 0). WHAT(2-6) not used"
+        "summary": "> 0: Logical unit number of a formatted file to be opened. < 0: Logical unit number of an unformatted file to be opened. Default: No default (WHAT(1) must not be 0). WHAT(2-6)"
       },
       {
         "id": "SDUM",
@@ -2092,7 +2093,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used WHAT(4-6) Assignment to materials, see below."
+        "summary": "WHAT(4-6) Assignment to materials, see below."
       },
       {
         "id": "WHAT(4)",
@@ -2111,7 +2112,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "CERE-OFF For SDUM = TRD-OFF: Switches off Transition Radiation production. WHAT(1-3) not used WHAT(4-6) Assignment to materials, see below."
+        "summary": "CERE-OFF For SDUM = TRD-OFF: Switches off Transition Radiation production. WHAT(1-3) WHAT(4-6) Assignment to materials, see below."
       }
     ],
     "template": "OPT-PROD WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2252,7 +2253,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "PART-THRes WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2281,7 +2282,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -2300,7 +2301,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used For SDUM = ELECTNUC:"
+        "summary": "For SDUM = ELECTNUC:"
       }
     ],
     "template": "PHOTONUC WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2453,7 +2454,8 @@
       },
       {
         "id": "SDUM",
-        "summary": "filename to write the ASCII/Binary output. (Default: profile) If both outputs are requested (ASCII and Binary) the filename will be used for the ASCII and the binary will be written using an extension .bnn"
+        "summary": "filename to write the ASCII/Binary output. If both outputs are requested (ASCII and Binary) the filename will be used for the ASCII and the binary will be written using an extension .bnn",
+        "default": "profile"
       }
     ],
     "template": "PROFILE WHAT(1) SDUM"
@@ -2471,7 +2473,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Always 0 WHAT(2-6) not used"
+        "summary": "Always 0 WHAT(2-6)"
       },
       {
         "id": "SDUM",
@@ -2519,7 +2521,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "RADDECAY WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2542,11 +2544,11 @@
       {
         "id": "WHAT(2)",
         "summary": "Any number < 9.E8 (see Note 5).",
-        "default": "54217137 WHAT(3-6) not used"
+        "default": "54217137 WHAT(3-6)"
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "RANDOMIZe WHAT(1) WHAT(2) SDUM"
@@ -2618,23 +2620,23 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Polar angle of the rotation (theta, 0 to 180 degrees). No"
+        "summary": "Polar angle of the rotation (theta, 0 to 180 degrees)."
       },
       {
         "id": "WHAT(3)",
-        "summary": "Azimuthal angle of the rotation (phi, -180 to 180 degrees). No"
+        "summary": "Azimuthal angle of the rotation (phi, -180 to 180 degrees)."
       },
       {
         "id": "WHAT(4)",
-        "summary": "x_offset for the translation No"
+        "summary": "x_offset for the translation"
       },
       {
         "id": "WHAT(5)",
-        "summary": "y_offset for the translation No"
+        "summary": "y_offset for the translation"
       },
       {
         "id": "WHAT(6)",
-        "summary": "z_offset for the translation No"
+        "summary": "z_offset for the translation"
       },
       {
         "id": "SDUM",
@@ -2703,7 +2705,7 @@
     "fields": [
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "SCORE SDUM"
@@ -2768,7 +2770,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Rotation translation matrix to be applied after sampling. WHAT(5-6) Not used"
+        "summary": "Rotation translation matrix to be applied after sampling. WHAT(5-6)"
       },
       {
         "id": "SDUM",
@@ -2817,7 +2819,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Beam spot number (free format). Default: n+1 where n is the number of the last previously defined spot. For WHAT(1) = -99999: WHAT(2-5) Not used"
+        "summary": "Beam spot number (free format). Default: n+1 where n is the number of the last previously defined spot. For WHAT(1) = -99999: WHAT(2-5)"
       }
     ],
     "template": "SPOTBEAM WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2943,7 +2945,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -2986,7 +2988,7 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(3)",
@@ -3008,7 +3010,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "START WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3054,11 +3056,11 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "STEPSIZE WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3134,7 +3136,7 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Not used"
+        "summary": ""
       },
       {
         "id": "WHAT(3)",
@@ -3175,7 +3177,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Calibration constant (a.u./GeV or a.u. cm^2) < 0.0: Resets any previously requested calibration constant to default (1). = 0.0: ignored WHAT(2-6) Not used"
+        "summary": "> 0.0: Calibration constant (a.u./GeV or a.u. cm^2) < 0.0: Resets any previously requested calibration constant to default (1). = 0.0: ignored WHAT(2-6)"
       },
       {
         "id": "WHAT(2)",
@@ -3203,7 +3205,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Not used For all other SDUM:"
+        "summary": ""
       }
     ],
     "template": "TCQUENCH WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3231,7 +3233,7 @@
       },
       {
         "id": "WHAT(5)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(6)",
@@ -3239,7 +3241,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "THRESHOLd WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3315,11 +3317,11 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(3)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(4)",
@@ -3401,7 +3403,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "not used"
+        "summary": ""
       },
       {
         "id": "WHAT(5)",
@@ -3414,7 +3416,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "USERWEIG WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3465,7 +3467,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Any character string (not containing &) identifying the detector (max. 10 characters). Continuation card:"
+        "summary": "Any character string (not containing &) identifying the detector (max. 10 characters)."
       }
     ],
     "template": "USRBDX WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3513,7 +3515,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Any character string (not containing &) identifying the binning detector (max. 10 characters). Continuation card: Not needed if the defaults are acceptable."
+        "summary": "Any character string (not containing &) identifying the binning detector (max. 10 characters)."
       }
     ],
     "template": "USRBIN WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3563,7 +3565,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Any character string (not containing &) identifying the collision detector (max. 10 characters). Continuation card:"
+        "summary": "Any character string (not containing &) identifying the collision detector (max. 10 characters)."
       }
     ],
     "template": "USRCOLL WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3654,7 +3656,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Any character string (not containing &) identifying the track-length detector. Max. 10 characters. Continuation card:"
+        "summary": "Any character string (not containing &) identifying the track-length detector. Max. 10 characters."
       }
     ],
     "template": "USRTRACK WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3700,7 +3702,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Detector name (max. 10 characters). Continuation card:"
+        "summary": "Detector name (max. 10 characters)."
       }
     ],
     "template": "USRYIELD WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3802,7 +3804,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "not used"
+        "summary": ""
       }
     ],
     "template": "WW-PROFIle WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
