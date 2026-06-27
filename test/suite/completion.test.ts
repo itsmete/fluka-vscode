@@ -8,7 +8,9 @@ import * as assert from 'assert';
 import {
   buildAlignedSnippet,
   CARD_TEMPLATES,
-  isCardNameField
+  followsTitleCard,
+  isCardNameField,
+  isInsideGeometryBlock
 } from '../../src/providers/flukaTemplates';
 
 /**
@@ -71,6 +73,22 @@ const CASES: readonly Case[] = [
       assert.strictEqual(vis.indexOf('Amass'), 20);
       assert.strictEqual(vis.indexOf('density'), 30);
       assert.strictEqual(vis.indexOf('MATNAME'), 70);
+    }
+  },
+  {
+    name: 'isInsideGeometryBlock tracks GEOBEGIN/GEOEND nesting',
+    run: () => {
+      assert.strictEqual(isInsideGeometryBlock(['TITLE', 'BEAM']), false);
+      assert.strictEqual(isInsideGeometryBlock(['GEOBEGIN  COMBNAME', '    0    0']), true);
+      assert.strictEqual(isInsideGeometryBlock(['GEOBEGIN  COMBNAME', 'GEOEND', 'ASSIGNMA']), false);
+    }
+  },
+  {
+    name: 'followsTitleCard detects the free-text line after TITLE',
+    run: () => {
+      assert.strictEqual(followsTitleCard('TITLE'), true);
+      assert.strictEqual(followsTitleCard('BEAM      -50.0'), false);
+      assert.strictEqual(followsTitleCard(undefined), false);
     }
   },
   {

@@ -22,6 +22,36 @@ export function isCardNameField(linePrefix: string): boolean {
 }
 
 /**
+ * Returns `true` when the cursor line sits inside an open GEOBEGIN…GEOEND
+ * geometry block, where the lines are body/region definitions rather than
+ * commands and card-name completions are inappropriate.
+ *
+ * @param precedingLines - The document lines strictly above the cursor, in order.
+ */
+export function isInsideGeometryBlock(precedingLines: readonly string[]): boolean {
+  let inside = false;
+  for (const line of precedingLines) {
+    const token = line.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
+    if (token === 'GEOBEGIN') {
+      inside = true;
+    } else if (token === 'GEOEND') {
+      inside = false;
+    }
+  }
+  return inside;
+}
+
+/**
+ * Returns `true` when the previous line is a TITLE card, whose following line is
+ * the free-text run title — not a place to offer card completions.
+ *
+ * @param previousLine - The text of the line immediately above the cursor, if any.
+ */
+export function followsTitleCard(previousLine: string | undefined): boolean {
+  return previousLine !== undefined && previousLine.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase() === 'TITLE';
+}
+
+/**
  * Builds a TextMate snippet string that lays a command out across FLUKA's
  * fixed columns: the card name in columns 1-8, the six WHAT fields starting at
  * column 11 (10 columns each), and the SDUM string at column 71. Each supplied

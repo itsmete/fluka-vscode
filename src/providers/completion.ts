@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { buildCardHelp } from './cardHelp';
 import { loadCardDocs } from './cardDocsResource';
-import { CARD_TEMPLATES, isCardNameField } from './flukaTemplates';
+import { CARD_TEMPLATES, followsTitleCard, isCardNameField, isInsideGeometryBlock } from './flukaTemplates';
 import { CardDoc } from './manualParser';
 
 /** The VS Code language id contributed for FLUKA input files. */
@@ -36,17 +36,20 @@ function toCompletionItem(doc: CardDoc): vscode.CompletionItem {
  */
 class FlukaCompletionProvider implements vscode.CompletionItemProvider {
   /**
-   * @param items - The pre-built completion items (one per documented card).
+   * @param docs - The documented cards backing the completions. Items are built
+   *   fresh per request (not cached) so their per-request `range` is never shared
+   *   across invocations.
    */
-  public constructor(private readonly items: readonly vscode.CompletionItem[]) {}
+  public constructor(private readonly docs: readonly CardDoc[]) {}
 
   /**
-   * Provides card-name completions when appropriate.
+   * Provides card-name completions when appropriate: the cursor must be in the
+   * column 1-8 card-name field, and not on a geometry body/region line or the
+   * free-text line following a TITLE.
    *
    * @param document - The document being edited.
    * @param position - The cursor position.
-   * @returns The card completions, or `undefined` when the cursor is past the
-   *   card-name field.
+   * @returns The card completions, or `undefined` when completions do not apply.
    */
   public provideCompletionItems(
     document: vscode.TextDocument,
@@ -56,9 +59,18 @@ class FlukaCompletionProvider implements vscode.CompletionItemProvider {
     if (!isCardNameField(linePrefix)) {
       return undefined;
     }
-    // Replace the partial keyword (from column 1) so snippets land aligned.
+    const precedingLines: string[] = [];
+    for (let i = 0; i < position.line; i++) {
+      precedingLines.push(document.lineAt(i).text);
+    }
+    if (isInsideGeometryBlock(precedingLines) || followsTitleCard(precedingLines[position.line - 1])) {
+      return undefined;
+    }
+    // Replace the partial keyword (from column 1) so snippets land aligned. Items
+    // are built fresh so their range is not shared between requests.
     const range = new vscode.Range(position.line, 0, position.line, position.character);
-    return this.items.map((item) => {
+    return this.docs.map((doc) => {
+      const item = toCompletionItem(doc);
       item.range = range;
       return item;
     });
@@ -77,15 +89,15 @@ export function registerCompletion(
   context: vscode.ExtensionContext,
   outputChannel: vscode.OutputChannel
 ): void {
-  let items: vscode.CompletionItem[];
+  let docs: CardDoc[];
   try {
-    items = loadCardDocs(context.extensionPath).map(toCompletionItem);
+    docs = loadCardDocs(context.extensionPath);
   } catch (err) {
     outputChannel.appendLine(`FLUKA: could not load card documentation: ${(err as Error).message}`);
     return;
   }
 
   context.subscriptions.push(
-    vscode.languages.registerCompletionItemProvider(FLUKA_LANGUAGE_ID, new FlukaCompletionProvider(items))
+    vscode.languages.registerCompletionItemProvider(FLUKA_LANGUAGE_ID, new FlukaCompletionProvider(docs))
   );
 }
