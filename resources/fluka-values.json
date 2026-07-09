@@ -1,0 +1,781 @@
+{
+  "particles": [
+    {
+      "name": "4-HELIUM",
+      "code": -6,
+      "description": "Alpha"
+    },
+    {
+      "name": "3-HELIUM",
+      "code": -5,
+      "description": "Helium-3"
+    },
+    {
+      "name": "TRITON",
+      "code": -4,
+      "description": "Triton"
+    },
+    {
+      "name": "DEUTERON",
+      "code": -3,
+      "description": "Deuteron"
+    },
+    {
+      "name": "HEAVYION",
+      "code": -2,
+      "description": "Generic heavy ion with Z > 2  (see command HI-PROPErt)"
+    },
+    {
+      "name": "OPTIPHOT",
+      "code": -1,
+      "description": "Optical Photon"
+    },
+    {
+      "name": "RAY",
+      "code": 0,
+      "description": "Pseudoparticle"
+    },
+    {
+      "name": "PROTON",
+      "code": 1,
+      "description": "Proton"
+    },
+    {
+      "name": "APROTON",
+      "code": 2,
+      "description": "Antiproton"
+    },
+    {
+      "name": "ELECTRON",
+      "code": 3,
+      "description": "Electron"
+    },
+    {
+      "name": "POSITRON",
+      "code": 4,
+      "description": "Positron"
+    },
+    {
+      "name": "NEUTRIE",
+      "code": 5,
+      "description": "Electron Neutrino"
+    },
+    {
+      "name": "ANEUTRIE",
+      "code": 6,
+      "description": "Electron Antineutrino"
+    },
+    {
+      "name": "PHOTON",
+      "code": 7,
+      "description": "Photon"
+    },
+    {
+      "name": "NEUTRON",
+      "code": 8,
+      "description": "Neutron"
+    },
+    {
+      "name": "ANEUTRON",
+      "code": 9,
+      "description": "Antineutron"
+    },
+    {
+      "name": "MUON+",
+      "code": 10,
+      "description": "Positive Muon"
+    },
+    {
+      "name": "MUON-",
+      "code": 11,
+      "description": "Negative Muon"
+    },
+    {
+      "name": "KAONLONG",
+      "code": 12,
+      "description": "Kaon-zero long"
+    },
+    {
+      "name": "PION+",
+      "code": 13,
+      "description": "Positive Pion"
+    },
+    {
+      "name": "PION-",
+      "code": 14,
+      "description": "Negative Pion"
+    },
+    {
+      "name": "KAON+",
+      "code": 15,
+      "description": "Positive Kaon"
+    },
+    {
+      "name": "KAON-",
+      "code": 16,
+      "description": "Negative Kaon"
+    },
+    {
+      "name": "LAMBDA",
+      "code": 17,
+      "description": "Lambda"
+    },
+    {
+      "name": "ALAMBDA",
+      "code": 18,
+      "description": "Antilambda"
+    },
+    {
+      "name": "KAONSHRT",
+      "code": 19,
+      "description": "Kaon zero short"
+    },
+    {
+      "name": "SIGMA-",
+      "code": 20,
+      "description": "Negative Sigma"
+    },
+    {
+      "name": "SIGMA+",
+      "code": 21,
+      "description": "Positive Sigma"
+    },
+    {
+      "name": "SIGMAZER",
+      "code": 22,
+      "description": "Sigma-zero"
+    },
+    {
+      "name": "PIZERO",
+      "code": 23,
+      "description": "Pion-zero"
+    },
+    {
+      "name": "KAONZERO",
+      "code": 24,
+      "description": "Kaon-zero"
+    },
+    {
+      "name": "AKAONZER",
+      "code": 25,
+      "description": "Antikaon-zero"
+    },
+    {
+      "name": "NEUTRIM",
+      "code": 27,
+      "description": "Muon neutrino"
+    },
+    {
+      "name": "ANEUTRIM",
+      "code": 28,
+      "description": "Muon antineutrino"
+    },
+    {
+      "name": "ASIGMA-",
+      "code": 31,
+      "description": "Antisigma-minus"
+    },
+    {
+      "name": "ASIGMAZE",
+      "code": 32,
+      "description": "Antisigma-zero"
+    },
+    {
+      "name": "ASIGMA+",
+      "code": 33,
+      "description": "Antisigma-plus"
+    },
+    {
+      "name": "XSIZERO",
+      "code": 34,
+      "description": "Xi-zero"
+    },
+    {
+      "name": "AXSIZERO",
+      "code": 35,
+      "description": "Antixi-zero"
+    },
+    {
+      "name": "XSI-",
+      "code": 36,
+      "description": "Negative Xi"
+    },
+    {
+      "name": "AXSI+",
+      "code": 37,
+      "description": "Positive Xi"
+    },
+    {
+      "name": "OMEGA-",
+      "code": 38,
+      "description": "Omega-minus"
+    },
+    {
+      "name": "AOMEGA+",
+      "code": 39,
+      "description": "Antiomega"
+    },
+    {
+      "name": "TAU+",
+      "code": 41,
+      "description": "Positive Tau"
+    },
+    {
+      "name": "TAU-",
+      "code": 42,
+      "description": "Negative Tau"
+    },
+    {
+      "name": "NEUTRIT",
+      "code": 43,
+      "description": "Tau neutrino"
+    },
+    {
+      "name": "ANEUTRIT",
+      "code": 44,
+      "description": "Tau antineutrino"
+    },
+    {
+      "name": "D+",
+      "code": 45,
+      "description": "D-plus"
+    },
+    {
+      "name": "D-",
+      "code": 46,
+      "description": "D-minus"
+    },
+    {
+      "name": "D0",
+      "code": 47,
+      "description": "D-zero"
+    },
+    {
+      "name": "D0BAR",
+      "code": 48,
+      "description": "AntiD-zero"
+    },
+    {
+      "name": "DS+",
+      "code": 49,
+      "description": "D_s-plus"
+    },
+    {
+      "name": "DS-",
+      "code": 50,
+      "description": "D_s-minus"
+    },
+    {
+      "name": "LAMBDAC+",
+      "code": 51,
+      "description": "Lambda_c-plus"
+    },
+    {
+      "name": "XSIC+",
+      "code": 52,
+      "description": "Xi_c-plus"
+    },
+    {
+      "name": "XSIC0",
+      "code": 53,
+      "description": "Xi_c-zero"
+    },
+    {
+      "name": "XSIPC+",
+      "code": 54,
+      "description": "Xi'_c-plus"
+    },
+    {
+      "name": "XSIPC0",
+      "code": 55,
+      "description": "Xi'_c-zero"
+    },
+    {
+      "name": "OMEGAC0",
+      "code": 56,
+      "description": "Omega_c-zero"
+    },
+    {
+      "name": "ALAMBDC-",
+      "code": 57,
+      "description": "Antilambda_c-minus"
+    },
+    {
+      "name": "AXSIC-",
+      "code": 58,
+      "description": "AntiXi_c-minus"
+    },
+    {
+      "name": "AXSIC0",
+      "code": 59,
+      "description": "AntiXi_c-zero"
+    },
+    {
+      "name": "AXSIPC-",
+      "code": 60,
+      "description": "AntiXi'_c-minus"
+    },
+    {
+      "name": "AXSIPC0",
+      "code": 61,
+      "description": "AntiXi'_c-zero"
+    },
+    {
+      "name": "AOMEGAC0",
+      "code": 62,
+      "description": "AntiOmega_c-zero"
+    }
+  ],
+  "generalized": [
+    {
+      "name": "ALL-PART",
+      "code": 201,
+      "description": "All transportable particles"
+    },
+    {
+      "name": "ALL-CHAR",
+      "code": 202,
+      "description": "All charged particles"
+    },
+    {
+      "name": "ALL-NEUT",
+      "code": 203,
+      "description": "All neutral particles"
+    },
+    {
+      "name": "ALL-NEGA",
+      "code": 204,
+      "description": "All negative particles"
+    },
+    {
+      "name": "ALL-POSI",
+      "code": 205,
+      "description": "All positive particles"
+    },
+    {
+      "name": "NUCLEONS",
+      "code": 206,
+      "description": "Protons and neutrons"
+    },
+    {
+      "name": "ENERGY",
+      "code": 208,
+      "description": "For dose scoring: Deposited energy  For energy fluence scoring: Kinetic energy"
+    },
+    {
+      "name": "PIONS+-",
+      "code": 209,
+      "description": "Charged pions"
+    },
+    {
+      "name": "BEAMPART",
+      "code": 210,
+      "description": "Primary (source or beam) particles"
+    },
+    {
+      "name": "EM-ENRGY",
+      "code": 211,
+      "description": "Electromagnetic energy (of electrons, positrons or photons)"
+    },
+    {
+      "name": "MUONS",
+      "code": 212,
+      "description": "Muons"
+    },
+    {
+      "name": "KAONS",
+      "code": 215,
+      "description": "All kaons"
+    },
+    {
+      "name": "STRANGE",
+      "code": 216,
+      "description": "All kaons and all hyperons and anti-hyperons (i.e., all strange particles)"
+    },
+    {
+      "name": "KAONS+-",
+      "code": 217,
+      "description": "Charged kaons"
+    },
+    {
+      "name": "HAD-CHAR",
+      "code": 218,
+      "description": "Charged hadrons"
+    },
+    {
+      "name": "FISSIONS",
+      "code": 219,
+      "description": "Fissions"
+    },
+    {
+      "name": "HE-FISS",
+      "code": 220,
+      "description": "High energy fissions"
+    },
+    {
+      "name": "LE-FISS",
+      "code": 221,
+      "description": "Low energy fissions"
+    },
+    {
+      "name": "NEU-BALA",
+      "code": 222,
+      "description": "Neutron balance (algebraic sum of outgoing neutrons minus incoming neutrons for all interactions)"
+    },
+    {
+      "name": "HAD-NEUT",
+      "code": 223,
+      "description": "Neutral hadrons"
+    },
+    {
+      "name": "KAONS0",
+      "code": 224,
+      "description": "Neutral kaons"
+    },
+    {
+      "name": "C-MESONS",
+      "code": 225,
+      "description": "Charmed mesons"
+    },
+    {
+      "name": "CHARMED",
+      "code": 227,
+      "description": "Charmed hadrons"
+    },
+    {
+      "name": "DOSE",
+      "code": 228,
+      "description": "Dose (energy deposited per unit mass, GeV/g)"
+    },
+    {
+      "name": "UNB-ENER",
+      "code": 229,
+      "description": "Unbiased deposited energy (GeV) (3)"
+    },
+    {
+      "name": "UNB-EMEN",
+      "code": 230,
+      "description": "Unbiased electromagnetic energy (of electrons, positrons or photons) (GeV) (3)"
+    },
+    {
+      "name": "X-MOMENT",
+      "code": 231,
+      "description": "X component of momentum transfer (GeV/c)"
+    },
+    {
+      "name": "Y-MOMENT",
+      "code": 232,
+      "description": "Y component of momentum transfer (GeV/c)"
+    },
+    {
+      "name": "Z-MOMENT",
+      "code": 233,
+      "description": "Z component of momentum transfer (GeV/c)"
+    },
+    {
+      "name": "ACTIVITY",
+      "code": 234,
+      "description": "Activity per unit volume (Bq/cm3) (4)"
+    },
+    {
+      "name": "ACTOMASS",
+      "code": 235,
+      "description": "Activity per unit mass (Bq/g)  (4)"
+    },
+    {
+      "name": "SI1MEVNE",
+      "code": 236,
+      "description": "Silicon 1 MeV-neutron equivalent fluence (cm-2)"
+    },
+    {
+      "name": "HADGT20M",
+      "code": 237,
+      "description": "Fluence of hadrons with energy > 20 MeV (cm-2)  Unstable hadrons (but neutrons) of lower energies are also counted"
+    },
+    {
+      "name": "NIEL-DEP",
+      "code": 238,
+      "description": "Non Ionising Energy Loss deposition (GeV) (5)"
+    },
+    {
+      "name": "DPA-SCO",
+      "code": 239,
+      "description": "Displacements per atoms (ad-hoc fit to graphite ion-hole recombination efficiency)"
+    },
+    {
+      "name": "DOSE-EQ",
+      "code": 240,
+      "description": "Dose Equivalent (pSv) (6)"
+    },
+    {
+      "name": "DOSE-EM",
+      "code": 241,
+      "description": "Dose Electromagnetic only (GeV/g)"
+    },
+    {
+      "name": "NET-CHRG",
+      "code": 242,
+      "description": "Net charge (in units of elementary electron charge)"
+    },
+    {
+      "name": "DOSEQLET",
+      "code": 243,
+      "description": "Dose equivalent with Q(LET) (GeV/g) (7)"
+    },
+    {
+      "name": "RES-NIEL",
+      "code": 244,
+      "description": "Restricted above damage threshold NIEL deposition (GeV) (5)"
+    },
+    {
+      "name": "DPA-NRT",
+      "code": 245,
+      "description": "Norgett-Robinson-Torrens Displacements Per Atom"
+    },
+    {
+      "name": "LOWENNEU",
+      "code": 246,
+      "description": "Not yet implemented! Low energy (E < 20 MeV) neutrons"
+    },
+    {
+      "name": "NTLOWENE",
+      "code": 247,
+      "description": "Not yet implemented! High energy (E > 20 MeV) neutrons"
+    },
+    {
+      "name": "ALL-IONS",
+      "code": 248,
+      "description": "All nuclei with mass number larger than 1"
+    },
+    {
+      "name": "HEHAD-EQ",
+      "code": 249,
+      "description": "High energy hadron equivalent fluence (cm-2) (8)"
+    },
+    {
+      "name": "THNEU-EQ",
+      "code": 250,
+      "description": "Thermal neutron equivalent fluence (cm-2) (9)"
+    },
+    {
+      "name": "RES-NUCL",
+      "code": 251,
+      "description": "Residual nuclei"
+    },
+    {
+      "name": "DOSE-H2O",
+      "code": 252,
+      "description": "Dose to water (Gy)"
+    },
+    {
+      "name": "ALPHA-D",
+      "code": 253,
+      "description": "Dose weighted with alpha linear cell killing coefficient"
+    },
+    {
+      "name": "SQBETA-D",
+      "code": 254,
+      "description": "Dose weighted with the square root of beta quadratic cell killing coefficient"
+    },
+    {
+      "name": "LGH-IONS",
+      "code": 255,
+      "description": "All ions lighter than alphas included"
+    },
+    {
+      "name": "HVY-IONS",
+      "code": 256,
+      "description": "All ions heavier than alphas"
+    },
+    {
+      "name": "E+E-GAMM",
+      "code": 257,
+      "description": "e+/- and photons"
+    },
+    {
+      "name": "ANNIHRST",
+      "code": 258,
+      "description": "Positron annihilations at rest"
+    },
+    {
+      "name": "ARC-DPA",
+      "code": 259,
+      "description": "Athermal-recombination-corrected DPA [Nor18]"
+    }
+  ],
+  "materials": [
+    {
+      "name": "BLCKHOLE",
+      "code": 1,
+      "description": "Blackhole or External Vacuum"
+    },
+    {
+      "name": "VACUUM",
+      "code": 2,
+      "description": "Vacuum or Internal Vacuum"
+    },
+    {
+      "name": "HYDROGEN",
+      "code": 3,
+      "description": "Hydrogen"
+    },
+    {
+      "name": "HELIUM",
+      "code": 4,
+      "description": "Helium"
+    },
+    {
+      "name": "BERYLLIU",
+      "code": 5,
+      "description": "Beryllium"
+    },
+    {
+      "name": "CARBON",
+      "code": 6,
+      "description": "Carbon"
+    },
+    {
+      "name": "NITROGEN",
+      "code": 7,
+      "description": "Nitrogen"
+    },
+    {
+      "name": "OXYGEN",
+      "code": 8,
+      "description": "Oxygen"
+    },
+    {
+      "name": "MAGNESIU",
+      "code": 9,
+      "description": "Magnesium"
+    },
+    {
+      "name": "ALUMINUM",
+      "code": 10,
+      "description": "Aluminium"
+    },
+    {
+      "name": "IRON",
+      "code": 11,
+      "description": "Iron"
+    },
+    {
+      "name": "COPPER",
+      "code": 12,
+      "description": "Copper"
+    },
+    {
+      "name": "SILVER",
+      "code": 13,
+      "description": "Silver"
+    },
+    {
+      "name": "SILICON",
+      "code": 14,
+      "description": "Silicon"
+    },
+    {
+      "name": "GOLD",
+      "code": 15,
+      "description": "Gold"
+    },
+    {
+      "name": "MERCURY",
+      "code": 16,
+      "description": "Mercury"
+    },
+    {
+      "name": "LEAD",
+      "code": 17,
+      "description": "Lead"
+    },
+    {
+      "name": "TANTALUM",
+      "code": 18,
+      "description": "Tantalum"
+    },
+    {
+      "name": "SODIUM",
+      "code": 19,
+      "description": "Sodium"
+    },
+    {
+      "name": "ARGON",
+      "code": 20,
+      "description": "Argon"
+    },
+    {
+      "name": "CALCIUM",
+      "code": 21,
+      "description": "Calcium"
+    },
+    {
+      "name": "TIN",
+      "code": 22,
+      "description": "Tin"
+    },
+    {
+      "name": "TUNGSTEN",
+      "code": 23,
+      "description": "Tungsten"
+    },
+    {
+      "name": "TITANIUM",
+      "code": 24,
+      "description": "Titanium"
+    },
+    {
+      "name": "NICKEL",
+      "code": 25,
+      "description": "Nickel"
+    },
+    {
+      "name": "WATER",
+      "description": "Water"
+    },
+    {
+      "name": "POLYSTYR",
+      "description": "Polystyrene"
+    },
+    {
+      "name": "PLASCINT",
+      "description": "Plastic scintillator"
+    },
+    {
+      "name": "PMMA",
+      "description": "Polymethyl methacrylate, Plexiglas, Lucite, Perspex"
+    },
+    {
+      "name": "BONECOMP",
+      "description": "Compact bone"
+    },
+    {
+      "name": "BONECORT",
+      "description": "Cortical bone"
+    },
+    {
+      "name": "MUSCLESK",
+      "description": "Skeletal muscle"
+    },
+    {
+      "name": "MUSCLEST",
+      "description": "Striated muscle"
+    },
+    {
+      "name": "ADTISSUE",
+      "description": "Adipose tissue"
+    },
+    {
+      "name": "KAPTON",
+      "description": "Kapton polyimide film"
+    },
+    {
+      "name": "POLYETHY",
+      "description": "Polyethylene"
+    },
+    {
+      "name": "AIR",
+      "description": "Dry air at NTP conditions"
+    }
+  ]
+}

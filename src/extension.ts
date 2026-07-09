@@ -3,6 +3,7 @@ import { registerCodeActions } from './providers/codeActions';
 import { registerCompletion } from './providers/completion';
 import { registerDiagnostics } from './providers/diagnostics';
 import { registerHover } from './providers/hover';
+import { registerValueCompletion } from './providers/valueCompletion';
 
 /**
  * The shared output channel for the FLUKA extension. All diagnostic and
@@ -29,6 +30,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerDiagnostics(context, outputChannel);
   registerHover(context, outputChannel);
   registerCompletion(context, outputChannel);
+  registerValueCompletion(context, outputChannel);
   registerCodeActions(context, outputChannel);
 
   outputChannel.appendLine('FLUKA extension activated.');

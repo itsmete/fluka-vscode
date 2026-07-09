@@ -33,9 +33,19 @@ understand each card without leaving the editor.
   (a `FREE` card, or `GLOBAL` requesting free format) are skipped.
 - **Hover** — the manual's description, a usage skeleton and a per-parameter
   breakdown when the cursor is on a card name.
-- **Completion** — card-name completion with fixed-column snippet templates for
-  common commands, offered only in the card-name field (not inside geometry
-  bodies or after `TITLE`).
+- **Completion** — two kinds:
+  - *card names*, with fixed-column snippet templates for common commands,
+    offered only in the card-name field (not inside geometry bodies or after
+    `TITLE`);
+  - *field values*, offered while the cursor sits in a WHAT or SDUM field that
+    takes a name: beam particles (`PROTON`, `MUON+`, …), scored quantities
+    (`ENERGY`, `DOSE-EQ`, `SI1MEVNE`, …), pre-defined materials (`BERYLLIU`,
+    `WATER`, …), enumerated SDUM options and valid numeric codes — each shown
+    with its FLUKA code and the manual's description. The list is **mode-aware**
+    (a track-length `USRBIN` never offers a point-wise-only quantity) and
+    insertion is **width-preserving** (a longer name absorbs the field's padding
+    instead of pushing SDUM out of column 71). All values are harvested from the
+    manual's own tables (Sections 5.1 and 5.2).
 - **Quick fixes** — column-safe edits: correct a typo, pick a valid SDUM/code,
   fix sign/integer/range, clear an unused field, add a missing paired card, fix
   the columns 9-10 separator, replace tabs, truncate over-long lines. Value
@@ -58,6 +68,7 @@ npm run compile        # type-check / build to out/
 npm run test:unit      # run all unit + e2e tests in plain Node
 npm run gen:constraints # regenerate resources/fluka-constraints.json from TS source
 npm run gen:docs        # regenerate resources/fluka-cards.json from FLUKA_Manual.txt
+npm run gen:values      # regenerate resources/fluka-values.json from FLUKA_Manual.txt
 ```
 
 The analysis layers are pure (no `vscode` import) so they can be unit-tested in

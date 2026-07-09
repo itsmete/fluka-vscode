@@ -121,6 +121,37 @@ function reals(from: number, to: number): FieldConstraint[] {
 }
 
 /**
+ * A field that names a pre-defined material (or gives its index). The `values`
+ * key is advisory — it only drives completion and never rejects a user-defined
+ * material name.
+ */
+function materialField(index: number): FieldConstraint {
+  return { id: `WHAT(${index})`, type: 'real', allowName: true, values: ['material'] };
+}
+
+/** A field that names a transportable particle (or gives its code), manual 5.1. */
+function particleField(index: number): FieldConstraint {
+  return { id: `WHAT(${index})`, type: 'real', allowName: true, values: ['particle'] };
+}
+
+/**
+ * A scoring field that names either a particle or a generalised particle
+ * (a scored quantity such as ENERGY or DOSE-EQ), manual 5.1.
+ */
+function scoredField(index: number): FieldConstraint {
+  return { id: `WHAT(${index})`, type: 'real', allowName: true, values: ['particle', 'scoring'] };
+}
+
+/**
+ * A DISCARD slot: a particle, or one of the particle *families* — DISCARD handles
+ * only generalised codes 201-207, 209 and 212-218 (manual 7.22.17 Note 6, line
+ * 9192), not the scored quantities, so the full `scoring` set is not offered.
+ */
+function discardField(index: number): FieldConstraint {
+  return { id: `WHAT(${index})`, type: 'real', allowName: true, values: ['particle', 'family'] };
+}
+
+/**
  * The closed set of valid USRBDX WHAT(1) codes (manual 7.22.88): the composite
  * `i1 + i2*10 + i3*100` with `i1 ∈ {1,-1,2,-2}` (binning), `i2 ∈ {0,1}` (one/two
  * way) and `i3 ∈ {0,1}` (current/fluence). Generated from the formula so the set
@@ -158,7 +189,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'BEAM',
     fields: [
       { id: 'WHAT(1)', type: 'real', required: true, sign: 'non-zero' },
-      { id: 'SDUM', type: 'name' }
+      { id: 'SDUM', type: 'name', values: ['particle'] }
     ]
   },
   {
@@ -200,7 +231,10 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
       { id: 'WHAT(1)', type: 'integer', sign: 'non-negative' },
       { id: 'WHAT(3)', type: 'real', sign: 'positive' },
       { id: 'WHAT(4)', type: 'integer', sign: 'positive' },
+      // WHAT(5): alternate material for ionisation processes (manual line 13871).
+      materialField(5),
       { id: 'WHAT(6)', type: 'integer', sign: 'non-negative' },
+      // SDUM *defines* a new material name, so no predefined names are suggested.
       { id: 'SDUM', type: 'name' }
     ]
   },
@@ -210,9 +244,15 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'COMPOUND',
     pairsWith: 'MATERIAL',
     fields: [
+      // (content, material) pairs: WHAT(1/3/5) are contents, WHAT(2/4/6) name the
+      // component material (manual lines 7283/7307/7308). SDUM defines the
+      // compound's own name, so no predefined names are suggested there.
       { id: 'WHAT(1)', type: 'real' },
+      materialField(2),
       { id: 'WHAT(3)', type: 'real' },
-      { id: 'WHAT(5)', type: 'real' }
+      materialField(4),
+      { id: 'WHAT(5)', type: 'real' },
+      materialField(6)
     ]
   },
   {
@@ -220,7 +260,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // WHAT(2-4) low-energy library identifiers (integers).
     name: 'LOW-MAT',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true, required: true },
+      { id: 'WHAT(1)', type: 'real', allowName: true, required: true, values: ['material'] },
       { id: 'WHAT(2)', type: 'integer' },
       { id: 'WHAT(3)', type: 'integer' },
       { id: 'WHAT(4)', type: 'integer' }
@@ -232,10 +272,14 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // 2.0) have documented defaults, so neither is marked required.
     name: 'ASSIGNMA',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true },
+      materialField(1),
+      // WHAT(2-3) are a region range: user-defined names, nothing to suggest.
       { id: 'WHAT(2)', type: 'real', allowName: true },
       { id: 'WHAT(3)', type: 'real', allowName: true },
-      { id: 'WHAT(4)', type: 'real', allowName: true }
+      // WHAT(4) is the step length in assigning indices (manual line 5442) — numeric.
+      { id: 'WHAT(4)', type: 'real' },
+      // WHAT(6): alternate material for decay-product transport (manual line 5493).
+      materialField(6)
     ]
   },
   {
@@ -324,19 +368,36 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
   },
   {
     // EMFCUT (7.22.21): WHAT(1-3,6) numeric thresholds/steps; SDUM (blank or a
-    // listed keyword) selects the cut variant.
+    // listed keyword) selects the cut variant. WHAT(4-5) are a MATERIAL range only
+    // with SDUM = PROD-CUT (manual 9836/9848); in the other modes they are a
+    // user-defined region range (9925/9935), so no names are suggested there.
     name: 'EMFCUT',
-    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: EMFCUT_OPTIONS }]
+    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: EMFCUT_OPTIONS }],
+    variants: [
+      {
+        when: { field: 'SDUM', equals: ['PROD-CUT'] },
+        label: 'production cuts',
+        fields: [materialField(4), materialField(5)]
+      }
+    ]
   },
   {
-    // DELTARAY (7.22.14): WHAT(1-3,6) numeric; SDUM = PRINT/NOPRINT (or blank).
+    // DELTARAY (7.22.14): WHAT(1-3,6) numeric; WHAT(4-5) a material range (manual
+    // lines 8539/8549); SDUM = PRINT/NOPRINT (or blank).
     name: 'DELTARAY',
-    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: ['PRINT', 'NOPRINT'] }]
+    fields: [
+      ...reals(1, 3),
+      materialField(4),
+      materialField(5),
+      { id: 'WHAT(6)', type: 'real' },
+      { id: 'SDUM', type: 'name', allowed: ['PRINT', 'NOPRINT'] }
+    ]
   },
   {
-    // PART-THRes (7.22.57): WHAT(1) cutoff (dual sign → no sign rule).
+    // PART-THRes (7.22.57): WHAT(1) cutoff (dual sign → no sign rule); WHAT(2-3)
+    // the particle range the cutoff applies to (manual lines 16315/16324).
     name: 'PART-THR',
-    fields: [{ id: 'WHAT(1)', type: 'real' }]
+    fields: [{ id: 'WHAT(1)', type: 'real' }, particleField(2), particleField(3)]
   },
   {
     // THRESHOLd (7.22.82): WHAT(3-4,6) numeric threshold energies.
@@ -348,17 +409,31 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     ]
   },
   {
-    // TIME-CUT (7.22.83): WHAT(1-2) numeric transport-time cutoffs.
+    // TIME-CUT (7.22.83): WHAT(1-2) numeric transport-time cutoffs; WHAT(4-5) the
+    // particle range they apply to (manual lines 20362/20372). WHAT(3) is
+    // documented as a material but "not implemented at present", so it is left alone.
     name: 'TIME-CUT',
     fields: [
       { id: 'WHAT(1)', type: 'real' },
-      { id: 'WHAT(2)', type: 'real' }
+      { id: 'WHAT(2)', type: 'real' },
+      particleField(4),
+      particleField(5)
     ]
   },
   {
     // MULSOPT (7.22.51): WHAT(1-3,6) numeric; SDUM (blank or a listed keyword).
+    // WHAT(4-5) are a material range in the per-material modes (manual 14759/14768);
+    // the GLOBAL* modes apply everywhere, so no material names are suggested there.
     name: 'MULSOPT',
-    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: MULSOPT_OPTIONS }]
+    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: MULSOPT_OPTIONS }],
+    variants: [
+      { when: { field: 'SDUM', blank: true }, label: 'per-material', fields: [materialField(4), materialField(5)] },
+      {
+        when: { field: 'SDUM', equals: ['FANO-ON', 'FANO-OFF', 'MLSH-ON', 'MLSH-OFF'] },
+        label: 'per-material',
+        fields: [materialField(4), materialField(5)]
+      }
+    ]
   },
 
   // ----- Scoring -----------------------------------------------------------
@@ -370,7 +445,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'USRBIN',
     fields: [
       { id: 'WHAT(1)', type: 'real', allowedNumbers: USRBIN_BINNINGS },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT
     ],
     variants: [
@@ -409,7 +484,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'USRBDX',
     fields: [
       { id: 'WHAT(1)', type: 'real', allowedNumbers: USRBDX_CODES },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'WHAT(5)', type: 'real', allowName: true }
@@ -423,7 +498,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'USRTRACK',
     fields: [
       { id: 'WHAT(1)', type: 'real' },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true }
     ]
@@ -433,7 +508,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'USRCOLL',
     fields: [
       { id: 'WHAT(1)', type: 'real' },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true }
     ]
@@ -445,7 +520,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // WHATs to numeric beam parameters — still tolerated by name/real fields).
     name: 'USRYIELD',
     fields: [
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT,
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'WHAT(5)', type: 'real', allowName: true }
@@ -457,7 +532,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // WHAT(2) scored particle/quantity; WHAT(3) output unit.
     name: 'EVENTBIN',
     fields: [
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
       OUTPUT_UNIT
     ]
   },
@@ -469,7 +544,8 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'AUXSCORE',
     fields: [
       { id: 'WHAT(1)', type: 'real', allowedNumbers: AUXSCORE_CODES, allowed: AUXSCORE_ESTIMATORS },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
+      scoredField(2),
+      // WHAT(4-5) are a detector index range: user-defined names, nothing to suggest.
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'WHAT(5)', type: 'real', allowName: true }
     ]
@@ -545,11 +621,20 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
   {
     // BIASING (7.22.7): heavily mode-dependent on the sign of WHAT(1), so only
     // WHAT(4) (region/particle number or name, in both modes) and the SDUM
-    // keyword union are safe to constrain; blank SDUM is valid.
+    // keyword union are safe to constrain; blank SDUM is valid. With WHAT(1) < 0
+    // the biasing is particle-based, so WHAT(3-4) name particles (manual
+    // 7063/7070); otherwise WHAT(4) is a user-defined region.
     name: 'BIASING',
     fields: [
       { id: 'WHAT(4)', type: 'real', allowName: true },
       { id: 'SDUM', type: 'name', allowed: BIASING_OPTIONS }
+    ],
+    variants: [
+      {
+        when: { field: 'WHAT(1)', numMax: -1 },
+        label: 'particle-based biasing (WHAT(1) < 0)',
+        fields: [particleField(3), particleField(4)]
+      }
     ]
   },
   {
@@ -562,9 +647,29 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
   },
   {
     // LAM-BIAS (7.22.39): four SDUM-selected layouts; only the SDUM keyword set
-    // (blank valid) is mode-independent and safe to enumerate.
+    // (blank valid) is mode-independent and safe to enumerate. In the decay/
+    // inelastic modes WHAT(3) names a material and WHAT(4-5) a particle range
+    // (manual 12436/12448/12458); in DCY-DIRE those columns are direction
+    // cosines, so no names are suggested there.
     name: 'LAM-BIAS',
-    fields: [{ id: 'SDUM', type: 'name', allowed: LAMBIAS_OPTIONS }]
+    fields: [{ id: 'SDUM', type: 'name', allowed: LAMBIAS_OPTIONS }],
+    variants: [
+      {
+        when: { field: 'SDUM', blank: true },
+        label: 'decay + inelastic biasing',
+        fields: [materialField(3), particleField(4), particleField(5)]
+      },
+      {
+        when: { field: 'SDUM', equals: ['GDECAY'] },
+        label: 'GDECAY biasing',
+        fields: [materialField(3), particleField(4), particleField(5)]
+      },
+      {
+        when: { field: 'SDUM', equals: ['DCDRBIAS'] },
+        label: 'decay-direction biasing',
+        fields: [particleField(4), particleField(5)]
+      }
+    ]
   },
   {
     // LOW-BIAS (7.22.40): single mode. WHAT(3) survival probability (0 = use
@@ -590,22 +695,13 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // WW-THRESh (7.22.98): WHAT(4-5) particle-number range (name or index); SDUM
     // = PRIMARY / NOPRIMAR (blank defaults to PRIMARY).
     name: 'WW-THRES',
-    fields: [
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true },
-      { id: 'SDUM', type: 'name', allowed: WWTHRES_OPTIONS }
-    ]
+    fields: [particleField(4), particleField(5), { id: 'SDUM', type: 'name', allowed: WWTHRES_OPTIONS }]
   },
   {
-    // SCORE (7.22.69): WHAT(1-4) are generalised particle/quantity codes or names
-    // (0 = empty slot); WHAT(5-6)/SDUM not used.
+    // SCORE (7.22.69): WHAT(1-4) are particle or generalised-particle codes or
+    // names (0 = empty slot, manual lines 18879/18917); WHAT(5-6)/SDUM not used.
     name: 'SCORE',
-    fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
-      { id: 'WHAT(3)', type: 'real', allowName: true },
-      { id: 'WHAT(4)', type: 'real', allowName: true }
-    ]
+    fields: [scoredField(1), scoredField(2), scoredField(3), scoredField(4)]
   },
 
   // ----- Source, ions & particle control ----------------------------------
@@ -613,14 +709,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // DISCARD (7.22.17): WHAT(1-6) are particle ids or names to discard; a
     // leading minus cancels/undiscards, so no sign rule.
     name: 'DISCARD',
-    fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true },
-      { id: 'WHAT(2)', type: 'real', allowName: true },
-      { id: 'WHAT(3)', type: 'real', allowName: true },
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true },
-      { id: 'WHAT(6)', type: 'real', allowName: true }
-    ]
+    fields: [discardField(1), discardField(2), discardField(3), discardField(4), discardField(5), discardField(6)]
   },
   {
     // HI-PROPErt (7.22.35): WHAT(1) Z, WHAT(2) A, WHAT(3) excitation/isomer. The
@@ -648,11 +737,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // MUPHOTON (7.22.52): WHAT(1) flag in {-1,0,1,2}; WHAT(4-5) material range
     // (name or index). WHAT(2-3) reserved → unconstrained.
     name: 'MUPHOTON',
-    fields: [
-      { id: 'WHAT(1)', type: 'real', allowedNumbers: [-1, 0, 1, 2] },
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
-    ]
+    fields: [{ id: 'WHAT(1)', type: 'real', allowedNumbers: [-1, 0, 1, 2] }, materialField(4), materialField(5)]
   },
   {
     // PAIRBREM (7.22.56): WHAT(1) flag in {0,±1,±2,±3}; WHAT(2-3) energy thresholds
@@ -660,28 +745,24 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'PAIRBREM',
     fields: [
       { id: 'WHAT(1)', type: 'real', allowedNumbers: [-3, -2, -1, 0, 1, 2, 3] },
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
+      materialField(4),
+      materialField(5)
     ]
   },
   {
     // PHOTONUC (7.22.58): WHAT(4-5) material range (name or index); SDUM selects
     // the interaction class (blank = photonuclear, or a listed keyword).
     name: 'PHOTONUC',
-    fields: [
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true },
-      { id: 'SDUM', type: 'name', allowed: PHOTONUC_OPTIONS }
-    ]
+    fields: [materialField(4), materialField(5), { id: 'SDUM', type: 'name', allowed: PHOTONUC_OPTIONS }]
   },
   {
     // EMFFIX (7.22.22): repeating (material, fraction) triplets — WHAT(1/3/5) are
     // a material number or name; SDUM = PRINT / NOPRINT (blank valid).
     name: 'EMFFIX',
     fields: [
-      { id: 'WHAT(1)', type: 'real', allowName: true },
-      { id: 'WHAT(3)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true },
+      materialField(1),
+      materialField(3),
+      materialField(5),
       { id: 'SDUM', type: 'name', allowed: ['PRINT', 'NOPRINT'] }
     ]
   },
@@ -691,10 +772,6 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // mode), so it is not a closed enum. The flag WHATs use tri-state/reset
     // semantics → unconstrained.
     name: 'IONFLUCT',
-    fields: [
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true },
-      { id: 'SDUM', type: 'name' }
-    ]
+    fields: [materialField(4), materialField(5), { id: 'SDUM', type: 'name' }]
   }
 ];

@@ -27,6 +27,16 @@ export type FlukaDataType = 'real' | 'integer' | 'name';
 /** A sign/zero restriction on a numeric field value. */
 export type FlukaSign = 'positive' | 'negative' | 'non-negative' | 'non-positive' | 'non-zero';
 
+/**
+ * A catalogue of nominal (named) values a field accepts, harvested from the
+ * manual by `valueParser.ts`. Used to offer value completions inside the field:
+ * `particle` = transportable particles (Section 5.1); `scoring` = generalised
+ * particles, usable only for scoring (Section 5.1); `family` = the particle-family
+ * subset of those that DISCARD accepts (codes 201-207, 209, 212-218, manual Note 6);
+ * `material` = the pre-defined materials (Section 5.2).
+ */
+export type FlukaValueSet = 'particle' | 'scoring' | 'family' | 'material';
+
 /** Constraints on a single WHAT/SDUM field of a card. */
 export interface FieldConstraint {
   /** Field identifier: `WHAT(1)`..`WHAT(6)` or `SDUM`. */
@@ -49,6 +59,12 @@ export interface FieldConstraint {
   readonly disallowed?: readonly string[];
   /** Clarifying phrase appended to an `allowed`/`disallowed` message, e.g. naming the active mode. */
   readonly note?: string;
+  /**
+   * Nominal-value catalogues this field accepts a name from. Purely advisory: it
+   * drives value completion and never rejects input (the catalogues are large and
+   * a user may legitimately name their own material).
+   */
+  readonly values?: readonly FlukaValueSet[];
   /** When `true`, the field must not be left blank if the card is present. */
   readonly required?: boolean;
   /**
@@ -496,6 +512,42 @@ function effectiveFields(constraint: CardConstraint, record: CardRecord): FieldC
     }
   }
   return [...byId.values()];
+}
+
+/**
+ * Resolves the *effective* field constraint at a column of a card line: the
+ * card's base field for that column, merged with any mode variant whose selector
+ * matches the line (so e.g. a mode-forbidden value set is visible). Returns
+ * `undefined` when the line is not a recognised, available command card, is a
+ * continuation card, or the column falls outside a constrained field.
+ *
+ * Used by the value-completion and quick-fix providers, which need the same
+ * mode-aware view of a field that the validator uses.
+ *
+ * @param lineText - The raw text of the line (terminator stripped).
+ * @param column - A 0-indexed column on that line.
+ * @param constraints - The constraint index from {@link indexConstraints}.
+ * @returns The owning card constraint and the effective field, if any.
+ */
+export function effectiveFieldAt(
+  lineText: string,
+  column: number,
+  constraints: Map<string, CardConstraint>
+): { readonly card: CardConstraint; readonly field: FieldConstraint } | undefined {
+  const record = parseCardRecord(stripInlineComment(lineText));
+  if (!record || isContinuationLine(record)) {
+    return undefined;
+  }
+  const constraint = constraints.get(record.name);
+  if (!constraint || constraint.notAvailable) {
+    return undefined;
+  }
+  const fieldId = fieldIdAtColumn(column);
+  if (fieldId === '') {
+    return undefined;
+  }
+  const field = effectiveFields(constraint, record).find((candidate) => candidate.id === fieldId);
+  return field ? { card: constraint, field } : undefined;
 }
 
 /** Matches a card-name token at the start of a line (a card name starts in column 1 with a letter). */

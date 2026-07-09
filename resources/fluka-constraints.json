@@ -10,7 +10,10 @@
       },
       {
         "id": "SDUM",
-        "type": "name"
+        "type": "name",
+        "values": [
+          "particle"
+        ]
       }
     ]
   },
@@ -234,6 +237,14 @@
         "sign": "positive"
       },
       {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
+      },
+      {
         "id": "WHAT(6)",
         "type": "integer",
         "sign": "non-negative"
@@ -253,12 +264,36 @@
         "type": "real"
       },
       {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
+      },
+      {
         "id": "WHAT(3)",
         "type": "real"
       },
       {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
+      },
+      {
         "id": "WHAT(5)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       }
     ]
   },
@@ -269,7 +304,10 @@
         "id": "WHAT(1)",
         "type": "real",
         "allowName": true,
-        "required": true
+        "required": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(2)",
@@ -291,7 +329,10 @@
       {
         "id": "WHAT(1)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(2)",
@@ -305,8 +346,15 @@
       },
       {
         "id": "WHAT(4)",
+        "type": "real"
+      },
+      {
+        "id": "WHAT(6)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       }
     ]
   },
@@ -509,6 +557,35 @@
           "PHO2-THR"
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "PROD-CUT"
+          ]
+        },
+        "label": "production cuts",
+        "fields": [
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -525,6 +602,22 @@
       {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(6)",
@@ -546,6 +639,22 @@
       {
         "id": "WHAT(1)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(2)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
       }
     ]
   },
@@ -576,6 +685,22 @@
       {
         "id": "WHAT(2)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
       }
     ]
   },
@@ -609,6 +734,63 @@
           "FANO-OFF",
           "MLSH-ON",
           "MLSH-OFF"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "SDUM",
+          "blank": true
+        },
+        "label": "per-material",
+        "fields": [
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "FANO-ON",
+            "FANO-OFF",
+            "MLSH-ON",
+            "MLSH-OFF"
+          ]
+        },
+        "label": "per-material",
+        "fields": [
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          }
         ]
       }
     ]
@@ -645,7 +827,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -732,7 +918,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -760,7 +950,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -783,7 +977,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -802,7 +1000,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -826,7 +1028,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
@@ -861,7 +1067,11 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(4)",
@@ -1079,6 +1289,33 @@
           "NOPRIMAR"
         ]
       }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "WHAT(1)",
+          "numMax": -1
+        },
+        "label": "particle-based biasing (WHAT(1) < 0)",
+        "fields": [
+          {
+            "id": "WHAT(3)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          },
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -1106,6 +1343,103 @@
           "DECALL",
           "INEPRI",
           "INEALL"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "when": {
+          "field": "SDUM",
+          "blank": true
+        },
+        "label": "decay + inelastic biasing",
+        "fields": [
+          {
+            "id": "WHAT(3)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          },
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "GDECAY"
+          ]
+        },
+        "label": "GDECAY biasing",
+        "fields": [
+          {
+            "id": "WHAT(3)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "material"
+            ]
+          },
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          }
+        ]
+      },
+      {
+        "when": {
+          "field": "SDUM",
+          "equals": [
+            "DCDRBIAS"
+          ]
+        },
+        "label": "decay-direction biasing",
+        "fields": [
+          {
+            "id": "WHAT(4)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          },
+          {
+            "id": "WHAT(5)",
+            "type": "real",
+            "allowName": true,
+            "values": [
+              "particle"
+            ]
+          }
         ]
       }
     ]
@@ -1152,12 +1486,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle"
+        ]
       },
       {
         "id": "SDUM",
@@ -1175,22 +1515,38 @@
       {
         "id": "WHAT(1)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(3)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       },
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "scoring"
+        ]
       }
     ]
   },
@@ -1200,32 +1556,56 @@
       {
         "id": "WHAT(1)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       },
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       },
       {
         "id": "WHAT(3)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       },
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       },
       {
         "id": "WHAT(6)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "particle",
+          "family"
+        ]
       }
     ]
   },
@@ -1300,12 +1680,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       }
     ]
   },
@@ -1328,12 +1714,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       }
     ]
   },
@@ -1343,12 +1735,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "SDUM",
@@ -1367,17 +1765,26 @@
       {
         "id": "WHAT(1)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(3)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "SDUM",
@@ -1395,12 +1802,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "material"
+        ]
       },
       {
         "id": "SDUM",

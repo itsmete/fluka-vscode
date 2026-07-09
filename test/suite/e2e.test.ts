@@ -16,6 +16,7 @@ import { analyzeFlukaDocument } from '../../src/providers/flukaAnalysis';
 import { FLUKA_CONSTRAINTS } from '../../src/data/flukaConstraintData';
 import { indexConstraints, validateFlukaConstraints } from '../../src/providers/flukaConstraints';
 import { parseCardDocs } from '../../src/providers/manualParser';
+import { parseFlukaValues } from '../../src/providers/valueParser';
 
 /** Project root: three levels up from out/test/suite. */
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -60,6 +61,16 @@ const CASES: readonly Case[] = [
         read(path.join('resources', 'fluka-cards.json')),
         JSON.stringify(parseCardDocs(read('FLUKA_Manual.txt')), null, 2) + '\n',
         'fluka-cards.json is stale — run `npm run gen:docs`'
+      );
+    }
+  },
+  {
+    name: 'resources/fluka-values.json matches the parsed manual',
+    run: () => {
+      assert.strictEqual(
+        read(path.join('resources', 'fluka-values.json')),
+        JSON.stringify(parseFlukaValues(read('FLUKA_Manual.txt')), null, 2) + '\n',
+        'fluka-values.json is stale — run `npm run gen:values`'
       );
     }
   }

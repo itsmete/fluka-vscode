@@ -37,6 +37,21 @@ Correctness and robustness pass from a full audit of the extension.
 
 ### Added
 
+- **Value completion for nominal fields.** While the cursor is in a WHAT/SDUM
+  field that takes a name, the extension now suggests the values FLUKA accepts
+  there — beam particles, generalised particles (scored quantities), pre-defined
+  materials, enumerated SDUM options and valid numeric codes — each labelled with
+  its FLUKA code and the manual's description. The catalogues are parsed from the
+  manual's own tables (Sections 5.1 and 5.2) into `resources/fluka-values.json`.
+  Suggestions are mode-aware (they honour the active card variant and never offer
+  a value the validator would reject) and insertion preserves the field's
+  fixed-column width. Region, detector and lattice names are user-defined and are
+  deliberately not suggested.
+- Corrected/added the fields that take a catalogue name: `MATERIAL` WHAT(5),
+  `COMPOUND` WHAT(2/4/6), `ASSIGNMA` WHAT(6), `DELTARAY`/`MULSOPT`/`EMFCUT`
+  WHAT(4-5) (materials), `PART-THR` WHAT(2-3), `TIME-CUT` WHAT(4-5),
+  `LAM-BIAS`/`BIASING` (particles). `ASSIGNMA` WHAT(4) is a step length, not a
+  name, and is no longer treated as one.
 - End-to-end test asserting the sample fixture produces zero diagnostics, and a
   parity test guarding that the shipped JSON resources match their sources.
 - README, this changelog, an `.editorconfig`, and a CI workflow.
