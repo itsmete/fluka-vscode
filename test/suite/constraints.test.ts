@@ -350,6 +350,25 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'a FIXED card does not re-enable checks under a free-format GLOBAL',
+    run: () => {
+      // GLOBAL WHAT(4)=2 applies to the whole input; FIXED only undoes a FREE.
+      const text = [card('GLOBAL', ['', '', '', '2.0']), 'FIXED', card('MATERIAL', ['13.5'], 'X')].join('\n');
+      assert.deepStrictEqual(codesFor(text), [], 'FIXED wrongly re-enabled column checks');
+    }
+  },
+  {
+    name: 'PLOTGEOM suppresses the next line only when its input follows inline',
+    run: () => {
+      // WHAT(6) blank/0: the PLOTGEOM input follows, so that line is free text.
+      assert.deepStrictEqual(codesFor(card('PLOTGEOM') + '\nMATERAIL'), []);
+      // WHAT(6) = 21: the input is read from an external file, so the next line
+      // is a real command card and its typo must still be reported.
+      const external = card('PLOTGEOM', ['', '', '', '', '', '21.0']) + '\nMATERAIL';
+      assert.ok(codesFor(external).includes(CONSTRAINT_RULE.UNKNOWN_CARD));
+    }
+  },
+  {
     name: 'strips an in-line ! comment before parsing card fields',
     run: () => {
       // Without stripping, "!density…" lands in WHAT(3) and TYPE-errors on a real field.

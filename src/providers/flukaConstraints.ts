@@ -625,10 +625,15 @@ function detectUnknownCards(lines: readonly string[]): FlukaDiagnostic[] {
       inGeometry = true;
     }
     previousWasTitle = token === 'TITLE';
-    // PLOTGEOM is followed by a title line; OPEN by a filename line, except in
-    // SCRATCH mode (no filename). Read OPEN's SDUM from columns 71-80.
+    // PLOTGEOM is followed by its own input lines only when WHAT(6) is 0 (the
+    // default); otherwise that input is read from an external file. OPEN is
+    // followed by a filename line, except in SCRATCH mode (no filename).
     const openSdum = line.slice(FLUKA_COLUMNS.SDUM_START, FLUKA_COLUMNS.MAX_LENGTH).trim().toUpperCase();
-    previousOpensFreeText = token === 'PLOTGEOM' || (token === 'OPEN' && openSdum !== 'SCRATCH');
+    const what6Start = FLUKA_COLUMNS.WHAT1_START + 5 * FIELD_WIDTH;
+    const plotUnit = parseFlukaNumber(line.slice(what6Start, what6Start + FIELD_WIDTH).trim());
+    previousOpensFreeText =
+      (token === 'PLOTGEOM' && (plotUnit === undefined || plotUnit === 0)) ||
+      (token === 'OPEN' && openSdum !== 'SCRATCH');
   }
 
   return diagnostics;
@@ -669,21 +674,24 @@ export function validateFlukaConstraints(
   // Likely card-name typos (fatal in FLUKA) — format-independent, so always run.
   diagnostics.push(...detectUnknownCards(lines));
 
-  // Field-level checks run only on fixed-format records: a GLOBAL WHAT(4)=2/3
-  // requests free format document-wide, and a FREE card switches to free format
-  // until a FIXED card switches back. In free format the fixed columns this
-  // engine relies on are no longer authoritative, so those records are skipped.
-  let freeFormat = globalRequestsFreeFormat(records.map((r) => r.record));
+  // Field-level checks run only on fixed-format records. Two independent things
+  // select free format: a GLOBAL WHAT(4)=2/3 applies to the WHOLE input, and a
+  // FREE card applies until a FIXED card. FIXED only undoes a FREE (manual
+  // 7.22.28), so it must NOT re-enable column checks under a free-format GLOBAL.
+  // In free format the fixed columns this engine relies on are no longer
+  // authoritative, so those records are skipped.
+  const globalFreeFormat = globalRequestsFreeFormat(records.map((r) => r.record));
+  let freeByCard = false;
   for (const { record, line } of records) {
     if (record.name === 'FREE') {
-      freeFormat = true;
+      freeByCard = true;
       continue;
     }
     if (record.name === 'FIXED') {
-      freeFormat = false;
+      freeByCard = false;
       continue;
     }
-    if (freeFormat) {
+    if (globalFreeFormat || freeByCard) {
       continue;
     }
     const constraint = constraints.get(record.name);

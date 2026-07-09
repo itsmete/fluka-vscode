@@ -959,7 +959,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6)",
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\")",
         "default": "1.0"
       },
       {
@@ -996,7 +996,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\") WHAT(5-6)",
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(4).\")",
         "default": "1.0"
       },
       {
@@ -1034,7 +1034,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Output unit. If < 0, the output is unformatted. Values of |WHAT(1)| < 21 should be avoided (with the exception of +11). WHAT(2-6)",
+        "summary": "Output unit. If < 0, the output is unformatted. Values of |WHAT(1)| < 21 should be avoided (with the exception of +11)",
         "default": "11 (standard output)"
       },
       {
@@ -1333,7 +1333,7 @@
       },
       {
         "id": "WHAT(3)",
-        "summary": "Excitation energy of the heavy ion above ground state if > 0 (not yet implemented), isomeric state of the heavy ion if < 0. Default: 0.0 WHAT(4-6)"
+        "summary": "Excitation energy of the heavy ion above ground state if > 0 (not yet implemented), isomeric state of the heavy ion if < 0. Default: 0.0"
       },
       {
         "id": "SDUM",
@@ -2062,7 +2062,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0: Logical unit number of a formatted file to be opened. < 0: Logical unit number of an unformatted file to be opened. Default: No default (WHAT(1) must not be 0). WHAT(2-6)"
+        "summary": "> 0: Logical unit number of a formatted file to be opened. < 0: Logical unit number of an unformatted file to be opened. Default: No default (WHAT(1) must not be 0)"
       },
       {
         "id": "SDUM",
@@ -2449,7 +2449,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "= 0: activate the ASCII report sorted by time usage = sort4 + binary2 + ASCII1: select the output format between ASCII and/or binary and optionally sort the ASCII output -1 = disable the time profiling…"
+        "summary": "= 0: activate the ASCII report sorted by time usage = sort4 + binary2 + ASCII1: select the output format between ASCII and/or binary and optionally sort the ASCII output -1 = disable the time profiling"
       },
       {
         "id": "SDUM",
@@ -2472,7 +2472,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "Always 0 WHAT(2-6)"
+        "summary": "Always 0"
       },
       {
         "id": "SDUM",
@@ -2769,7 +2769,7 @@
       },
       {
         "id": "WHAT(4)",
-        "summary": "Rotation translation matrix to be applied after sampling. WHAT(5-6)"
+        "summary": "Rotation translation matrix to be applied after sampling"
       },
       {
         "id": "SDUM",
@@ -3176,7 +3176,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "> 0.0: Calibration constant (a.u./GeV or a.u. cm^2) < 0.0: Resets any previously requested calibration constant to default (1). = 0.0: ignored WHAT(2-6)"
+        "summary": "> 0.0: Calibration constant (a.u./GeV or a.u. cm^2) < 0.0: Resets any previously requested calibration constant to default (1). = 0.0: ignored"
       },
       {
         "id": "WHAT(2)",

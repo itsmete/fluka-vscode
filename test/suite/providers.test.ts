@@ -161,6 +161,17 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'card-name fix does not overwrite packed data in free-format input',
+    run: () => {
+      // Free format: WHAT(1) sits inside the card-name columns, so padding the
+      // field to 8 columns would destroy it. Replace only the token.
+      const text = 'BEM -3.5 2.0';
+      const document = new FakeDocument(text);
+      const action = preferredFix(document, toVs(diagnosticFor(text, CONSTRAINT_RULE.UNKNOWN_CARD)));
+      assert.strictEqual(applyFix(document, action), 'BEAM -3.5 2.0', 'free-format WHAT data was clobbered');
+    }
+  },
+  {
     name: 'a shorter replacement still fills its field (sign fix)',
     run: () => {
       // MGNFIELD with a blank SDUM: WHAT(1) must not be negative.

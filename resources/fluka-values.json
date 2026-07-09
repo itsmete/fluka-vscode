@@ -358,6 +358,11 @@
       "description": "Protons and neutrons"
     },
     {
+      "name": "NUC&PI+-",
+      "code": 207,
+      "description": "Protons, neutrons and charged pions"
+    },
+    {
       "name": "ENERGY",
       "code": 208,
       "description": "For dose scoring: Deposited energy  For energy fluence scoring: Kinetic energy"
@@ -381,6 +386,16 @@
       "name": "MUONS",
       "code": 212,
       "description": "Muons"
+    },
+    {
+      "name": "E+&E-",
+      "code": 213,
+      "description": "Electrons and positrons"
+    },
+    {
+      "name": "AP&AN",
+      "code": 214,
+      "description": "Antiprotons and antineutrons"
     },
     {
       "name": "KAONS",
@@ -436,6 +451,11 @@
       "name": "C-MESONS",
       "code": 225,
       "description": "Charmed mesons"
+    },
+    {
+      "name": "C-(A)BAR",
+      "code": 226,
+      "description": "Charmed (anti)baryons"
     },
     {
       "name": "CHARMED",

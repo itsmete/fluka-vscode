@@ -78,9 +78,10 @@ const HEADER_SEPARATOR_RE = /^\s*\|=[=|]*\|\s*$/;
 const CELL_ROW_RE = /^\s*\|.*\|\s*$/;
 /**
  * A valid FLUKA name: up to 8 columns of upper-case letters, digits and the
- * `+`, `-` characters used by particle names (`MUON+`, `E+E-GAMM`, `4-HELIUM`).
+ * punctuation the manual's names use — `+`/`-` (`MUON+`, `4-HELIUM`), `&`
+ * (`E+&E-`, `AP&AN`, `NUC&PI+-`) and parentheses (`C-(A)BAR`).
  */
-const NAME_RE = /^[A-Z0-9][A-Z0-9+-]{0,7}$/;
+const NAME_RE = /^[A-Z0-9][A-Z0-9+&()-]{0,7}$/;
 /** Trailing footnote marker printed after a name, e.g. `RAY (2)`. */
 const FOOTNOTE_RE = /\s*\(\d+\)\s*$/;
 /** Placeholder cells the manual uses for "no value". */

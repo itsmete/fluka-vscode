@@ -43,7 +43,11 @@ const CASES: readonly Case[] = [
     name: 'parses the three catalogues from the manual',
     run: () => {
       assert.ok(catalogue.particles.length > 50, `too few particles: ${catalogue.particles.length}`);
-      assert.ok(catalogue.generalized.length > 40, `too few generalised: ${catalogue.generalized.length}`);
+      assert.strictEqual(catalogue.generalized.length, 59, 'generalised particles lost to a strict name regex');
+      // Names carrying '&' or parentheses must survive parsing.
+      for (const name of ['NUC&PI+-', 'E+&E-', 'AP&AN', 'C-(A)BAR']) {
+        assert.ok(catalogue.generalized.some((g) => g.name === name), `missing generalised particle ${name}`);
+      }
       assert.strictEqual(catalogue.materials.length, 37, '25 single elements + 12 ICRU compounds');
       assert.deepStrictEqual(catalogue.particles.find((p) => p.name === 'PROTON'), {
         name: 'PROTON',
@@ -101,6 +105,10 @@ const CASES: readonly Case[] = [
       const names = namesAt(card('DISCARD', ['NEUTRON']), 11);
       assert.ok(names.includes('NEUTRON'), 'particles missing');
       assert.ok(names.includes('ALL-PART'), 'particle families missing (code 201)');
+      // Families whose names carry '&' (codes 207, 213, 214) are handled by DISCARD.
+      for (const family of ['NUC&PI+-', 'E+&E-', 'AP&AN']) {
+        assert.ok(names.includes(family), `DISCARD family ${family} not offered`);
+      }
       assert.ok(!names.includes('ENERGY'), 'ENERGY (code 208) is not handled by DISCARD');
       assert.ok(!names.includes('DOSE-EQ'), 'scored quantities are not handled by DISCARD');
     }

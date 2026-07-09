@@ -355,6 +355,12 @@ function summarizeField(bodyLines: readonly string[]): { summary: string; defaul
     }
   }
 
+  // Dropping a "not used" marker can leave behind the bare field-range label that
+  // introduced it (e.g. '… in steps of WHAT(4).") WHAT(5-6)'). Only a *range*
+  // label is trimmed: a single "WHAT(n)" is often the tail of real prose
+  // ("a new decay time is added with delay WHAT(1)").
+  summaryText = summaryText.replace(/[\s.;,:]*WHAT\(\d-\d\)\s*$/, '');
+
   // A truncation can leave a dangling "Default" label (when the inline value sat
   // past the cut); drop it so the summary doesn't trail off mid-label.
   const summary = compactSummary(summaryText).replace(/[\s.;,:]*Default(…)?$/i, (_m, e) => (e ? '…' : ''));

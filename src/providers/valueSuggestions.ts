@@ -18,8 +18,8 @@ import { FieldConstraint, FlukaValueSet } from './flukaConstraints';
 import { FieldBox } from './quickFixHelpers';
 import { FlukaValue, FlukaValueCatalogue } from './valueParser';
 
-/** Characters that may appear inside a FLUKA name or number token. */
-const TOKEN_CHAR_RE = /[A-Za-z0-9+\-.]/;
+/** Characters that may appear inside a FLUKA name or number token (`E+&E-`, `C-(A)BAR`). */
+const TOKEN_CHAR_RE = /[A-Za-z0-9+\-.&()]/;
 
 /** Where a suggested value came from, used to label the completion item. */
 export type SuggestionKind = 'option' | 'code' | FlukaValueSet;

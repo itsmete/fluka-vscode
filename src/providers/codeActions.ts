@@ -272,10 +272,22 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
   ): vscode.CodeAction[] {
     const current = document.getText(diagnostic.range).trim();
     const suggestions = nearestMatches(current, candidates, { maxDistance: 100, maxResults: 3 });
+
+    // Rewriting the whole field is only safe when the columns after the token are
+    // blank. In free-format input a card name may be followed on the same columns
+    // by real WHAT data (`BEM -3.5 2.0`), and padding would overwrite it — there,
+    // replace just the token and let the (column-free) line grow.
+    const lineText = document.lineAt(diagnostic.range.start.line).text;
+    const box = fieldBoxAtColumn(diagnostic.range.start.character);
+    const packed = /\S/.test(lineText.slice(diagnostic.range.end.character, box.start + box.width));
+
     return suggestions
-      .map((suggestion, index) =>
-        this.fieldReplaceFix(document, diagnostic, suggestion, 'left', `Change ${noun} to "${suggestion}"`, index === 0)
-      )
+      .map((suggestion, index) => {
+        const title = `Change ${noun} to "${suggestion}"`;
+        return packed
+          ? makeFix(title, (e) => e.replace(document.uri, diagnostic.range, suggestion), diagnostic, index === 0)
+          : this.fieldReplaceFix(document, diagnostic, suggestion, 'left', title, index === 0);
+      })
       .filter((action): action is vscode.CodeAction => action !== undefined);
   }
 
