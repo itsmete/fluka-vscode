@@ -69,8 +69,9 @@
     "test:editdistance": "npm run compile && node ./out/test/suite/editDistance.test.js",
     "test:quickfix": "npm run compile && node ./out/test/suite/quickFixHelpers.test.js",
     "test:values": "npm run compile && node ./out/test/suite/valueSuggestions.test.js",
+    "test:providers": "npm run compile && node ./out/test/suite/providers.test.js",
     "test:e2e": "npm run compile && node ./out/test/suite/e2e.test.js",
-    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js && node ./out/test/suite/quickFixHelpers.test.js && node ./out/test/suite/valueSuggestions.test.js && node ./out/test/suite/e2e.test.js"
+    "test:unit": "npm run compile && node ./out/test/suite/grammar.test.js && node ./out/test/suite/diagnostics.test.js && node ./out/test/suite/hover.test.js && node ./out/test/suite/completion.test.js && node ./out/test/suite/cardHelp.test.js && node ./out/test/suite/constraints.test.js && node ./out/test/suite/editDistance.test.js && node ./out/test/suite/quickFixHelpers.test.js && node ./out/test/suite/valueSuggestions.test.js && node ./out/test/suite/providers.test.js && node ./out/test/suite/e2e.test.js"
   },
   "devDependencies": {
     "@types/node": "^18.19.0",
