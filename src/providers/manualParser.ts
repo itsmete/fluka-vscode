@@ -92,7 +92,7 @@ const OPTIONS_END_RE = /^\*(Notes|Default|See also)\b/;
  * Scoped narrowly so it cannot truncate ordinary prose that merely begins "For".
  */
 const SUBHEADER_END_RE =
-  /^\*?\s*(?:(?:first|second|third|fourth|fifth)\s+)?continuation card\b|^\*?\s*for\s+(?:all other|any other|sdum\b|what\s*\()/i;
+  /^\*?\s*(?:(?:first|second|third|fourth|fifth)\s+)?continuation card\b|^\s*for\s+\*{0,2}(?:all other|any other|sdum\b|what\s*\()/i;
 /**
  * Matches a short, trailing inline default note written as prose (e.g.
  * `... by MAT-PROP. Default: no default`) rather than as a `*Default* =` line.

@@ -10,7 +10,7 @@
 import * as assert from 'assert';
 import * as path from 'path';
 import { FLUKA_CONSTRAINTS } from '../../src/data/flukaConstraintData';
-import { FlukaDiagnostic, FLUKA_COLUMNS } from '../../src/providers/flukaAnalysis';
+import { analyzeFlukaDocument, FlukaDiagnostic, FLUKA_COLUMNS, FLUKA_RULE } from '../../src/providers/flukaAnalysis';
 import { CONSTRAINT_RULE, indexConstraints, validateFlukaConstraints } from '../../src/providers/flukaConstraints';
 import {
   applyEdits,
@@ -202,6 +202,42 @@ const CASES: readonly Case[] = [
       assert.strictEqual(lines.length, 2, `expected the duplicate line removed, got:\n${fixed}`);
       assert.ok(lines[0].includes('PRECISIO'), 'the wrong DEFAULTS was removed');
       assert.ok(!validateFlukaConstraints(fixed, constraints).some((d) => d.code === CONSTRAINT_RULE.SINGLETON));
+    }
+  },
+  {
+    name: 'missing GEOEND is inserted at the end of the geometry, not the file',
+    run: () => {
+      const text = [
+        card('GEOBEGIN', [], 'COMBNAME'),
+        '    0    0',
+        '    SPH ball       0.0 0.0 0.0 10.0',
+        'END',
+        'REG1         5 +ball',
+        'END',
+        card('ASSIGNMA', ['VACUUM', 'REG1']),
+        card('STOP')
+      ].join('\n');
+      const document = new FakeDocument(text);
+      const action = preferredFix(document, toVs(diagnosticFor(text, CONSTRAINT_RULE.PAIR)));
+      const fixed = applyFix(document, action).split('\n');
+
+      assert.strictEqual(fixed[6], 'GEOEND', `GEOEND not placed after the geometry:\n${fixed.join('\n')}`);
+      assert.ok(fixed[7].startsWith('ASSIGNMA'), 'GEOEND did not land before the next command card');
+      assert.ok(!validateFlukaConstraints(fixed.join('\n'), constraints).some((d) => d.code === CONSTRAINT_RULE.PAIR));
+    }
+  },
+  {
+    name: 'tab fix pads to the next stop from the visual column',
+    run: () => {
+      // Two tabs: the first expands to column 8, "BEAM" reaches 12, so the second
+      // tab needs 4 spaces to reach the next stop at 16 — not 8 - (5 % 8) = 3.
+      const text = '\tBEAM\t';
+      const document = new FakeDocument(text);
+      const tabs = analyzeFlukaDocument(text).filter((d) => d.code === FLUKA_RULE.TAB);
+      assert.strictEqual(tabs.length, 2);
+      const action = preferredFix(document, toVs(tabs[1]));
+      const fixed = applyFix(document, action);
+      assert.strictEqual(fixed, '\tBEAM    ', `expected 4 spaces, got ${JSON.stringify(fixed)}`);
     }
   },
   {

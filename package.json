@@ -4,7 +4,7 @@
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, diagnostics, hover and completion.",
   "version": "0.4.0",
   "publisher": "mcakir",
-  "icon" : "images/icon.png",
+  "icon": "images/icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/itsmete/fluka-vscode"
@@ -55,6 +55,7 @@
     "vscode:prepublish": "npm run gen:constraints && npm run gen:docs && npm run gen:values && npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
+    "lint": "eslint src test scripts --ext .ts",
     "gen:docs": "tsc -p ./ && node ./out/scripts/generateCardDocs.js",
     "gen:constraints": "tsc -p ./ && node ./out/scripts/generateConstraints.js",
     "gen:values": "tsc -p ./ && node ./out/scripts/generateValues.js",
@@ -76,7 +77,9 @@
   "devDependencies": {
     "@types/node": "^18.19.0",
     "@types/vscode": "^1.85.0",
-    "@vscode/test-electron": "^2.3.9",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
     "typescript": "^5.4.0",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.3.2"

@@ -95,8 +95,7 @@
         },
         { "include": "#inline-comment" },
         { "include": "#materials" },
-        { "include": "#numbers" },
-        { "include": "#sdum-column" }
+        { "include": "#numbers" }
       ]
     }
   }

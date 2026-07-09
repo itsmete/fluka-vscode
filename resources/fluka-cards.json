@@ -112,8 +112,7 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Particle (or particle family) to be considered as a filter for the associated scoring card.",
-        "default": "201.0: all particles (ALL-PART)"
+        "summary": "Particle (or particle family) to be considered as a filter for the associated scoring card."
       },
       {
         "id": "WHAT(3)",
@@ -366,7 +365,7 @@
       },
       {
         "id": "WHAT(2)",
-        "summary": "Index (or name) of first material. For WHAT(1) < 0.0 and WHAT(2) > 0.0: |WHAT(1)| Mass fraction of first material in the compound."
+        "summary": "Index (or name) of first material."
       },
       {
         "id": "SDUM",
@@ -836,7 +835,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "LPBEMF (Leading Particle Biasing for EMF). This is the default, for other values of SDUM see below."
+        "summary": "LPBEMF (Leading Particle Biasing for EMF). This is the default, for other values of SDUM see below. This value can be overridden in the user routine UBSSET by assigning a value to variable LPEMF"
       }
     ],
     "template": "EMF-BIAS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1085,7 +1084,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "For WHAT(1) < 0:"
+        "summary": ""
       }
     ],
     "template": "EXPTRANS WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -1379,7 +1378,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default: 1.0 For SDUM = PRIM-ION: Generation of primary ionisation electrons is switched on (or switched off, if WHAT(3) < 0). Delta-rays below…"
+        "summary": "Step length in assigning indices. (\"...in steps of WHAT(6).\") Default: 1.0"
       }
     ],
     "template": "IONFLUCT WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6)"
@@ -2112,7 +2111,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "CERE-OFF For SDUM = TRD-OFF: Switches off Transition Radiation production. WHAT(1-3) WHAT(4-6) Assignment to materials, see below."
+        "summary": "CERE-OFF"
       }
     ],
     "template": "OPT-PROD WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2152,12 +2151,12 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning indices. (... in step of WHAT(6).) For SDUM = SENSITIV: Sets up the optical photon detection sensitivity parameters.",
+        "summary": "Step length in assigning indices. (... in step of WHAT(6).)",
         "default": "1"
       },
       {
         "id": "SDUM",
-        "summary": "WV-LIMIT For SDUM = OM-LIMIT: Defines angular frequency range for optical photon transport."
+        "summary": "WV-LIMIT"
       }
     ],
     "template": "OPT-PROP WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2226,7 +2225,7 @@
     "fields": [
       {
         "id": "WHAT(1)",
-        "summary": "The meaning of WHAT(1) depends also on the value of WHAT(5). For WHAT(5) = 0.0: < 0.0: Kinetic energy cutoff (GeV) > 0.0: Momentum cutoff (GeV/c) For WHAT(5) >= 1.0: < 0.0: gamma cutoff (Lorentz factor, gamma…"
+        "summary": "The meaning of WHAT(1) depends also on the value of WHAT(5)."
       },
       {
         "id": "WHAT(2)",
@@ -2301,7 +2300,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "For SDUM = ELECTNUC:"
+        "summary": ""
       }
     ],
     "template": "PHOTONUC WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -2346,7 +2345,7 @@
       },
       {
         "id": "WHAT(6)",
-        "summary": "Step length in assigning numbers. (\"...in steps of WHAT(6).\") For SDUM = DPMTHREShold:",
+        "summary": "Step length in assigning numbers. (\"...in steps of WHAT(6).\")",
         "default": "1.0."
       }
     ],
@@ -2819,7 +2818,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Beam spot number (free format). Default: n+1 where n is the number of the last previously defined spot. For WHAT(1) = -99999: WHAT(2-5)"
+        "summary": "Beam spot number (free format). Default: n+1 where n is the number of the last previously defined spot."
       }
     ],
     "template": "SPOTBEAM WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"
@@ -3382,7 +3381,7 @@
       },
       {
         "id": "SDUM",
-        "summary": "Name of the output file (max. 10 characters). The user can define a longer name by an explicit Fortran OPEN statement in MGDRAW. For SDUM = UDQUENCH:"
+        "summary": "Name of the output file (max. 10 characters). The user can define a longer name by an explicit Fortran OPEN statement in MGDRAW."
       }
     ],
     "template": "USERDUMP WHAT(1) WHAT(2) WHAT(3) WHAT(4) WHAT(5) WHAT(6) SDUM"

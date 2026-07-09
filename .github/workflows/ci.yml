@@ -15,6 +15,7 @@ jobs:
           node-version: "18"
           cache: npm
       - run: npm ci
-      # Type-checks, runs every unit + e2e suite, and (via the e2e parity tests)
-      # fails if the shipped JSON resources are stale.
+      - run: npm run lint
+      # Type-checks, runs every unit, provider and e2e suite, and (via the e2e
+      # parity tests) fails if the shipped JSON resources are stale.
       - run: npm run test:unit

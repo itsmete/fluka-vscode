@@ -5,8 +5,8 @@ import { nearestMatches } from './editDistance';
 import {
   CardConstraint,
   CONSTRAINT_RULE,
+  effectiveFieldAt,
   FieldConstraint,
-  fieldIdAtColumn,
   indexConstraints,
   parseFlukaNumber
 } from './flukaConstraints';
@@ -142,17 +142,15 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
   }
 
   /**
-   * Resolves the base field constraint a diagnostic points at, from the card name
-   * (columns 1-8) and the column of the diagnostic. The replacement-deriving keys
-   * (`allowed`, `allowedNumbers`, `min`/`max`) all live on base fields, so this is
-   * enough to re-derive a quick fix; variant-only keys (`ignored`/`sign`/
-   * `disallowed`) intentionally yield no replacement option.
+   * Resolves the *effective* field constraint a diagnostic points at: the card's
+   * base field for that column merged with any mode variant active on the line.
+   * Using the same mode-aware view as the validator means a short card spelling
+   * (e.g. BEAMPOS) resolves to its canonical rules, and a variant that supplies
+   * `allowed`/`allowedNumbers`/`min`/`max` automatically yields a replacement fix.
    */
   private fieldFor(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): FieldConstraint | undefined {
     const lineText = document.lineAt(diagnostic.range.start.line).text;
-    const card = lineText.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
-    const fieldId = fieldIdAtColumn(diagnostic.range.start.character);
-    return this.constraints.get(card)?.fields?.find((f) => f.id === fieldId);
+    return effectiveFieldAt(lineText, diagnostic.range.start.character, this.constraints)?.field;
   }
 
   /**
@@ -283,26 +281,57 @@ class FlukaCodeActionProvider implements vscode.CodeActionProvider {
 
   /**
    * Offers to insert the missing paired card (e.g. add GEOEND for GEOBEGIN, or a
-   * MATERIAL for a COMPOUND) at the end of the document, using the document's own
-   * line ending. GEOEND must terminate the geometry block, so its placement at
-   * EOF is flagged for review in the action title.
+   * MATERIAL for a COMPOUND), using the document's own line ending. A GEOEND must
+   * terminate the geometry block rather than the file, so it is placed just before
+   * the first command card that follows GEOBEGIN; everything else goes at the end.
    */
   private pairFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
-    const card = document.lineAt(diagnostic.range.start.line).text.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
+    const line = diagnostic.range.start.line;
+    const card = document.lineAt(line).text.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
     const pair = this.constraints.get(card)?.pairsWith;
     if (!pair) {
       return [];
     }
     const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
-    const title = pair === 'GEOEND' ? 'Add a GEOEND card (review placement)' : `Add a ${pair} card`;
-    const end = document.lineAt(document.lineCount - 1).range.end;
-    return [makeFix(title, (e) => e.insert(document.uri, end, `${eol}${pair}`), diagnostic, true)];
+    const anchor = pair === 'GEOEND' ? this.geometryEnd(document, line) : undefined;
+    const text = anchor ? `${pair}${eol}` : `${eol}${pair}`;
+    const position = anchor ?? document.lineAt(document.lineCount - 1).range.end;
+    return [makeFix(`Add a ${pair} card`, (e) => e.insert(document.uri, position, text), diagnostic, true)];
   }
 
-  /** Offers to replace a tab with spaces up to the next FLUKA tab stop. */
+  /**
+   * Finds where a missing GEOEND belongs: the start of the first command-card line
+   * after `geobeginLine`. Body, region and LATTICE/VOXELS lines are part of the
+   * geometry, so they are skipped. Returns `undefined` when the geometry runs to
+   * the end of the document, in which case the caller appends instead.
+   */
+  private geometryEnd(document: vscode.TextDocument, geobeginLine: number): vscode.Position | undefined {
+    for (let i = geobeginLine + 1; i < document.lineCount; i++) {
+      const text = document.lineAt(i).text;
+      if (text.startsWith('*')) {
+        continue;
+      }
+      const token = text.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
+      if (token !== '' && token !== 'LATTICE' && token !== 'VOXELS' && CARD_KEYWORDS.has(token)) {
+        return new vscode.Position(i, 0);
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * Offers to replace a tab with the spaces that reach the next FLUKA tab stop.
+   * Earlier tabs on the line are expanded first, so the stop is computed from the
+   * tab's *visual* column rather than its character index.
+   */
   private tabFix(document: vscode.TextDocument, diagnostic: vscode.Diagnostic): vscode.CodeAction[] {
+    const lineText = document.lineAt(diagnostic.range.start.line).text;
     const column = diagnostic.range.start.character;
-    const spaces = TAB_WIDTH - (column % TAB_WIDTH);
+    let visual = 0;
+    for (let i = 0; i < column; i++) {
+      visual = lineText[i] === '\t' ? visual + (TAB_WIDTH - (visual % TAB_WIDTH)) : visual + 1;
+    }
+    const spaces = TAB_WIDTH - (visual % TAB_WIDTH);
     return [
       makeFix('Replace tab with spaces', (e) => e.replace(document.uri, diagnostic.range, ' '.repeat(spaces)), diagnostic, true)
     ];
