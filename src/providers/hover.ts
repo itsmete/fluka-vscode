@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { buildCardHelp } from './cardHelp';
 import { loadCardDocs } from './cardDocsResource';
+import { loadConstraints } from './constraintsResource';
+import { CardConstraint, indexConstraints } from './flukaConstraints';
 import { CardDoc, indexCardDocs, lookupCardDoc } from './manualParser';
 
 /** The VS Code language id contributed for FLUKA input files. */
@@ -14,13 +16,14 @@ const CARD_TOKEN_RE = /[A-Za-z][A-Za-z0-9-]*/;
 
 /**
  * Renders a card's documentation as a Markdown hover: heading, description,
- * usage template and per-parameter breakdown.
+ * usage template and per-parameter breakdown (including what each field accepts).
  *
  * @param doc - The card documentation to render.
+ * @param constraint - The card's curated constraint, when available.
  * @returns A Markdown string with the full card help.
  */
-function renderHover(doc: CardDoc): vscode.MarkdownString {
-  return new vscode.MarkdownString(buildCardHelp(doc));
+function renderHover(doc: CardDoc, constraint: CardConstraint | undefined): vscode.MarkdownString {
+  return new vscode.MarkdownString(buildCardHelp(doc, constraint));
 }
 
 /**
@@ -32,8 +35,12 @@ function renderHover(doc: CardDoc): vscode.MarkdownString {
 class FlukaHoverProvider implements vscode.HoverProvider {
   /**
    * @param index - The alias→doc lookup map built from the shipped resource.
+   * @param constraints - The card constraint index, for the "accepts" clauses.
    */
-  public constructor(private readonly index: Map<string, CardDoc>) {}
+  public constructor(
+    private readonly index: Map<string, CardDoc>,
+    private readonly constraints: Map<string, CardConstraint>
+  ) {}
 
   /**
    * Provides a hover for a card name under the cursor.
@@ -57,7 +64,7 @@ class FlukaHoverProvider implements vscode.HoverProvider {
     if (!doc) {
       return undefined;
     }
-    return new vscode.Hover(renderHover(doc), wordRange);
+    return new vscode.Hover(renderHover(doc, this.constraints.get(doc.name)), wordRange);
   }
 }
 
@@ -81,7 +88,16 @@ export function registerHover(
     return;
   }
 
+  // The constraints only enrich the help text; hovers still work without them.
+  let constraints: Map<string, CardConstraint>;
+  try {
+    constraints = indexConstraints(loadConstraints(context.extensionPath));
+  } catch (err) {
+    outputChannel.appendLine(`FLUKA: could not load card constraints for hover: ${(err as Error).message}`);
+    constraints = new Map();
+  }
+
   context.subscriptions.push(
-    vscode.languages.registerHoverProvider(FLUKA_LANGUAGE_ID, new FlukaHoverProvider(index))
+    vscode.languages.registerHoverProvider(FLUKA_LANGUAGE_ID, new FlukaHoverProvider(index, constraints))
   );
 }

@@ -337,12 +337,18 @@
       {
         "id": "WHAT(2)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(3)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(4)",
@@ -377,6 +383,22 @@
       {
         "id": "WHAT(2)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(3)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "region"
+        ]
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -539,6 +561,22 @@
       {
         "id": "WHAT(3)",
         "type": "real"
+      },
+      {
+        "id": "WHAT(4)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "region"
+        ]
+      },
+      {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(6)",
@@ -931,12 +969,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -963,7 +1007,10 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -990,7 +1037,10 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -1013,12 +1063,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -1213,6 +1269,14 @@
         "type": "integer"
       },
       {
+        "id": "WHAT(5)",
+        "type": "real",
+        "allowName": true,
+        "values": [
+          "region"
+        ]
+      },
+      {
         "id": "WHAT(6)",
         "type": "real"
       }
@@ -1274,7 +1338,10 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "SDUM",
@@ -1456,12 +1523,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },
@@ -1471,12 +1544,18 @@
       {
         "id": "WHAT(4)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       },
       {
         "id": "WHAT(5)",
         "type": "real",
-        "allowName": true
+        "allowName": true,
+        "values": [
+          "region"
+        ]
       }
     ]
   },

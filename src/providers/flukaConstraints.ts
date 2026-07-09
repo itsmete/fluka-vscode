@@ -34,8 +34,11 @@ export type FlukaSign = 'positive' | 'negative' | 'non-negative' | 'non-positive
  * particles, usable only for scoring (Section 5.1); `family` = the particle-family
  * subset of those that DISCARD accepts (codes 201-207, 209, 212-218, manual Note 6);
  * `material` = the pre-defined materials (Section 5.2).
+ *
+ * `region` has no manual catalogue: region names are whatever the input calls
+ * them, so they are collected from the document itself (see `documentNames.ts`).
  */
-export type FlukaValueSet = 'particle' | 'scoring' | 'family' | 'material';
+export type FlukaValueSet = 'particle' | 'scoring' | 'family' | 'material' | 'region';
 
 /** Constraints on a single WHAT/SDUM field of a card. */
 export interface FieldConstraint {

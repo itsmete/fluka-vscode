@@ -14,6 +14,7 @@
  *
  * Kept free of any `vscode` import so it can be unit-tested in plain Node.
  */
+import { DocumentNames } from './documentNames';
 import { FieldConstraint, FlukaValueSet } from './flukaConstraints';
 import { FieldBox } from './quickFixHelpers';
 import { FlukaValue, FlukaValueCatalogue } from './valueParser';
@@ -56,7 +57,7 @@ function enumKey(token: string): string {
  */
 const FAMILY_CODES: ReadonlySet<number> = new Set([201, 202, 203, 204, 205, 206, 207, 209, 212, 213, 214, 215, 216, 217, 218]);
 
-/** Picks the catalogue a value set names. */
+/** Picks the manual catalogue a value set names (`region` has none). */
 function catalogueFor(set: FlukaValueSet, catalogue: FlukaValueCatalogue): readonly FlukaValue[] {
   switch (set) {
     case 'particle':
@@ -67,19 +68,33 @@ function catalogueFor(set: FlukaValueSet, catalogue: FlukaValueCatalogue): reado
       return catalogue.generalized.filter((value) => value.code !== undefined && FAMILY_CODES.has(value.code));
     case 'material':
       return catalogue.materials;
+    case 'region':
+      return [];
   }
 }
+
+/** Description attached to a name the input file defines itself. */
+const DEFINED_HERE = 'defined in this input';
 
 /**
  * Returns the values a field accepts, in the order they should be offered.
  * Mode-forbidden values are excluded, and a field FLUKA does not read in the
  * current mode offers nothing.
  *
+ * Names the document defines itself (regions, and materials declared by MATERIAL
+ * / COMPOUND) come before the manual's catalogue: they are what the author is
+ * most likely reaching for.
+ *
  * @param field - The *effective* field constraint (base merged with the active variant).
  * @param catalogue - The nominal-value catalogues parsed from the manual.
+ * @param names - The names collected from the document, if available.
  * @returns The suggestions, de-duplicated by their ≤8-column key.
  */
-export function suggestValues(field: FieldConstraint, catalogue: FlukaValueCatalogue): ValueSuggestion[] {
+export function suggestValues(
+  field: FieldConstraint,
+  catalogue: FlukaValueCatalogue,
+  names?: DocumentNames
+): ValueSuggestion[] {
   if (field.ignored) {
     return [];
   }
@@ -100,6 +115,17 @@ export function suggestValues(field: FieldConstraint, catalogue: FlukaValueCatal
     add(option, 'option', '');
   }
   for (const set of field.values ?? []) {
+    if (set === 'region') {
+      for (const region of names?.regions ?? []) {
+        add(region, 'region', DEFINED_HERE);
+      }
+      continue;
+    }
+    if (set === 'material') {
+      for (const material of names?.materials ?? []) {
+        add(material, 'material', DEFINED_HERE);
+      }
+    }
     for (const value of catalogueFor(set, catalogue)) {
       add(value.name, set, value.description, value.code);
     }

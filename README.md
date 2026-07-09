@@ -32,7 +32,9 @@ understand each card without leaving the editor.
   manual is unambiguous, so valid input is not flagged. Free-format regions
   (a `FREE` card, or `GLOBAL` requesting free format) are skipped.
 - **Hover** — the manual's description, a usage skeleton and a per-parameter
-  breakdown when the cursor is on a card name.
+  breakdown when the cursor is on a card name, including what each field accepts
+  (its option set, valid codes, the name catalogues it draws from, whether it is
+  required).
 - **Completion** — two kinds:
   - *card names*, with fixed-column snippet templates for common commands,
     offered only in the card-name field (not inside geometry bodies or after
@@ -41,11 +43,12 @@ understand each card without leaving the editor.
     takes a name: beam particles (`PROTON`, `MUON+`, …), scored quantities
     (`ENERGY`, `DOSE-EQ`, `SI1MEVNE`, …), pre-defined materials (`BERYLLIU`,
     `WATER`, …), enumerated SDUM options and valid numeric codes — each shown
-    with its FLUKA code and the manual's description. The list is **mode-aware**
-    (a track-length `USRBIN` never offers a point-wise-only quantity) and
-    insertion is **width-preserving** (a longer name absorbs the field's padding
-    instead of pushing SDUM out of column 71). All values are harvested from the
-    manual's own tables (Sections 5.1 and 5.2).
+    with its FLUKA code and the manual's description. The **region names and
+    materials your own input defines** are collected from the file and offered
+    first. The list is **mode-aware** (a track-length `USRBIN` never offers a
+    point-wise-only quantity) and insertion is **width-preserving** (a longer name
+    absorbs the field's padding instead of pushing SDUM out of column 71).
+    Catalogue values are harvested from the manual's own tables (Sections 5.1, 5.2).
 - **Quick fixes** — column-safe edits: correct a typo, pick a valid SDUM/code,
   fix sign/integer/range, clear an unused field, add a missing paired card, fix
   the columns 9-10 separator, replace tabs, truncate over-long lines. Value

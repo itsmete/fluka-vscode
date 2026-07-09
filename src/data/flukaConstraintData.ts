@@ -135,6 +135,14 @@ function particleField(index: number): FieldConstraint {
 }
 
 /**
+ * A field that names a geometry region (or gives its index). Region names are
+ * user-defined, so suggestions are collected from the document being edited.
+ */
+function regionField(index: number): FieldConstraint {
+  return { id: `WHAT(${index})`, type: 'real', allowName: true, values: ['region'] };
+}
+
+/**
  * A scoring field that names either a particle or a generalised particle
  * (a scored quantity such as ENERGY or DOSE-EQ), manual 5.1.
  */
@@ -273,9 +281,9 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'ASSIGNMA',
     fields: [
       materialField(1),
-      // WHAT(2-3) are a region range: user-defined names, nothing to suggest.
-      { id: 'WHAT(2)', type: 'real', allowName: true },
-      { id: 'WHAT(3)', type: 'real', allowName: true },
+      // WHAT(2-3) are a region range; the names come from this input's geometry.
+      regionField(2),
+      regionField(3),
       // WHAT(4) is the step length in assigning indices (manual line 5442) — numeric.
       { id: 'WHAT(4)', type: 'real' },
       // WHAT(6): alternate material for decay-product transport (manual line 5493).
@@ -290,12 +298,9 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
   },
   {
     // STEPSIZE (7.22.77): WHAT(1-2) are step sizes in cm (numeric, WHAT(1) dual
-    // sign → no sign rule); WHAT(3-4) region range left to name-based input.
+    // sign → no sign rule); WHAT(3-4) are a region range (name-based input).
     name: 'STEPSIZE',
-    fields: [
-      { id: 'WHAT(1)', type: 'real' },
-      { id: 'WHAT(2)', type: 'real' }
-    ]
+    fields: [{ id: 'WHAT(1)', type: 'real' }, { id: 'WHAT(2)', type: 'real' }, regionField(3), regionField(4)]
   },
   {
     // LATTICE (8.2.10): WHAT(1) container region is always given (and may be a
@@ -372,7 +377,13 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // with SDUM = PROD-CUT (manual 9836/9848); in the other modes they are a
     // user-defined region range (9925/9935), so no names are suggested there.
     name: 'EMFCUT',
-    fields: [...reals(1, 3), { id: 'WHAT(6)', type: 'real' }, { id: 'SDUM', type: 'name', allowed: EMFCUT_OPTIONS }],
+    fields: [
+      ...reals(1, 3),
+      regionField(4),
+      regionField(5),
+      { id: 'WHAT(6)', type: 'real' },
+      { id: 'SDUM', type: 'name', allowed: EMFCUT_OPTIONS }
+    ],
     variants: [
       {
         when: { field: 'SDUM', equals: ['PROD-CUT'] },
@@ -486,8 +497,8 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
       { id: 'WHAT(1)', type: 'real', allowedNumbers: USRBDX_CODES },
       scoredField(2),
       OUTPUT_UNIT,
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
+      regionField(4),
+      regionField(5)
     ]
   },
   {
@@ -500,7 +511,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
       { id: 'WHAT(1)', type: 'real' },
       scoredField(2),
       OUTPUT_UNIT,
-      { id: 'WHAT(4)', type: 'real', allowName: true }
+      regionField(4)
     ]
   },
   {
@@ -510,7 +521,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
       { id: 'WHAT(1)', type: 'real' },
       scoredField(2),
       OUTPUT_UNIT,
-      { id: 'WHAT(4)', type: 'real', allowName: true }
+      regionField(4)
     ]
   },
   {
@@ -519,12 +530,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // sentinels valid). SDUM is a detector name (or BEAMDEF, which re-tasks the
     // WHATs to numeric beam parameters — still tolerated by name/real fields).
     name: 'USRYIELD',
-    fields: [
-      scoredField(2),
-      OUTPUT_UNIT,
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
-    ]
+    fields: [scoredField(2), OUTPUT_UNIT, regionField(4), regionField(5)]
   },
   {
     // EVENTBIN (7.22.25): mirrors USRBIN but with a sign overload on WHAT(1)
@@ -599,6 +605,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
       { id: 'WHAT(2)', type: 'real' },
       { id: 'WHAT(3)', type: 'integer' },
       { id: 'WHAT(4)', type: 'integer' },
+      regionField(5),
       { id: 'WHAT(6)', type: 'real' }
     ]
   },
@@ -625,10 +632,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // the biasing is particle-based, so WHAT(3-4) name particles (manual
     // 7063/7070); otherwise WHAT(4) is a user-defined region.
     name: 'BIASING',
-    fields: [
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'SDUM', type: 'name', allowed: BIASING_OPTIONS }
-    ],
+    fields: [regionField(4), { id: 'SDUM', type: 'name', allowed: BIASING_OPTIONS }],
     variants: [
       {
         when: { field: 'WHAT(1)', numMax: -1 },
@@ -677,8 +681,8 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     name: 'LOW-BIAS',
     fields: [
       { id: 'WHAT(3)', type: 'real', sign: 'non-negative', max: 1 },
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
+      regionField(4),
+      regionField(5)
     ]
   },
   {
@@ -686,10 +690,7 @@ export const FLUKA_CONSTRAINTS: readonly CardConstraint[] = [
     // exception, a NUMBER (the weight-window profile), not a keyword → not
     // constrained as a name/enum here.
     name: 'WW-FACTO',
-    fields: [
-      { id: 'WHAT(4)', type: 'real', allowName: true },
-      { id: 'WHAT(5)', type: 'real', allowName: true }
-    ]
+    fields: [regionField(4), regionField(5)]
   },
   {
     // WW-THRESh (7.22.98): WHAT(4-5) particle-number range (name or index); SDUM

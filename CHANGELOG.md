@@ -52,9 +52,18 @@ Correctness and robustness pass from a full audit of the extension.
   WHAT(4-5) (materials), `PART-THR` WHAT(2-3), `TIME-CUT` WHAT(4-5),
   `LAM-BIAS`/`BIASING` (particles). `ASSIGNMA` WHAT(4) is a step length, not a
   name, and is no longer treated as one.
+- **Region and material names from your own input.** Value completion also offers
+  the geometry regions and the MATERIAL/COMPOUND names the file declares, listed
+  before the manual's catalogue.
+- **Hover states what each field accepts** — its option set, valid codes, the name
+  catalogues it draws from, and whether it is required.
+- Provider integration tests: the quick-fix and completion providers are driven
+  through an in-memory `vscode` stub and their edits are applied and checked, so a
+  fix can never silently break the fixed-column layout again.
 - End-to-end test asserting the sample fixture produces zero diagnostics, and a
   parity test guarding that the shipped JSON resources match their sources.
-- README, this changelog, an `.editorconfig`, and a CI workflow.
+- README, this changelog, an `.editorconfig`, an ESLint setup (enforcing the
+  no-console / no-any house rules) and a CI workflow running lint + tests.
 
 ### Changed
 

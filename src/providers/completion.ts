@@ -1,6 +1,8 @@
 import * as vscode from 'vscode';
 import { buildCardHelp } from './cardHelp';
 import { loadCardDocs } from './cardDocsResource';
+import { loadConstraints } from './constraintsResource';
+import { CardConstraint, indexConstraints } from './flukaConstraints';
 import { CARD_TEMPLATES, followsTitleCard, isCardNameField, isInsideGeometryBlock } from './flukaTemplates';
 import { CardDoc } from './manualParser';
 
@@ -14,7 +16,7 @@ const FLUKA_LANGUAGE_ID = 'fluka';
  * @param doc - The card documentation backing the item.
  * @returns A completion item carrying documentation and insertion text.
  */
-function toCompletionItem(doc: CardDoc): vscode.CompletionItem {
+function toCompletionItem(doc: CardDoc, constraint: CardConstraint | undefined): vscode.CompletionItem {
   const template = CARD_TEMPLATES.get(doc.name);
   const kind = template ? vscode.CompletionItemKind.Snippet : vscode.CompletionItemKind.Keyword;
   const item = new vscode.CompletionItem(doc.name, kind);
@@ -22,7 +24,7 @@ function toCompletionItem(doc: CardDoc): vscode.CompletionItem {
   item.detail = template
     ? `${doc.displayName} — FLUKA command (template)`
     : `${doc.displayName} — FLUKA command`;
-  item.documentation = new vscode.MarkdownString(buildCardHelp(doc));
+  item.documentation = new vscode.MarkdownString(buildCardHelp(doc, constraint));
   item.insertText = template ? new vscode.SnippetString(template) : doc.name;
   // Filter/sort on the canonical name so typed prefixes (incl. hyphens) match.
   item.filterText = doc.name;
@@ -39,8 +41,12 @@ class FlukaCompletionProvider implements vscode.CompletionItemProvider {
    * @param docs - The documented cards backing the completions. Items are built
    *   fresh per request (not cached) so their per-request `range` is never shared
    *   across invocations.
+   * @param constraints - The card constraint index, for the "accepts" clauses.
    */
-  public constructor(private readonly docs: readonly CardDoc[]) {}
+  public constructor(
+    private readonly docs: readonly CardDoc[],
+    private readonly constraints: Map<string, CardConstraint>
+  ) {}
 
   /**
    * Provides card-name completions when appropriate: the cursor must be in the
@@ -70,7 +76,7 @@ class FlukaCompletionProvider implements vscode.CompletionItemProvider {
     // are built fresh so their range is not shared between requests.
     const range = new vscode.Range(position.line, 0, position.line, position.character);
     return this.docs.map((doc) => {
-      const item = toCompletionItem(doc);
+      const item = toCompletionItem(doc, this.constraints.get(doc.name));
       item.range = range;
       return item;
     });
@@ -97,7 +103,16 @@ export function registerCompletion(
     return;
   }
 
+  // The constraints only enrich the item documentation; completions work without them.
+  let constraints: Map<string, CardConstraint>;
+  try {
+    constraints = indexConstraints(loadConstraints(context.extensionPath));
+  } catch (err) {
+    outputChannel.appendLine(`FLUKA: could not load card constraints for completion: ${(err as Error).message}`);
+    constraints = new Map();
+  }
+
   context.subscriptions.push(
-    vscode.languages.registerCompletionItemProvider(FLUKA_LANGUAGE_ID, new FlukaCompletionProvider(docs))
+    vscode.languages.registerCompletionItemProvider(FLUKA_LANGUAGE_ID, new FlukaCompletionProvider(docs, constraints))
   );
 }

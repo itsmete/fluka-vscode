@@ -7,7 +7,9 @@
 import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
+import { FLUKA_CONSTRAINTS } from '../../src/data/flukaConstraintData';
 import { buildCardHelp } from '../../src/providers/cardHelp';
+import { indexConstraints } from '../../src/providers/flukaConstraints';
 import { CardDoc, indexCardDocs, lookupCardDoc, parseCardDocs } from '../../src/providers/manualParser';
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -28,7 +30,35 @@ interface Case {
   readonly run: () => void;
 }
 
+const constraints = indexConstraints(FLUKA_CONSTRAINTS);
+
 const CASES: readonly Case[] = [
+  {
+    name: 'states what each field accepts when a constraint is supplied',
+    run: () => {
+      const beam = buildCardHelp(require_('BEAM'), constraints.get('BEAM'));
+      assert.match(beam, /\*\*WHAT\(1\)\*\* _\(required\)_ —/, 'requiredness not marked on the field id');
+      assert.match(beam, /\*\*SDUM\*\* — .*_\(accepts: particle names\)_/, 'SDUM value set not stated');
+      assert.ok(!/accepts: required/.test(beam), 'requiredness leaked into the accepts clause');
+
+      const assign = buildCardHelp(require_('ASSIGNMA'), constraints.get('ASSIGNMA'));
+      assert.match(assign, /\*\*WHAT\(1\)\*\* — .*_\(accepts: material names\)_/);
+      assert.match(assign, /\*\*WHAT\(2\)\*\* — .*_\(accepts: region names\)_/);
+
+      const defaults = buildCardHelp(require_('DEFAULTS'), constraints.get('DEFAULTS'));
+      assert.match(defaults, /accepts: one of PRECISIO, /, 'closed SDUM set not listed');
+
+      const usrbin = buildCardHelp(require_('USRBIN'), constraints.get('USRBIN'));
+      assert.match(usrbin, /accepts: code 0, 1, 2, /, 'numeric code set not listed');
+      assert.match(usrbin, /accepts: particle names or scored quantities/, 'scoring catalogues not stated');
+    }
+  },
+  {
+    name: 'omits the accepts clause when no constraint is supplied',
+    run: () => {
+      assert.ok(!buildCardHelp(require_('BEAM')).includes('_(accepts:'), 'accepts clause rendered without a constraint');
+    }
+  },
   {
     name: 'renders heading, description and a fenced usage template',
     run: () => {

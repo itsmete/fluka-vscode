@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { loadConstraints } from './constraintsResource';
 import { loadValues } from './valueResource';
 import { CardConstraint, effectiveFieldAt, indexConstraints } from './flukaConstraints';
+import { collectDocumentNames } from './documentNames';
 import { FLUKA_COLUMNS } from './flukaAnalysis';
 import { fieldBoxAtColumn } from './quickFixHelpers';
 import { FlukaValueCatalogue } from './valueParser';
@@ -17,7 +18,8 @@ const KIND_LABEL: Readonly<Record<SuggestionKind, string>> = {
   particle: 'particle',
   scoring: 'scored quantity',
   family: 'particle family',
-  material: 'material'
+  material: 'material',
+  region: 'region'
 };
 
 /**
@@ -31,6 +33,8 @@ function iconFor(kind: SuggestionKind): vscode.CompletionItemKind {
       return vscode.CompletionItemKind.EnumMember;
     case 'material':
       return vscode.CompletionItemKind.Constant;
+    case 'region':
+      return vscode.CompletionItemKind.Reference;
     default:
       return vscode.CompletionItemKind.Value;
   }
@@ -89,7 +93,9 @@ class FlukaValueCompletionProvider implements vscode.CompletionItemProvider {
     if (!resolved) {
       return undefined;
     }
-    const suggestions = suggestValues(resolved.field, this.catalogue);
+    // Region and material names the input defines itself cannot come from the
+    // manual, so they are collected from the document on each request.
+    const suggestions = suggestValues(resolved.field, this.catalogue, collectDocumentNames(document.getText()));
     if (suggestions.length === 0) {
       return undefined;
     }

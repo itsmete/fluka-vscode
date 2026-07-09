@@ -8,6 +8,7 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import { FLUKA_CONSTRAINTS } from '../../src/data/flukaConstraintData';
+import { collectDocumentNames } from '../../src/providers/documentNames';
 import { effectiveFieldAt, indexConstraints } from '../../src/providers/flukaConstraints';
 import { fieldBoxAtColumn } from '../../src/providers/quickFixHelpers';
 import { parseFlukaValues } from '../../src/providers/valueParser';
@@ -133,6 +134,47 @@ const CASES: readonly Case[] = [
       // BEAMPOS FLOOD ignores WHAT(2); an ignored field must offer no values.
       assert.deepStrictEqual(namesAt(card('BEAMPOS', ['1.0', '2.0'], 'FLOOD'), 21), []);
       assert.deepStrictEqual(namesAt(card('NOTACARD', ['1.0']), 11), []);
+    }
+  },
+  {
+    name: 'collects the region and material names an input defines about itself',
+    run: () => {
+      const text = [
+        card('GEOBEGIN', [], 'COMBNAME'),
+        '    0    0',
+        '    SPH ball       0.0 0.0 0.0 10.0',
+        'END',
+        'BLACK        5 +ball',
+        'TARGET       5 -ball',
+        'END',
+        card('GEOEND'),
+        card('MATERIAL', ['4.0', '', '1.848'], 'BERYLLIU'),
+        card('COMPOUND', ['2.0', 'HYDROGEN', '1.0', 'OXYGEN'], 'MYWATER')
+      ].join('\n');
+      const names = collectDocumentNames(text);
+      assert.deepStrictEqual(names.regions, ['BLACK', 'TARGET'], 'region names not collected');
+      assert.deepStrictEqual(names.materials, ['BERYLLIU', 'MYWATER'], 'declared materials not collected');
+      // Body names (inside the first END) must not be mistaken for regions.
+      assert.ok(!names.regions.includes('SPH'));
+    }
+  },
+  {
+    name: 'offers the document own regions on a region field, and its materials first',
+    run: () => {
+      const names = { regions: ['BLACK', 'TARGET'], materials: ['MYALLOY'] };
+      const region = effectiveFieldAt(card('ASSIGNMA', ['LEAD', 'BLA']), 21, constraints);
+      assert.ok(region);
+      assert.deepStrictEqual(
+        suggestValues(region.field, catalogue, names).map((s) => s.name),
+        ['BLACK', 'TARGET'],
+        'region field should offer only this input\'s regions'
+      );
+
+      const material = effectiveFieldAt(card('ASSIGNMA', ['LEA', 'BLACK']), 11, constraints);
+      assert.ok(material);
+      const offered = suggestValues(material.field, catalogue, names).map((s) => s.name);
+      assert.strictEqual(offered[0], 'MYALLOY', 'a locally declared material should be offered first');
+      assert.ok(offered.includes('LEAD'), 'pre-defined materials still offered');
     }
   },
   {
