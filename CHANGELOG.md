@@ -4,9 +4,10 @@ All notable changes to the FLUKA VS Code extension are documented here. The
 format is based on [Keep a Changelog](https://keepachangelog.com/), and the
 project follows semantic versioning.
 
-## [0.4.0]
+## [0.4.0] — 2026-07-09
 
-Correctness and robustness pass from a full audit of the extension.
+Correctness and robustness pass from a full audit of the extension, plus value
+completion for name-accepting fields.
 
 ### Fixed
 

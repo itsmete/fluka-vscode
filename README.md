@@ -83,4 +83,4 @@ JSON is stale.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](https://github.com/itsmete/fluka-vscode/blob/master/LICENSE).
