@@ -3,7 +3,7 @@
   "displayName": "FLUKA: Language Support, Syntax Highlighting, Autocomplete",
   "description": "Language support for FLUKA Monte Carlo particle transport input (.inp) files: syntax highlighting, fixed-column diagnostics, hover documentation, card and value completion, and quick fixes.",
   "version": "0.4.0",
-  "publisher": "mcakir",
+  "publisher": "metecakir",
   "icon": "images/icon.png",
   "repository": {
     "type": "git",
