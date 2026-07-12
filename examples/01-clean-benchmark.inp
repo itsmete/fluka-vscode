@@ -1,0 +1,79 @@
+TITLE
+Proton beam on a layered target - benchmark with scoring and biasing
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Beam definition: 250 MeV protons along +z
+BEAM           -0.25                                                  PROTON
+BEAMPOS          0.0       0.0     -50.0
+BEAMAXES         0.0       0.0       1.0       1.0       0.0       0.0
+*
+DEFAULTS                                                              PRECISIO
+GLOBAL       20000.0
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Combinatorial geometry
+GEOBEGIN                   0.0                                        COMBNAME
+    0    0          Layered target in a vacuum world
+  SPH world      0.0 0.0 0.0 500.0
+  SPH inner      0.0 0.0 0.0 400.0
+  RPP slabA     -20.0 20.0 -20.0 20.0 0.0 5.0
+  RPP slabB     -20.0 20.0 -20.0 20.0 5.0 12.0
+  RPP detbox    -25.0 25.0 -25.0 25.0 12.0 40.0
+END
+* Regions
+BLKBODY      5 +world -inner
+VOIDREG      5 +inner -slabA -slabB -detbox
+TARGA        5 +slabA
+TARGB        5 +slabB
+DETECTOR     5 +detbox
+END
+GEOEND
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Materials
+MATERIAL         4.0               1.848                              BERYLLIU
+MATERIAL                            8.96      26.0                    MYCOPPER
+MATERIAL                             1.2      27.0                    ORGANIC
+COMPOUND        -0.6CARBON          -0.3HYDROGEN        -0.1OXYGEN    ORGANIC
+*
+ASSIGNMA  BLCKHOLE  BLKBODY
+ASSIGNMA  VACUUM    VOIDREG
+ASSIGNMA  BERYLLIU  TARGA
+ASSIGNMA  MYCOPPER  TARGB
+ASSIGNMA  ORGANIC   DETECTOR
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Physics and transport thresholds
+PHYSICS          1.0                                                  COALESCE
+PHYSICS          3.0                                                  EVAPORAT
+EMFCUT        -0.001     0.001       1.0TARGA     DETECTOR            PROD-CUT
+DELTARAY       0.001                    BERYLLIU  MYCOPPER
+PAIRBREM         3.0                    BERYLLIU  ORGANIC
+MUPHOTON         1.0                    BERYLLIU  ORGANIC
+PHOTONUC         1.0                    BERYLLIU  ORGANIC
+DISCARD   NEUTRIE   ANEUTRIE  NEUTRIM   ANEUTRIM
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Biasing
+BIASING          0.0       1.0       1.0TARGB                         PRIMARY
+LOW-BIAS                             0.5TARGA     TARGB
+WW-THRES                                ELECTRON  PHOTON
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Scoring
+USRBIN          10.0DOSE           -21.0      25.0      25.0      40.0dose
+USRBIN         -25.0     -25.0       0.0      50.0      50.0      80.0&
+USRBIN          10.0DOSE-EQ        -22.0      25.0      25.0      40.0doseq
+USRBIN         -25.0     -25.0       0.0      50.0      50.0      80.0&
+USRBIN           0.0FISSIONS       -23.0      25.0      25.0      40.0fiss
+USRBIN         -25.0     -25.0       0.0      50.0      50.0      80.0&
+*
+USRTRACK        -1.0NEUTRON        -24.0TARGA            1.0      50.0nflux
+USRTRACK      1.0E-3                                                  &
+USRBDX           1.0NEUTRON        -25.0TARGA     TARGB               nleak
+USRBDX          50.0    1.0E-3      10.0                              &
+USRCOLL         -1.0PHOTON         -26.0DETECTOR         1.0      20.0gcoll
+USRCOLL       1.0E-4                                                  &
+RESNUCLE         3.0     -27.0      30.0      30.0TARGB               resn
+*
+AUXSCORE  USRBIN    ALL-PART                   1.0       3.0          AMB74
+SCORE     ENERGY    DOSE      PROTON    NEUTRON
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* Run control
+RANDOMIZ         1.0   12345.0
+START       100000.0
+STOP

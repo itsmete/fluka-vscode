@@ -1,0 +1,53 @@
+TITLE
+Value errors - enums, codes, sign, range, integer, required, mode conflicts
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* 1) Unknown SDUM option (WARNING + suggestions)
+DEFAULTS                                                              PRECISO
+PHYSICS          1.0                                                  NONSENSE
+OPEN            21.0                                                  BADMODE
+*
+* 2) BEAM WHAT(1) must not be zero, and must not be blank
+BEAM             0.0                                                  PROTON
+BEAM                                                                  NEUTRON
+*
+* 3) MATERIAL: fractional Z (integer), negative density (sign)
+MATERIAL        13.5                2.70                              WEIRDAL
+MATERIAL        29.0               -8.96                              BADCOPP
+*
+* 4) Invalid numeric codes (WARNING + nearest-code quick fix)
+USRBIN          25.0ENERGY         -21.0                              badbin
+USRBDX           5.0NEUTRON        -22.0TARGA     TARGB               badbdx
+AUXSCORE         9.0PROTON                                            AMB74
+MUPHOTON         3.0
+*
+* 5) MODE CONFLICTS - value valid in one binning mode, invalid in the other
+*    FISSIONS is point-wise only: invalid with track-length binning (>=10)
+USRBIN          10.0FISSIONS       -23.0                              modeA
+*    DOSE-EQ is track-length only: invalid with point-wise binning (<10)
+USRBIN           0.0DOSE-EQ        -24.0                              modeB
+*
+* 6) Out of range: LOW-BIAS survival probability must be <= 1
+LOW-BIAS                             1.5TARGA     TARGB
+*
+* 7) Type error: a name typed into a purely numeric field
+START     MANY
+*
+* 8) MODE HINT (blue, information): the FLOOD source reads only WHAT(1);
+*    values in WHAT(2-6) are silently ignored by FLUKA
+BEAMPOS          1.0       2.0       3.0                              FLOOD
+*
+* 9) Correct versions of the above - none of these must be flagged
+USRBIN          10.0DOSE-EQ        -25.0                              goodA
+USRBIN           0.0FISSIONS       -26.0                              goodB
+LOW-BIAS                             0.5TARGA     TARGB
+BEAMPOS          1.0                                                  FLOOD
+*
+GEOBEGIN                   0.0                                        COMBNAME
+    0    0
+  SPH world      0.0 0.0 0.0 500.0
+END
+BLKBODY      5 +world
+END
+GEOEND
+START         1000.0
+STOP

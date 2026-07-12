@@ -1,0 +1,16 @@
+TITLE
+Free-format input - the column rules do not apply, so nothing may be flagged
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* GLOBAL WHAT(4) = 2 requests free format for the whole input.
+* None of the lines below sit on the fixed columns, and that is legal here:
+* the validator must stay silent (no red, no yellow).
+GLOBAL                                         2.0
+BEAM -0.25 PROTON
+BEAMPOS 0.0 0.0 -50.0
+DEFAULTS PRECISIO
+MATERIAL 4.0 9.012 1.848 BERYLLIU
+ASSIGNMA BERYLLIU TARGA
+USRBIN 10 DOSE -21 25 25 40 dose
+RANDOMIZ 1.0
+START 1000
+STOP

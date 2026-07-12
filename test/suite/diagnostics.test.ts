@@ -115,6 +115,28 @@ const CASES: readonly Case[] = [
     }
   },
   {
+    name: 'does not apply the columns 9-10 rule to free-format input',
+    run: () => {
+      // In free format a blank separates the card name from WHAT(1), so a value
+      // legally lands in columns 9-10. Fixed format: a layout error. GLOBAL with
+      // WHAT(4) = 2 (columns 41-50) selects free format for the whole input.
+      const packed = 'DEFAULTS PRECISIO';
+      assert.strictEqual(onLine(analyzeFlukaDocument(packed), 0, FLUKA_RULE.BLANK_SEPARATOR).length, 1);
+
+      const globalFree = 'GLOBAL'.padEnd(40, ' ') + '2.0'.padStart(10, ' ');
+      const free = analyzeFlukaDocument(`${globalFree}\n${packed}`);
+      assert.strictEqual(onLine(free, 1, FLUKA_RULE.BLANK_SEPARATOR).length, 0, 'free-format line was flagged');
+    }
+  },
+  {
+    name: 'a FREE card suppresses the columns 9-10 rule until a FIXED card',
+    run: () => {
+      const diags = analyzeFlukaDocument(['FREE', 'DEFAULTS PRECISIO', 'FIXED', 'DEFAULTS PRECISIO'].join('\n'));
+      assert.strictEqual(onLine(diags, 1, FLUKA_RULE.BLANK_SEPARATOR).length, 0, 'free-format line flagged');
+      assert.strictEqual(onLine(diags, 3, FLUKA_RULE.BLANK_SEPARATOR).length, 1, 'post-FIXED line not checked');
+    }
+  },
+  {
     name: 'treats CRLF terminators without false line-length warnings',
     run: () => {
       const diags = analyzeFlukaDocument('X'.repeat(80) + '\r\nSTOP');

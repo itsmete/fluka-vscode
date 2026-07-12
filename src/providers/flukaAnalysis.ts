@@ -89,6 +89,75 @@ export function stripInlineComment(line: string): string {
   return bang === -1 ? line : line.slice(0, bang);
 }
 
+/**
+ * Parses a FLUKA fixed-format real. Accepts Fortran `D` exponents and the
+ * letter-less implicit-exponent form a Fortran E-field reader allows
+ * (e.g. `1.5+3` = 1.5e3, `6.02-7` = 6.02e-7).
+ *
+ * @param token - A trimmed, non-empty field token.
+ * @returns The numeric value, or `undefined` if the token is not a number.
+ */
+export function parseFlukaNumber(token: string): number | undefined {
+  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+|[+-]\d+)?$/.test(token)) {
+    return undefined;
+  }
+  // Normalise Fortran exponents: `D`/`d` -> `e`, and a bare trailing signed
+  // exponent (digit/dot immediately followed by `+`/`-` and digits) -> `…e±n`.
+  const normalized = token.replace(/[dD]/, 'e').replace(/([0-9.])([+-]\d+)$/, '$1e$2');
+  return Number(normalized);
+}
+
+/** Width, in columns, of each WHAT field. */
+const FIELD_WIDTH = 10;
+
+/** Returns the card name a line declares (`''` for comments and blank lines). */
+function cardNameOf(line: string): string {
+  return line.startsWith('*') ? '' : line.slice(0, FLUKA_COLUMNS.CARD_END).trim().toUpperCase();
+}
+
+/**
+ * Returns `true` when a line is a GLOBAL card requesting free format for the
+ * whole input (WHAT(4) = 2 or 3, manual 7.22.31). Any other GLOBAL — including
+ * the default WHAT(4) = 1 — leaves the document in fixed format.
+ */
+function requestsGlobalFreeFormat(line: string): boolean {
+  if (cardNameOf(line) !== 'GLOBAL') {
+    return false;
+  }
+  const start = FLUKA_COLUMNS.WHAT1_START + 3 * FIELD_WIDTH;
+  const what4 = parseFlukaNumber(line.slice(start, start + FIELD_WIDTH).trim());
+  return what4 === 2 || what4 === 3;
+}
+
+/**
+ * Determines, for every line, whether FLUKA reads it in **free format** — where
+ * the fixed columns carry no meaning, so column-based rules must not fire.
+ *
+ * Two things select free format: a GLOBAL WHAT(4)=2/3 applies to the whole input,
+ * and a FREE card applies from that point until a FIXED card. FIXED only undoes a
+ * FREE (manual 7.22.28), so it cannot re-establish columns under a free-format
+ * GLOBAL. Both the layout layer and the constraint engine read this, so the two
+ * can never disagree about which lines are column-sensitive.
+ *
+ * @param lines - The document lines (terminators and in-line comments stripped).
+ * @returns One flag per line: `true` when the line is free-format.
+ */
+export function freeFormatMask(lines: readonly string[]): boolean[] {
+  const globalFree = lines.some(requestsGlobalFreeFormat);
+  const mask: boolean[] = [];
+  let free = globalFree;
+  for (const line of lines) {
+    const name = cardNameOf(line);
+    if (name === 'FREE') {
+      free = true;
+    } else if (name === 'FIXED') {
+      free = globalFree;
+    }
+    mask.push(free);
+  }
+  return mask;
+}
+
 /** Severity of a FLUKA diagnostic, decoupled from `vscode.DiagnosticSeverity`. */
 export type FlukaSeverity = 'error' | 'warning' | 'information';
 
@@ -142,7 +211,7 @@ function isCardLine(line: string): boolean {
  * @param lineNumber - The 0-indexed line number, used for reporting.
  * @param sink - The array that discovered diagnostics are pushed onto.
  */
-function analyzeLine(line: string, lineNumber: number, sink: FlukaDiagnostic[]): void {
+function analyzeLine(line: string, lineNumber: number, freeFormat: boolean, sink: FlukaDiagnostic[]): void {
   // Rule 1 — tab characters break the fixed-column alignment everywhere.
   for (let i = 0; i < line.length; i++) {
     if (line[i] === '\t') {
@@ -173,8 +242,10 @@ function analyzeLine(line: string, lineNumber: number, sink: FlukaDiagnostic[]):
     });
   }
 
-  // Rule 3 — on command cards, columns 9-10 (the WHAT-field separator) must be blank.
-  if (!isCommentLine(line) && isCardLine(line)) {
+  // Rule 3 — on command cards, columns 9-10 (the WHAT-field separator) must be
+  // blank. This is a fixed-column rule only: in free format the card name is
+  // separated from WHAT(1) by a blank or a comma, so it must not fire there.
+  if (!freeFormat && !isCommentLine(line) && isCardLine(line)) {
     const separator = line.slice(FLUKA_COLUMNS.CARD_END, FLUKA_COLUMNS.WHAT1_START);
     if (/\S/.test(separator)) {
       sink.push({
@@ -198,13 +269,15 @@ function analyzeLine(line: string, lineNumber: number, sink: FlukaDiagnostic[]):
  */
 export function analyzeFlukaDocument(text: string): FlukaDiagnostic[] {
   const diagnostics: FlukaDiagnostic[] = [];
-  const lines = text.split('\n');
+  // Strip a trailing CR so CRLF documents are not reported as one column too
+  // long, then drop any in-line `!` comment so its text is not analysed as data
+  // (and tabs inside a comment are not flagged).
+  const lines = text
+    .split('\n')
+    .map((line) => stripInlineComment(line.endsWith('\r') ? line.slice(0, -1) : line));
+  const freeFormat = freeFormatMask(lines);
   for (let i = 0; i < lines.length; i++) {
-    // Strip a trailing CR so CRLF documents are not reported as one column too
-    // long, then drop any in-line `!` comment so its text is not analysed as
-    // data (and tabs inside a comment are not flagged).
-    const bare = lines[i].endsWith('\r') ? lines[i].slice(0, -1) : lines[i];
-    analyzeLine(stripInlineComment(bare), i, diagnostics);
+    analyzeLine(lines[i], i, freeFormat[i], diagnostics);
   }
   return diagnostics;
 }

@@ -1,0 +1,31 @@
+TITLE
+Column and layout errors - every squiggle here is a layout problem
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* 1) A tab character breaks the fixed columns (ERROR, red)
+BEAM	-0.25                                                          PROTON
+*
+* 2) Columns 9-10 must be blank; here they carry 'XY' (WARNING)
+BEAM    XY     -0.25                                                   PROTON
+*
+* 3) Content past column 80 is ignored by FLUKA (WARNING)
+BEAMPOS          0.0       0.0     -50.0                                         this text is beyond column 80
+*
+* 4) Trailing SPACES past column 80 are harmless - must NOT be flagged
+DEFAULTS                                                              PRECISIO                 
+*
+* 5) An in-line ! comment is not data - must NOT be flagged
+MATERIAL         4.0               1.848                              BERYLLIU  ! beryllium target
+*
+* 6) A tab AFTER the ! is inside the comment - must NOT be flagged
+RANDOMIZ         1.0   ! seed	unit
+*
+GEOBEGIN                   0.0                                        COMBNAME
+    0    0
+  SPH world      0.0 0.0 0.0 500.0
+END
+BLKBODY      5 +world
+END
+GEOEND
+ASSIGNMA  BLCKHOLE  BLKBODY
+START         1000.0
+STOP

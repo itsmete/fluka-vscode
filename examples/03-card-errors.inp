@@ -1,0 +1,32 @@
+TITLE
+Card-level errors - typos, duplicate singletons, missing pairs
+*...+....1....+....2....+....3....+....4....+....5....+....6....+....7....+....8
+* 1) Misspelled card names (WARNING + 'did you mean' quick fix)
+MATERAIL        13.0                2.70                              ALUMINUM
+ASSIGNAM  ALUMINUM  TARGET
+RANDOMIZE        1.0
+*
+* 2) DEFAULTS may appear only once (WARNING on the SECOND one)
+DEFAULTS                                                              PRECISIO
+DEFAULTS                                                              EM-CASCA
+*
+* 3) EXPTRANS is documented but NOT implemented in FLUKA4 (WARNING)
+EXPTRANS         1.0       2.0
+*
+* 4) COMPOUND with no MATERIAL of its own name (WARNING: missing pair)
+COMPOUND        -0.7CARBON          -0.3HYDROGEN                      PLASTIC
+*
+* 5) GEOBEGIN with no GEOEND (WARNING: missing pair)
+GEOBEGIN                   0.0                                        COMBNAME
+    0    0
+  SPH world      0.0 0.0 0.0 500.0
+END
+BLKBODY      5 +world
+END
+*
+* 6) A word that is NOT a near-miss of any card is left alone (no squiggle)
+QQQZZZ       1.0
+*
+BEAM           -0.25                                                  PROTON
+START         1000.0
+STOP

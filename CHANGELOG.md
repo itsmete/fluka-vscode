@@ -20,6 +20,9 @@ completion for name-accepting fields.
 - **In-line comments** — text after a `!` is stripped before parsing, so a
   trailing comment is no longer read as WHAT/SDUM data or counted toward the line
   length.
+- **Free format** — the columns 9-10 rule no longer fires on free-format input.
+  The layout layer and the constraint engine now share one free-format scan, so
+  they cannot disagree about which lines are column-sensitive.
 - **Quick fixes** — value and option fixes now rewrite the whole 10-column field
   (padded to width) instead of the trimmed token, so they never shift downstream
   fields out of their columns. Added "Remove this duplicate card" and made paired

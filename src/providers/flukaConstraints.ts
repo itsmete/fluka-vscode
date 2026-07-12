@@ -18,7 +18,15 @@
  * input (a FREE or GLOBAL card), fixed-column parsing is unreliable and all
  * constraint checks are skipped.
  */
-import { canonicalCardName, CARD_KEYWORDS, FLUKA_COLUMNS, FlukaDiagnostic, stripInlineComment } from './flukaAnalysis';
+import {
+  canonicalCardName,
+  CARD_KEYWORDS,
+  FLUKA_COLUMNS,
+  FlukaDiagnostic,
+  freeFormatMask,
+  parseFlukaNumber,
+  stripInlineComment
+} from './flukaAnalysis';
 import { nearestMatches } from './editDistance';
 
 /** The data type a numeric/string field is expected to hold. */
@@ -182,23 +190,9 @@ export function indexConstraints(constraints: readonly CardConstraint[]): Map<st
   return index;
 }
 
-/**
- * Parses a FLUKA fixed-format real. Accepts Fortran `D` exponents and the
- * letter-less implicit-exponent form a Fortran E-field reader allows
- * (e.g. `1.5+3` = 1.5e3, `6.02-7` = 6.02e-7).
- *
- * @param token - A trimmed, non-empty field token.
- * @returns The numeric value, or `undefined` if the token is not a number.
- */
-export function parseFlukaNumber(token: string): number | undefined {
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+|[+-]\d+)?$/.test(token)) {
-    return undefined;
-  }
-  // Normalise Fortran exponents: `D`/`d` -> `e`, and a bare trailing signed
-  // exponent (digit/dot immediately followed by `+`/`-` and digits) -> `…e±n`.
-  const normalized = token.replace(/[dD]/, 'e').replace(/([0-9.])([+-]\d+)$/, '$1e$2');
-  return Number(normalized);
-}
+// Re-exported so consumers of the constraint engine (quick fixes, tests) need
+// only one import; the parser itself is a lexical concern of the base layer.
+export { parseFlukaNumber } from './flukaAnalysis';
 
 /** A field token together with the column span it occupies on its line. */
 interface FieldToken {
@@ -424,23 +418,6 @@ function validateField(
   }
 }
 
-/**
- * Returns `true` when a GLOBAL card requests free-format input for all commands
- * (WHAT(4) = 2 or 3, manual 7.22.31). A GLOBAL with the default WHAT(4) (1 =
- * name-based fixed) or 4 (numeric fixed) keeps the document in fixed format, so
- * its mere presence must NOT disable the column-based checks.
- *
- * @param records - The parsed card records of the document.
- */
-function globalRequestsFreeFormat(records: readonly CardRecord[]): boolean {
-  return records.some((record) => {
-    if (record.name !== 'GLOBAL') {
-      return false;
-    }
-    const w4 = parseFlukaNumber(record.fields.get('WHAT(4)')?.token ?? '');
-    return w4 === 2 || w4 === 3;
-  });
-}
 
 /**
  * Returns `true` when the line is the *continuation* card of a two-card option
@@ -677,24 +654,13 @@ export function validateFlukaConstraints(
   // Likely card-name typos (fatal in FLUKA) — format-independent, so always run.
   diagnostics.push(...detectUnknownCards(lines));
 
-  // Field-level checks run only on fixed-format records. Two independent things
-  // select free format: a GLOBAL WHAT(4)=2/3 applies to the WHOLE input, and a
-  // FREE card applies until a FIXED card. FIXED only undoes a FREE (manual
-  // 7.22.28), so it must NOT re-enable column checks under a free-format GLOBAL.
-  // In free format the fixed columns this engine relies on are no longer
-  // authoritative, so those records are skipped.
-  const globalFreeFormat = globalRequestsFreeFormat(records.map((r) => r.record));
-  let freeByCard = false;
+  // Field-level checks run only on fixed-format lines: in free format the fixed
+  // columns this engine relies on are no longer authoritative. The mask is shared
+  // with the layout layer so the two can never disagree about which lines are
+  // column-sensitive.
+  const freeFormat = freeFormatMask(lines);
   for (const { record, line } of records) {
-    if (record.name === 'FREE') {
-      freeByCard = true;
-      continue;
-    }
-    if (record.name === 'FIXED') {
-      freeByCard = false;
-      continue;
-    }
-    if (globalFreeFormat || freeByCard) {
+    if (freeFormat[line]) {
       continue;
     }
     const constraint = constraints.get(record.name);
